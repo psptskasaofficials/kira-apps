@@ -58,6 +58,11 @@ function safeEqual(a: string, b: string): boolean {
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  if (requestWindows.size > 1000) {
+    for (const [key, value] of requestWindows) {
+      if (value.resetAt <= now) requestWindows.delete(key);
+    }
+  }
   const current = requestWindows.get(ip);
   if (!current || current.resetAt <= now) {
     requestWindows.set(ip, { count: 1, resetAt: now + WINDOW_MS });
@@ -102,16 +107,15 @@ export default {
       return json({ error: "Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
     }
 
-    const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (contentLength > 12_000) return json({ error: "Pesan terlalu besar." }, 413, cors);
-
     let body: {
       ageBand?: unknown;
       message?: unknown;
       history?: unknown;
     };
     try {
-      body = await request.json();
+      const rawBody = await request.text();
+      if (rawBody.length > 12_000) return json({ error: "Pesan terlalu besar." }, 413, cors);
+      body = JSON.parse(rawBody) as typeof body;
     } catch {
       return json({ error: "Format permintaan tidak valid." }, 400, cors);
     }
