@@ -85,12 +85,14 @@ export default function App() {
                     <button className="coach-primary" onClick={() => setCoachStarted(true)}>Mulai sesi bersama Coach KIRA <ArrowRight size={18} /></button>
                   ) : (
                     <div className="coach-checkin">
-                      <div className="coach-step-indicator" aria-label={`Langkah ${coachStep + 1} dari 3`}>
-                        <span className={coachStep >= 0 ? "done" : ""}>1</span><i />
-                        <span className={coachStep >= 1 ? "done" : ""}>2</span><i />
-                        <span className={coachStep >= 2 ? "done" : ""}>3</span>
-                        <small>Langkah {coachStep + 1} dari 3</small>
-                      </div>
+                      {coachStep < 3 && (
+                        <div className="coach-step-indicator" aria-label={`Langkah ${coachStep + 1} dari 3`}>
+                          <span className={coachStep >= 0 ? "done" : ""}>1</span><i />
+                          <span className={coachStep >= 1 ? "done" : ""}>2</span><i />
+                          <span className={coachStep >= 2 ? "done" : ""}>3</span>
+                          <small>Langkah {coachStep + 1} dari 3</small>
+                        </div>
+                      )}
                       {coachStep === 0 && (
                         <>
                           <p className="coach-question">Kita mulai dari sini. Bagaimana keadaanmu hari ini?</p>
