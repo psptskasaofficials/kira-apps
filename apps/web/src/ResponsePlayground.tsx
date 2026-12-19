@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowLeft, Bot, KeyRound, LoaderCircle, Send, ShieldCheck, Trash2 } from "lucide-react";
 
 
@@ -7,7 +7,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 function renderMessageContent(content: string) {
   const fractionPattern = /\\$?\\\\frac\\{(\\d+)\\}\\{(\\d+)\\}\\$?/g;
   return content.split("\\n").map((line, lineIndex) => {
-    const parts: React.ReactNode[] = [];
+    const parts: ReactNode[] = [];
     let lastIndex = 0;
     for (const match of line.matchAll(fractionPattern)) {
       const index = match.index ?? 0;
@@ -23,7 +23,7 @@ function renderMessageContent(content: string) {
     }
     if (lastIndex < line.length) parts.push(line.slice(lastIndex));
     return <span className="playground-message-line" key={`line-${lineIndex}`}>{parts.length ? parts : " "}</span>;
-  }).reduce<React.ReactNode[]>((result, line, index) => {
+  }).reduce<ReactNode[]>((result, line, index) => {
     if (index > 0) result.push(<br key={`break-${index}`} />);
     result.push(line);
     return result;
