@@ -762,3 +762,30 @@ h2 { color: var(--kitapandu-navy); }
   .coach-step-actions { align-items: stretch; }
   .coach-step-actions button { flex: 1; justify-content: center; }
 }
+
+
+/* Sapa KIRA session summary */
+.coach-session-summary { margin-top: 13px; }
+.coach-summary-item {
+  padding: 10px 12px;
+  border: 1px solid #D9E3EC;
+  border-radius: 11px;
+  background: #F8FAFC;
+}
+.coach-summary-item small {
+  display: block;
+  margin-bottom: 4px;
+  color: #52627A;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .6px;
+}
+.coach-summary-item p {
+  margin: 0;
+  color: var(--kira-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.coach-session-summary > .coach-primary { justify-self: start; margin-top: 3px; }
