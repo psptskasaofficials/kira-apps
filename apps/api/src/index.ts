@@ -155,4 +155,4 @@ export default {
       return json({ error: "Layanan AI sedang tidak tersedia. Coba lagi beberapa saat." }, 502, cors);
     }
   },
-} satisfies ExportedHandler<Env>;
+};
