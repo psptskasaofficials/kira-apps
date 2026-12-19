@@ -82,7 +82,7 @@ export default function App() {
                   <h2>Hai, aku KIRA.</h2>
                   <p>Aku akan menemanimu mengenali hal yang sudah kamu pahami, mencari tahu bagian yang masih terasa menantang, lalu memilih langkah kecil berikutnya.</p>
                   {!coachStarted ? (
-                    <button className="coach-primary" onClick={() => setCoachStarted(true)}>Mulai sesi bersama Coach KIRA <ArrowRight size={18} /></button>
+                    <button className="coach-primary" onClick={() => setCoachStarted(true)}>Mulai percakapan <ArrowRight size={18} /></button>
                   ) : (
                     <div className="coach-checkin">
                       {coachStep < 3 && (
