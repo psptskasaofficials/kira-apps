@@ -145,8 +145,30 @@ export default function App() {
                           )}
                           <div className="coach-step-actions">
                             <button className="coach-secondary" onClick={() => setCoachStep(1)}>Kembali</button>
-                            <button className="coach-primary" disabled={!coachNextStep} onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); }}>Selesai sesi</button>
+                            <button className="coach-primary" disabled={!coachNextStep} onClick={() => setCoachStep(3)}>Simpan langkahku</button>
                           </div>
+                        </div>
+                      )}
+                      {coachStep === 3 && (
+                        <div className="coach-reflection coach-session-summary" aria-live="polite">
+                          <span className="coach-reflection-label"><Sparkles size={15} /> RANGKUMAN SESIMU</span>
+                          <strong>Kamu sudah menentukan arah untuk langkah belajar berikutnya.</strong>
+                          <div className="coach-summary-item">
+                            <small>KEADAAN AWAL</small>
+                            <p>{coachCheckIn}</p>
+                          </div>
+                          {coachAnswer.trim() && (
+                            <div className="coach-summary-item">
+                              <small>HAL YANG INGIN KAMU BAHAS</small>
+                              <p>{coachAnswer}</p>
+                            </div>
+                          )}
+                          <div className="coach-summary-item">
+                            <small>LANGKAH YANG KAMU PILIH</small>
+                            <p>{coachNextStep}</p>
+                          </div>
+                          <p>Ini adalah rencana awalmu. Kamu bisa menyesuaikannya saat mulai belajar.</p>
+                          <button className="coach-primary" onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); }}>Mulai sesi baru</button>
                         </div>
                       )}
                       <span className="coach-note"><Lightbulb size={15} /> Tidak ada jawaban yang salah. Kita mulai dari hal kecil yang terasa nyaman bagimu.</span>
