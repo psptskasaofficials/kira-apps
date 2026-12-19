@@ -7,6 +7,7 @@ import {
   House,
   Menu,
   MessageCircle,
+  Sparkles,
   UserRound,
   X,
 } from "lucide-react";
@@ -14,7 +15,7 @@ import {
 const navigation = [
   { label: "Beranda", icon: House },
   { label: "Belajar", icon: BookOpen },
-  { label: "Latihan", icon: Brain },
+  { label: "Sapa KIRA", icon: Sparkles },
   { label: "Perkembangan", icon: ChartNoAxesColumnIncreasing },
   { label: "Profil", icon: UserRound },
 ];
@@ -34,12 +35,12 @@ export default function App() {
         <div className="side-caption">RUANG BELAJARMU</div>
         <nav aria-label="Navigasi utama">
           {navigation.map(({ label, icon: Icon }) => (
-            <button key={label} className={active === label ? "nav-item active" : "nav-item"} aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); }}>
+            <button key={label} className={`nav-item${label === "Sapa KIRA" ? " nav-item-coach" : ""}${active === label ? " active" : ""}`} aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); }}>
               <Icon size={19} /><span>{label}</span>
             </button>
           ))}
         </nav>
-        <div className="sidebar-note"><MessageCircle size={18} /><span>Teman belajarmu siap mendampingi saat diperlukan.</span></div>
+        <div className="sidebar-note"><Sparkles size={18} /><span>Coach KIRA siap menemanimu menemukan arah belajar.</span></div>
       </aside>
 
       {menuOpen && <button className="scrim" aria-label="Tutup menu" onClick={() => setMenuOpen(false)} />}
@@ -64,7 +65,7 @@ export default function App() {
           <div className="section-heading"><div><p className="eyebrow">MULAI DARI SINI</p><h2>Apa yang ingin kamu pelajari?</h2></div></div>
           <div className="learning-grid">
             <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon blue"><BookOpen /></span><strong>Belajar</strong><span>Pahami konsep sedikit demi sedikit melalui kegiatan belajar.</span><span className="card-link">Jelajahi materi →</span></button>
-            <button className="learning-card" onClick={() => setActive("Latihan")}><span className="card-icon yellow"><Brain /></span><strong>Latihan</strong><span>Coba strategi dan latih pemahamanmu dengan berbagai soal.</span><span className="card-link">Mulai latihan →</span></button>
+            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon yellow"><Brain /></span><strong>Latihan</strong><span>Coba strategi dan latih pemahamanmu dengan berbagai soal.</span><span className="card-link">Mulai latihan →</span></button>
             <button className="learning-card" onClick={() => setActive("Perkembangan")}><span className="card-icon lavender"><ChartNoAxesColumnIncreasing /></span><strong>Perkembangan</strong><span>Lihat hal yang sudah kamu kuasai dan yang sedang berkembang.</span><span className="card-link">Lihat perkembangan →</span></button>
           </div>
 
@@ -75,7 +76,7 @@ export default function App() {
 
       <nav className="bottom-nav" aria-label="Navigasi bawah">
         {navigation.map(({ label, icon: Icon }) => (
-          <button key={label} className={active === label ? "bottom-nav-item active" : "bottom-nav-item"} aria-current={active === label ? "page" : undefined} onClick={() => setActive(label)}>
+          <button key={label} className={`bottom-nav-item${label === "Sapa KIRA" ? " bottom-nav-coach" : ""}${active === label ? " active" : ""}`} aria-current={active === label ? "page" : undefined} onClick={() => setActive(label)}>
             <Icon size={20} strokeWidth={active === label ? 2.5 : 2} />
             <span>{label}</span>
           </button>
