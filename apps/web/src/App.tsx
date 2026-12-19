@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ResponsePlayground from "./ResponsePlayground";
 import {
   BookOpen,
   Brain,
@@ -24,6 +25,9 @@ const navigation = [
 ];
 
 export default function App() {
+  if (new URLSearchParams(window.location.search).get("playground") === "1") {
+    return <ResponsePlayground />;
+  }
   const [active, setActive] = useState("Beranda");
   const [menuOpen, setMenuOpen] = useState(false);
   const [coachStarted, setCoachStarted] = useState(false);
