@@ -146,8 +146,9 @@ export default {
     try {
       const result = await env.AI.run(MODEL, {
         messages: buildKiraMessages(ageBand, safeHistory, message),
-        max_tokens: 280,
+        max_completion_tokens: 280,
         temperature: 0.55,
+        chat_template_kwargs: { enable_thinking: false },
       });
       const output = (result as { response?: unknown; choices?: Array<{ message?: { content?: unknown } }> }).response
         ?? (result as { choices?: Array<{ message?: { content?: unknown } }> }).choices?.[0]?.message?.content;
