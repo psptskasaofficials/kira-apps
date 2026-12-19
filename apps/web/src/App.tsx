@@ -25,9 +25,6 @@ const navigation = [
 ];
 
 export default function App() {
-  if (new URLSearchParams(window.location.search).get("playground") === "1") {
-    return <ResponsePlayground />;
-  }
   const [active, setActive] = useState("Beranda");
   const [menuOpen, setMenuOpen] = useState(false);
   const [coachStarted, setCoachStarted] = useState(false);
@@ -35,6 +32,10 @@ export default function App() {
   const [coachStep, setCoachStep] = useState(0);
   const [coachAnswer, setCoachAnswer] = useState("");
   const [coachNextStep, setCoachNextStep] = useState("");
+
+  if (new URLSearchParams(window.location.search).get("playground") === "1") {
+    return <ResponsePlayground />;
+  }
 
   return (
     <div className="app-shell">
