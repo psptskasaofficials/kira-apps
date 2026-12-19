@@ -22,16 +22,16 @@ function readLatexGroup(source: string, start: number) {
 function renderInlineMath(source: string, keyPrefix: string): ReactNode[] {
   const parts: ReactNode[] = [];
   const symbols: Record<string, string> = {
-    "\\\\times": "×",
-    "\\\\cdot": "·",
-    "\\\\div": "÷",
-    "\\\\le": "≤",
-    "\\\\leq": "≤",
-    "\\\\ge": "≥",
-    "\\\\geq": "≥",
-    "\\\\neq": "≠",
-    "\\\\approx": "≈",
-    "\\\\pm": "±",
+    "\\times": "×",
+    "\\cdot": "·",
+    "\\div": "÷",
+    "\\le": "≤",
+    "\\leq": "≤",
+    "\\ge": "≥",
+    "\\geq": "≥",
+    "\\neq": "≠",
+    "\\approx": "≈",
+    "\\pm": "±",
   };
   let plainStart = 0;
   let index = 0;
@@ -42,7 +42,7 @@ function renderInlineMath(source: string, keyPrefix: string): ReactNode[] {
   };
 
   while (index < source.length) {
-    const fractionCommand = ["\\\\dfrac", "\\\\tfrac", "\\\\frac"].find((command) => source.startsWith(command, index));
+    const fractionCommand = ["\\dfrac", "\\tfrac", "\\frac"].find((command) => source.startsWith(command, index));
     if (fractionCommand) {
       let groupStart = index + fractionCommand.length;
       while (source[groupStart] === " ") groupStart += 1;
@@ -84,8 +84,8 @@ function renderInlineMath(source: string, keyPrefix: string): ReactNode[] {
 
 function renderMessageContent(content: string) {
   // Remove common inline/display math delimiters while retaining the expression.
-  const normalized = content.replace(/\\\\\\(|\\\\\\)|\\\\\\[|\\\\\\]|\\$/g, "");
-  return normalized.split("\\n").map((line, lineIndex) => (
+  const normalized = content.replace(/\\\(|\\\)|\\\[|\\\]|\$/g, "");
+  return normalized.split("\n").map((line, lineIndex) => (
     <span className="playground-message-line" key={"line-" + lineIndex}>
       {renderInlineMath(line, "line-" + lineIndex)}
     </span>
