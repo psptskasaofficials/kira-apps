@@ -31,30 +31,33 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
-        <div className="brand">
-          <div className="brand-mark"><Compass size={25} /></div>
-          <div><strong>KIRA</strong><span>by KITAPANDU</span></div>
-          <button className="close-menu" aria-label="Tutup menu" onClick={() => setMenuOpen(false)}><X /></button>
-        </div>
-        <div className="side-caption">RUANG BELAJARMU</div>
-        <nav aria-label="Navigasi utama">
-          {navigation.map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-item${label === "Sapa KIRA" ? " nav-item-coach" : ""}${active === label ? " active" : ""}`} aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); }}>
-              <Icon size={19} /><span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-note"><Sparkles size={18} /><span>Coach KIRA siap menemanimu menemukan arah belajar.</span></div>
-      </aside>
-
-      {menuOpen && <button className="scrim" aria-label="Tutup menu" onClick={() => setMenuOpen(false)} />}
 
       <main className="main-area">
         <header className="topbar">
-          <button className="menu-toggle" aria-label="Buka menu" onClick={() => setMenuOpen(true)}><Menu /></button>
-          <span className="topbar-label">Ruang Belajar Anak</span>
-          <div className="profile-chip"><span className="avatar">A</span><span>Profil Anak</span></div>
+          <a className="brand topbar-brand" href="#" aria-label="KIRA Beranda" onClick={(event) => { event.preventDefault(); setActive("Beranda"); setMenuOpen(false); }}>
+            <span className="brand-mark"><Compass size={24} /></span>
+            <span className="brand-wordmark"><strong>KIRA</strong><span>by KITAPANDU</span></span>
+          </a>
+          <nav className="top-navigation" aria-label="Navigasi utama">
+            {navigation.map(({ label, icon: Icon }) => (
+              <button key={label} className={`top-nav-item${label === "Sapa KIRA" ? " top-nav-coach" : ""}${active === label ? " active" : ""}`} aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); }}>
+                <Icon size={17} /><span>{label}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="topbar-actions">
+            <div className="profile-chip"><span className="avatar">A</span><span>Profil Anak</span></div>
+            <button className="menu-toggle" aria-label={menuOpen ? "Tutup menu" : "Buka menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+          </div>
+          {menuOpen && (
+            <nav className="top-navigation-dropdown" aria-label="Navigasi utama ringkas">
+              {navigation.map(({ label, icon: Icon }) => (
+                <button key={label} className={`top-nav-item${label === "Sapa KIRA" ? " top-nav-coach" : ""}${active === label ? " active" : ""}`} aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); }}>
+                  <Icon size={18} /><span>{label}</span>
+                </button>
+              ))}
+            </nav>
+          )}
         </header>
 
         <section className="content">
@@ -143,14 +146,6 @@ export default function App() {
         </section>
       </main>
 
-      <nav className="bottom-nav" aria-label="Navigasi bawah">
-        {navigation.map(({ label, icon: Icon }) => (
-          <button key={label} className={`bottom-nav-item${label === "Sapa KIRA" ? " bottom-nav-coach" : ""}${active === label ? " active" : ""}`} aria-current={active === label ? "page" : undefined} onClick={() => setActive(label)}>
-            <Icon size={20} strokeWidth={active === label ? 2.5 : 2} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }
