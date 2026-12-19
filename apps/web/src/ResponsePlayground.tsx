@@ -1,7 +1,34 @@
 import { useState } from "react";
 import { ArrowLeft, Bot, KeyRound, LoaderCircle, Send, ShieldCheck, Trash2 } from "lucide-react";
 
+
 type ChatMessage = { role: "user" | "assistant"; content: string };
+
+function renderMessageContent(content: string) {
+  const fractionPattern = /\\$?\\\\frac\\{(\\d+)\\}\\{(\\d+)\\}\\$?/g;
+  return content.split("\\n").map((line, lineIndex) => {
+    const parts: React.ReactNode[] = [];
+    let lastIndex = 0;
+    for (const match of line.matchAll(fractionPattern)) {
+      const index = match.index ?? 0;
+      if (index > lastIndex) parts.push(line.slice(lastIndex, index));
+      parts.push(
+        <span className="playground-fraction" role="img" aria-label={`${match[1]} per ${match[2]}`} key={`fraction-${lineIndex}-${index}`}>
+          <span className="playground-fraction-numerator">{match[1]}</span>
+          <span className="playground-fraction-line" />
+          <span className="playground-fraction-denominator">{match[2]}</span>
+        </span>
+      );
+      lastIndex = index + match[0].length;
+    }
+    if (lastIndex < line.length) parts.push(line.slice(lastIndex));
+    return <span className="playground-message-line" key={`line-${lineIndex}`}>{parts.length ? parts : " "}</span>;
+  }).reduce<React.ReactNode[]>((result, line, index) => {
+    if (index > 0) result.push(<br key={`break-${index}`} />);
+    result.push(line);
+    return result;
+  }, []);
+}
 
 const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 
@@ -105,7 +132,7 @@ export default function ResponsePlayground() {
               {messages.map((item, index) => (
                 <div key={index} className={`playground-message ${item.role}`}>
                   <span>{item.role === "user" ? "Murid (simulasi)" : "KIRA"}</span>
-                  <p>{item.content}</p>
+                  <p>{renderMessageContent(item.content)}</p>
                 </div>
               ))}
               {busy && <div className="playground-thinking"><LoaderCircle size={16} /> KIRA sedang menyusun respons…</div>}
