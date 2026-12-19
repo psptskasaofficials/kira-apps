@@ -658,3 +658,107 @@ h2 { color: var(--kitapandu-navy); }
   }
   .content { padding-bottom: 104px; }
 }
+
+
+/* Guided coaching flow */
+.coach-step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 18px;
+}
+.coach-step-indicator > span {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #B9C9D8;
+  color: #52627A;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 900;
+}
+.coach-step-indicator > span.done {
+  border-color: var(--kira-blue);
+  background: var(--kira-blue);
+  color: #fff;
+}
+.coach-step-indicator > i {
+  height: 2px;
+  width: 28px;
+  background: #D5E0E9;
+}
+.coach-step-indicator > small {
+  margin-left: auto;
+  color: #52627A;
+  font-size: 11px;
+  font-weight: 800;
+}
+.coach-step-button { margin-top: 13px; }
+.coach-answer {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 13px;
+  min-height: 94px;
+  resize: vertical;
+  border: 1px solid #C8D7E4;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--kira-ink);
+  padding: 12px 13px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.coach-answer:focus-visible {
+  outline: 3px solid #2789C955;
+  outline-offset: 2px;
+  border-color: #2789C9;
+}
+.coach-step-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.coach-secondary {
+  border: 1px solid #C8D7E4;
+  border-radius: 12px;
+  padding: 11px 15px;
+  color: #24516D;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.coach-primary:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.coach-next-options { grid-template-columns: 1fr; margin-top: 12px; }
+.coach-next-options .coach-option { min-height: 0; }
+.coach-completion {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 12px;
+  background: var(--kira-green-soft);
+  border: 1px solid #B8E2D2;
+}
+.coach-completion strong { display: block; color: #174F40; font-size: 13px; }
+.coach-completion p { margin: 5px 0; color: #174F40; font-size: 13px; font-weight: 800; }
+.coach-completion span { color: #365B50; font-size: 11px; line-height: 1.5; }
+.coach-secondary:focus-visible {
+  outline: 3px solid #0C6DB5;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .coach-step-indicator { gap: 5px; }
+  .coach-step-indicator > small { font-size: 10px; }
+  .coach-step-actions { align-items: stretch; }
+  .coach-step-actions button { flex: 1; justify-content: center; }
+}
