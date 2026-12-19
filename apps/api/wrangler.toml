@@ -2,5 +2,8 @@ name = "kira-api"
 main = "src/index.ts"
 compatibility_date = "2026-12-19"
 
+[ai]
+binding = "AI"
+
 [observability]
 enabled = true
