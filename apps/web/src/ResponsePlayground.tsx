@@ -4,27 +4,93 @@ import { ArrowLeft, Bot, KeyRound, LoaderCircle, Send, ShieldCheck, Trash2 } fro
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-function renderMessageContent(content: string) {
-  const fractionPattern = /\$?\\frac\{(\d+)\}\{(\d+)\}\$?/g;
-  return content.split("\n").map((line, lineIndex) => {
-    const parts: ReactNode[] = [];
-    let lastIndex = 0;
-    for (const match of line.matchAll(fractionPattern)) {
-      const index = match.index ?? 0;
-      if (index > lastIndex) parts.push(line.slice(lastIndex, index));
-      parts.push(
-        <span className="playground-fraction" role="img" aria-label={`${match[1]} per ${match[2]}`} key={`fraction-${lineIndex}-${index}`}>
-          <span className="playground-fraction-numerator">{match[1]}</span>
-          <span className="playground-fraction-line" />
-          <span className="playground-fraction-denominator">{match[2]}</span>
-        </span>
-      );
-      lastIndex = index + match[0].length;
+function readLatexGroup(source: string, start: number) {
+  if (source[start] !== "{") return null;
+  let depth = 0;
+  for (let index = start; index < source.length; index += 1) {
+    if (source[index] === "{") depth += 1;
+    if (source[index] === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        return { content: source.slice(start + 1, index), end: index + 1 };
+      }
     }
-    if (lastIndex < line.length) parts.push(line.slice(lastIndex));
-    return <span className="playground-message-line" key={`line-${lineIndex}`}>{parts.length ? parts : " "}</span>;
-  }).reduce<ReactNode[]>((result, line, index) => {
-    if (index > 0) result.push(<br key={`break-${index}`} />);
+  }
+  return null;
+}
+
+function renderInlineMath(source: string, keyPrefix: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const symbols: Record<string, string> = {
+    "\\\\times": "×",
+    "\\\\cdot": "·",
+    "\\\\div": "÷",
+    "\\\\le": "≤",
+    "\\\\leq": "≤",
+    "\\\\ge": "≥",
+    "\\\\geq": "≥",
+    "\\\\neq": "≠",
+    "\\\\approx": "≈",
+    "\\\\pm": "±",
+  };
+  let plainStart = 0;
+  let index = 0;
+  let partIndex = 0;
+
+  const pushText = (end: number) => {
+    if (end > plainStart) parts.push(source.slice(plainStart, end));
+  };
+
+  while (index < source.length) {
+    const fractionCommand = ["\\\\dfrac", "\\\\tfrac", "\\\\frac"].find((command) => source.startsWith(command, index));
+    if (fractionCommand) {
+      let groupStart = index + fractionCommand.length;
+      while (source[groupStart] === " ") groupStart += 1;
+      const numerator = readLatexGroup(source, groupStart);
+      if (numerator) {
+        let denominatorStart = numerator.end;
+        while (source[denominatorStart] === " ") denominatorStart += 1;
+        const denominator = readLatexGroup(source, denominatorStart);
+        if (denominator) {
+          pushText(index);
+          parts.push(
+            <span className="playground-fraction" role="img" aria-label="pecahan" key={keyPrefix + "-fraction-" + partIndex++}>
+              <span className="playground-fraction-numerator">{renderInlineMath(numerator.content, keyPrefix + "-n")}</span>
+              <span className="playground-fraction-line" />
+              <span className="playground-fraction-denominator">{renderInlineMath(denominator.content, keyPrefix + "-d")}</span>
+            </span>
+          );
+          index = denominator.end;
+          plainStart = index;
+          continue;
+        }
+      }
+    }
+
+    const symbol = Object.keys(symbols).find((command) => source.startsWith(command, index));
+    if (symbol) {
+      pushText(index);
+      parts.push(<span key={keyPrefix + "-symbol-" + partIndex++}>{symbols[symbol]}</span>);
+      index += symbol.length;
+      plainStart = index;
+      continue;
+    }
+    index += 1;
+  }
+
+  pushText(source.length);
+  return parts;
+}
+
+function renderMessageContent(content: string) {
+  // Remove common inline/display math delimiters while retaining the expression.
+  const normalized = content.replace(/\\\\\\(|\\\\\\)|\\\\\\[|\\\\\\]|\\$/g, "");
+  return normalized.split("\\n").map((line, lineIndex) => (
+    <span className="playground-message-line" key={"line-" + lineIndex}>
+      {renderInlineMath(line, "line-" + lineIndex)}
+    </span>
+  )).reduce<ReactNode[]>((result, line, index) => {
+    if (index > 0) result.push(<br key={"break-" + index} />);
     result.push(line);
     return result;
   }, []);
