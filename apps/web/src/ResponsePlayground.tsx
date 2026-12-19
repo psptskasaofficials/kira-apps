@@ -5,7 +5,7 @@ import { ArrowLeft, Bot, KeyRound, LoaderCircle, Send, ShieldCheck, Trash2 } fro
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
 function renderMessageContent(content: string) {
-  const fractionPattern = /\\$?\\\\frac\\{(\\d+)\\}\\{(\\d+)\\}\\$?/g;
+  const fractionPattern = /\$?\\frac\{(\d+)\}\{(\d+)\}\$?/g;
   return content.split("\n").map((line, lineIndex) => {
     const parts: ReactNode[] = [];
     let lastIndex = 0;
