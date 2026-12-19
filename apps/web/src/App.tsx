@@ -145,7 +145,7 @@ export default function App() {
                           )}
                           <div className="coach-step-actions">
                             <button className="coach-secondary" onClick={() => setCoachStep(1)}>Kembali</button>
-                            <button className="coach-primary" disabled={!coachNextStep} onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); }}>Selesai sesi <Heart size={17} /></button>
+                            <button className="coach-primary" disabled={!coachNextStep} onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); }}>Selesai sesi</button>
                           </div>
                         </div>
                       )}
