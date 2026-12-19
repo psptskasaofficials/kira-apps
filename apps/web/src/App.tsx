@@ -63,7 +63,7 @@ export default function App() {
               <div className="coach-heading">
                 <div className="coach-kicker"><Sparkles size={16} /> RUANG BERTEMU COACH</div>
                 <h1 id="coach-title">Sapa KIRA, yuk!</h1>
-                <p>Ruang untuk berhenti sejenak, mengenali apa yang kamu rasakan, dan menemukan langkah belajar yang cocok untukmu.</p>
+                <p>Tempat untuk mengenali keadaanmu, memahami apa yang kamu butuhkan, lalu menentukan satu langkah belajar yang terasa mungkin.</p>
               </div>
               <div className="coach-stage">
                 <div className="coach-portrait" aria-hidden="true">
@@ -72,30 +72,30 @@ export default function App() {
                   <span className="coach-star star-a">✦</span><span className="coach-star star-b">✧</span>
                 </div>
                 <div className="coach-intro">
-                  <span className="coach-status"><span></span> COACH KIRA SIAP MENEMANIMU</span>
+                  <span className="coach-status">RUANG COACHING KIRA</span>
                   <h2>Hai, aku KIRA.</h2>
                   <p>Aku akan menemanimu mengenali hal yang sudah kamu pahami, mencari tahu bagian yang masih terasa menantang, lalu memilih langkah kecil berikutnya.</p>
                   {!coachStarted ? (
                     <button className="coach-primary" onClick={() => setCoachStarted(true)}>Mulai sesi bersama Coach KIRA <ArrowRight size={18} /></button>
                   ) : (
                     <div className="coach-checkin">
-                      <p className="coach-question">Sebelum mulai, bagaimana keadaan belajarmu hari ini?</p>
+                      <p className="coach-question">Kita mulai dari sini. Bagaimana keadaanmu hari ini?</p>
                       <div className="coach-options">
                         {[
-                          ["Siap belajar", "Aku siap mencoba hal baru."],
-                          ["Ada yang membingungkan", "Ada materi yang belum kupahami."],
-                          ["Ingin cerita dulu", "Aku ingin menyampaikan sesuatu."]
+                          ["Aku siap belajar", "Ada hal yang ingin kucoba atau kupahami."],
+                          ["Ada bagian yang terasa sulit", "Aku ingin mengurai sesuatu yang belum kupahami."],
+                          ["Aku ingin cerita dulu", "Ada hal yang ingin kusampaikan sebelum belajar."]
                         ].map(([label, detail]) => (
-                          <button key={label} className={coachCheckIn === label ? "coach-option selected" : "coach-option"} onClick={() => setCoachCheckIn(label)}>
+                          <button key={label} type="button" aria-pressed={coachCheckIn === label} className={coachCheckIn === label ? "coach-option selected" : "coach-option"} onClick={() => setCoachCheckIn(label)}>
                             <span>{label}</span><small>{detail}</small>
                           </button>
                         ))}
                       </div>
                       {coachCheckIn && (
-                        <div className="coach-reflection">
+                        <div className="coach-reflection" aria-live="polite">
                           <span className="coach-reflection-label"><Heart size={15} /> LANGKAH PERTAMA KITA</span>
-                          <strong>{coachCheckIn === "Siap belajar" ? "Hal apa yang paling ingin kamu pahami hari ini?" : coachCheckIn === "Ada yang membingungkan" ? "Bagian mana yang ingin kita cari tahu bersama?" : "Apa hal yang ingin kamu ceritakan terlebih dahulu?"}</strong>
-                          <p>Pilih satu hal yang paling penting bagimu. Kita mulai dari sana, pelan-pelan.</p>
+                          <strong>{coachCheckIn === "Aku siap belajar" ? "Apa satu hal yang ingin kamu pahami atau coba hari ini?" : coachCheckIn === "Ada bagian yang terasa sulit" ? "Bagian mana yang terasa sulit? Kita bisa mengurainya satu per satu." : "Apa yang ingin kamu ceritakan? Mulailah dari bagian yang terasa nyaman."}</strong>
+                          <p>Kamu tidak harus langsung punya semua jawabannya. Kita mulai dari satu hal kecil yang penting bagimu.</p>
                           <span className="coach-note"><Lightbulb size={15} /> Tidak ada jawaban yang salah. Ini ruang belajar yang aman untuk bertanya dan mencoba.</span>
                         </div>
                       )}
