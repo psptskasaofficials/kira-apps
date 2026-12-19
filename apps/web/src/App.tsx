@@ -3,6 +3,9 @@ import {
   BookOpen,
   Brain,
   ChartNoAxesColumnIncreasing,
+  ArrowRight,
+  Heart,
+  Lightbulb,
   Compass,
   House,
   Menu,
@@ -23,6 +26,8 @@ const navigation = [
 export default function App() {
   const [active, setActive] = useState("Beranda");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [coachStarted, setCoachStarted] = useState(false);
+  const [coachCheckIn, setCoachCheckIn] = useState("");
 
   return (
     <div className="app-shell">
@@ -53,6 +58,60 @@ export default function App() {
         </header>
 
         <section className="content">
+          {active === "Sapa KIRA" ? (
+            <section className="coach-page" aria-labelledby="coach-title">
+              <div className="coach-heading">
+                <div className="coach-kicker"><Sparkles size={16} /> RUANG BERTEMU COACH</div>
+                <h1 id="coach-title">Sapa KIRA, yuk!</h1>
+                <p>Ruang untuk berhenti sejenak, mengenali apa yang kamu rasakan, dan menemukan langkah belajar yang cocok untukmu.</p>
+              </div>
+              <div className="coach-stage">
+                <div className="coach-portrait" aria-hidden="true">
+                  <div className="coach-orbit"></div>
+                  <div className="coach-face"><Sparkles size={42} /></div>
+                  <span className="coach-star star-a">✦</span><span className="coach-star star-b">✧</span>
+                </div>
+                <div className="coach-intro">
+                  <span className="coach-status"><span></span> COACH KIRA SIAP MENEMANIMU</span>
+                  <h2>Hai, aku KIRA.</h2>
+                  <p>Aku akan menemanimu mengenali hal yang sudah kamu pahami, mencari tahu bagian yang masih terasa menantang, lalu memilih langkah kecil berikutnya.</p>
+                  {!coachStarted ? (
+                    <button className="coach-primary" onClick={() => setCoachStarted(true)}>Mulai sesi bersama Coach KIRA <ArrowRight size={18} /></button>
+                  ) : (
+                    <div className="coach-checkin">
+                      <p className="coach-question">Sebelum mulai, bagaimana keadaan belajarmu hari ini?</p>
+                      <div className="coach-options">
+                        {[
+                          ["Siap belajar", "Aku siap mencoba hal baru."],
+                          ["Ada yang membingungkan", "Ada materi yang belum kupahami."],
+                          ["Ingin cerita dulu", "Aku ingin menyampaikan sesuatu."]
+                        ].map(([label, detail]) => (
+                          <button key={label} className={coachCheckIn === label ? "coach-option selected" : "coach-option"} onClick={() => setCoachCheckIn(label)}>
+                            <span>{label}</span><small>{detail}</small>
+                          </button>
+                        ))}
+                      </div>
+                      {coachCheckIn && (
+                        <div className="coach-reflection">
+                          <span className="coach-reflection-label"><Heart size={15} /> LANGKAH PERTAMA KITA</span>
+                          <strong>{coachCheckIn === "Siap belajar" ? "Hal apa yang paling ingin kamu pahami hari ini?" : coachCheckIn === "Ada yang membingungkan" ? "Bagian mana yang ingin kita cari tahu bersama?" : "Apa hal yang ingin kamu ceritakan terlebih dahulu?"}</strong>
+                          <p>Pilih satu hal yang paling penting bagimu. Kita mulai dari sana, pelan-pelan.</p>
+                          <span className="coach-note"><Lightbulb size={15} /> Tidak ada jawaban yang salah. Ini ruang belajar yang aman untuk bertanya dan mencoba.</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="coach-principles">
+                <div><span className="coach-mini-icon"><Heart size={18} /></span><strong>Didengarkan</strong><p>Pikiran dan perasaanmu punya tempat.</p></div>
+                <div><span className="coach-mini-icon"><Compass size={18} /></span><strong>Menemukan arah</strong><p>Kita mengenali tujuan dan kebutuhanmu.</p></div>
+                <div><span className="coach-mini-icon"><Sparkles size={18} /></span><strong>Melangkah bersama</strong><p>Kita pilih langkah kecil yang bisa dicoba.</p></div>
+              </div>
+              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); }}>← Kembali ke Beranda</button>
+            </section>
+          ) : active === "Beranda" ? (
+          <>
           <div className="welcome">
             <div>
               <p className="eyebrow">HALO, SELAMAT DATANG</p>
@@ -71,6 +130,16 @@ export default function App() {
 
           <div className="gentle-tip"><span className="tip-star">✦</span><div><strong>Ingat, kamu boleh belajar dengan ritmemu sendiri.</strong><p>Kalau ada yang terasa sulit, kita bisa mencoba cara lain bersama.</p></div></div>
           <footer>KIRA by KITAPANDU <span>•</span> Belajar dengan tahu arahnya.</footer>
+          </>
+          ) : (
+            <section className="section-placeholder">
+              <div className="placeholder-icon">{active === "Belajar" ? <BookOpen /> : active === "Perkembangan" ? <ChartNoAxesColumnIncreasing /> : <UserRound />}</div>
+              <p className="eyebrow">RUANG BELAJARMU</p>
+              <h1>{active}</h1>
+              <p>Bagian ini akan menjadi ruang khusus untuk {active.toLowerCase()}. Kita kembangkan setelah alur Sapa KIRA selesai ditinjau.</p>
+              <button className="coach-back" onClick={() => setActive("Beranda")}>← Kembali ke Beranda</button>
+            </section>
+          )}
         </section>
       </main>
 
