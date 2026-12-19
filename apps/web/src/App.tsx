@@ -28,6 +28,9 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [coachStarted, setCoachStarted] = useState(false);
   const [coachCheckIn, setCoachCheckIn] = useState("");
+  const [coachStep, setCoachStep] = useState(0);
+  const [coachAnswer, setCoachAnswer] = useState("");
+  const [coachNextStep, setCoachNextStep] = useState("");
 
   return (
     <div className="app-shell">
@@ -82,26 +85,71 @@ export default function App() {
                     <button className="coach-primary" onClick={() => setCoachStarted(true)}>Mulai sesi bersama Coach KIRA <ArrowRight size={18} /></button>
                   ) : (
                     <div className="coach-checkin">
-                      <p className="coach-question">Kita mulai dari sini. Bagaimana keadaanmu hari ini?</p>
-                      <div className="coach-options">
-                        {[
-                          ["Aku siap belajar", "Ada hal yang ingin kucoba atau kupahami."],
-                          ["Ada bagian yang terasa sulit", "Aku ingin mengurai sesuatu yang belum kupahami."],
-                          ["Aku ingin cerita dulu", "Ada hal yang ingin kusampaikan sebelum belajar."]
-                        ].map(([label, detail]) => (
-                          <button key={label} type="button" aria-pressed={coachCheckIn === label} className={coachCheckIn === label ? "coach-option selected" : "coach-option"} onClick={() => setCoachCheckIn(label)}>
-                            <span>{label}</span><small>{detail}</small>
-                          </button>
-                        ))}
+                      <div className="coach-step-indicator" aria-label={`Langkah ${coachStep + 1} dari 3`}>
+                        <span className={coachStep >= 0 ? "done" : ""}>1</span><i />
+                        <span className={coachStep >= 1 ? "done" : ""}>2</span><i />
+                        <span className={coachStep >= 2 ? "done" : ""}>3</span>
+                        <small>Langkah {coachStep + 1} dari 3</small>
                       </div>
-                      {coachCheckIn && (
-                        <div className="coach-reflection" aria-live="polite">
-                          <span className="coach-reflection-label"><Heart size={15} /> LANGKAH PERTAMA KITA</span>
-                          <strong>{coachCheckIn === "Aku siap belajar" ? "Apa satu hal yang ingin kamu pahami atau coba hari ini?" : coachCheckIn === "Ada bagian yang terasa sulit" ? "Bagian mana yang terasa sulit? Kita bisa mengurainya satu per satu." : "Apa yang ingin kamu ceritakan? Mulailah dari bagian yang terasa nyaman."}</strong>
-                          <p>Kamu tidak harus langsung punya semua jawabannya. Kita mulai dari satu hal kecil yang penting bagimu.</p>
-                          <span className="coach-note"><Lightbulb size={15} /> Tidak ada jawaban yang salah. Ini ruang belajar yang aman untuk bertanya dan mencoba.</span>
+                      {coachStep === 0 && (
+                        <>
+                          <p className="coach-question">Kita mulai dari sini. Bagaimana keadaanmu hari ini?</p>
+                          <div className="coach-options">
+                            {[
+                              ["Aku siap belajar", "Ada hal yang ingin kucoba atau kupahami."],
+                              ["Ada bagian yang terasa sulit", "Aku ingin mengurai sesuatu yang belum kupahami."],
+                              ["Aku ingin cerita dulu", "Ada hal tentang pengalaman belajarku yang ingin kusampaikan."]
+                            ].map(([label, detail]) => (
+                              <button key={label} type="button" aria-pressed={coachCheckIn === label} className={coachCheckIn === label ? "coach-option selected" : "coach-option"} onClick={() => setCoachCheckIn(label)}>
+                                <span>{label}</span><small>{detail}</small>
+                              </button>
+                            ))}
+                          </div>
+                          {coachCheckIn && <button className="coach-primary coach-step-button" onClick={() => setCoachStep(1)}>Lanjutkan <ArrowRight size={18} /></button>}
+                        </>
+                      )}
+                      {coachStep === 1 && (
+                        <div className="coach-reflection">
+                          <span className="coach-reflection-label"><Heart size={15} /> KITA KENALI BERSAMA</span>
+                          <strong>{coachCheckIn === "Aku siap belajar" ? "Apa satu hal yang ingin kamu pahami atau coba hari ini?" : coachCheckIn === "Ada bagian yang terasa sulit" ? "Bagian pelajaran mana yang terasa sulit bagimu?" : "Apa yang ingin kamu ceritakan tentang pengalaman belajarmu hari ini?"}</strong>
+                          <p>Tulis secukupnya. Kita fokus pada pengalaman belajarmu, tidak perlu membagikan informasi pribadi.</p>
+                          <textarea className="coach-answer" value={coachAnswer} onChange={(event) => setCoachAnswer(event.target.value)} rows={3} placeholder="Ceritakan dengan kata-katamu sendiri..." aria-label="Ceritakan pengalaman belajarmu" />
+                          <div className="coach-step-actions">
+                            <button className="coach-secondary" onClick={() => setCoachStep(0)}>Kembali</button>
+                            <button className="coach-primary" onClick={() => setCoachStep(2)}>Lanjutkan <ArrowRight size={18} /></button>
+                          </div>
                         </div>
                       )}
+                      {coachStep === 2 && (
+                        <div className="coach-reflection">
+                          <span className="coach-reflection-label"><Sparkles size={15} /> TENTUKAN LANGKAH KECIL</span>
+                          <strong>Langkah apa yang ingin kamu coba lebih dulu?</strong>
+                          <p>Pilih satu langkah yang terasa paling mungkin dilakukan sekarang.</p>
+                          <div className="coach-options coach-next-options">
+                            {[
+                              "Memahami konsep dengan contoh sederhana",
+                              "Mencoba satu soal atau latihan singkat",
+                              "Mengulang bagian yang belum kupahami"
+                            ].map((option) => (
+                              <button key={option} type="button" aria-pressed={coachNextStep === option} className={coachNextStep === option ? "coach-option selected" : "coach-option"} onClick={() => setCoachNextStep(option)}>
+                                <span>{option}</span>
+                              </button>
+                            ))}
+                          </div>
+                          {coachNextStep && (
+                            <div className="coach-completion" aria-live="polite">
+                              <strong>Baik, kita mulai dari langkah ini:</strong>
+                              <p>{coachNextStep}</p>
+                              <span>Kamu boleh mengubah pilihanmu kapan saja. Satu langkah kecil sudah cukup untuk memulai.</span>
+                            </div>
+                          )}
+                          <div className="coach-step-actions">
+                            <button className="coach-secondary" onClick={() => setCoachStep(1)}>Kembali</button>
+                            <button className="coach-primary" disabled={!coachNextStep} onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); }}>Selesai sesi <Heart size={17} /></button>
+                          </div>
+                        </div>
+                      )}
+                      <span className="coach-note"><Lightbulb size={15} /> Tidak ada jawaban yang salah. Kita mulai dari hal kecil yang terasa nyaman bagimu.</span>
                     </div>
                   )}
                 </div>
@@ -111,7 +159,7 @@ export default function App() {
                 <div><span className="coach-mini-icon"><Compass size={18} /></span><strong>Menemukan arah</strong><p>Kita mengenali tujuan dan kebutuhanmu.</p></div>
                 <div><span className="coach-mini-icon"><Sparkles size={18} /></span><strong>Melangkah bersama</strong><p>Kita pilih langkah kecil yang bisa dicoba.</p></div>
               </div>
-              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); }}>← Kembali ke Beranda</button>
+              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); setCoachStep(0); setCoachAnswer(""); setCoachNextStep(""); }}>← Kembali ke Beranda</button>
             </section>
           ) : active === "Beranda" ? (
           <>
