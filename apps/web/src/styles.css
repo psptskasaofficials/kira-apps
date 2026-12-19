@@ -1045,3 +1045,26 @@ h2 { color: var(--kitapandu-navy); }
   .playground-message { max-width: 95%; }
   .playground-actions { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Accessible stacked fractions in the internal response playground */
+.playground-message-line { display: inline; }
+.playground-fraction {
+  display: inline-grid;
+  grid-template-rows: auto 1px auto;
+  justify-items: center;
+  align-items: center;
+  vertical-align: -0.42em;
+  margin: 0 .14em;
+  min-width: 1.1em;
+  line-height: 1.05;
+  font-size: .95em;
+}
+.playground-fraction-numerator,
+.playground-fraction-denominator { padding: 0 .12em; }
+.playground-fraction-line {
+  width: 100%;
+  min-width: 1.05em;
+  height: 1px;
+  background: currentColor;
+}
