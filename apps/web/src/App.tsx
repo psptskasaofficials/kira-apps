@@ -32,9 +32,9 @@ export default function App() {
           <button className="close-menu" aria-label="Tutup menu" onClick={() => setMenuOpen(false)}><X /></button>
         </div>
         <div className="side-caption">RUANG BELAJARMU</div>
-        <nav>
+        <nav aria-label="Navigasi utama">
           {navigation.map(({ label, icon: Icon }) => (
-            <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => { setActive(label); setMenuOpen(false); }}>
+            <button key={label} className={active === label ? "nav-item active" : "nav-item"} aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); }}>
               <Icon size={19} /><span>{label}</span>
             </button>
           ))}
@@ -72,6 +72,15 @@ export default function App() {
           <footer>KIRA by KITAPANDU <span>•</span> Belajar dengan tahu arahnya.</footer>
         </section>
       </main>
+
+      <nav className="bottom-nav" aria-label="Navigasi bawah">
+        {navigation.map(({ label, icon: Icon }) => (
+          <button key={label} className={active === label ? "bottom-nav-item active" : "bottom-nav-item"} aria-current={active === label ? "page" : undefined} onClick={() => setActive(label)}>
+            <Icon size={20} strokeWidth={active === label ? 2.5 : 2} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
