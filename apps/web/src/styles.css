@@ -258,3 +258,189 @@ footer span { padding: 0 5px; }
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* KIRA brand palette — visual system alignment */
+:root {
+  --kira-blue: #2789C9;
+  --kira-yellow: #FFD166;
+  --kira-green: #62C6A5;
+  --kira-neutral: #F3F6FA;
+  --kitapandu-navy: #0C1530;
+  --kitapandu-gold: #F5B313;
+  --kitapandu-cyan: #08B5CF;
+  --kira-ink: #0C1530;
+  --kira-muted: #43536B;
+  --kira-blue-soft: #E8F4FB;
+  --kira-yellow-soft: #FFF5D9;
+  --kira-green-soft: #EAF7F2;
+}
+:root, body {
+  color: var(--kira-ink);
+  background: var(--kira-neutral);
+}
+.sidebar {
+  background: #fff;
+  border-right-color: #D9E3EC;
+}
+.brand-mark {
+  background: var(--kira-blue);
+  color: #fff;
+}
+.brand strong { color: var(--kitapandu-navy); }
+.nav-item { color: var(--kira-muted); }
+.nav-item.active {
+  background: var(--kira-blue-soft);
+  color: #125B8C;
+  box-shadow: inset 3px 0 0 var(--kira-blue);
+}
+.nav-item-coach,
+.nav-item-coach svg { color: #1476AE; }
+.sidebar-note {
+  background: var(--kira-neutral);
+  color: var(--kira-muted);
+}
+.sidebar-note svg { color: #1476AE; }
+.main-area { background: var(--kira-neutral); }
+.topbar {
+  background: #FFFFFF;
+  border-bottom-color: #D9E3EC;
+}
+.topbar-label, .side-caption, .eyebrow { color: #36536B; }
+.profile-chip { color: var(--kitapandu-navy); }
+.avatar {
+  background: var(--kira-yellow);
+  color: var(--kitapandu-navy);
+}
+.welcome {
+  background: linear-gradient(118deg, #E5F3FB 0%, #F0F7FB 58%, #FFF3D2 100%);
+  border-color: #C9E1EF;
+}
+h1, .coach-intro h2 { color: var(--kitapandu-navy); }
+h2 { color: var(--kitapandu-navy); }
+.welcome-copy, .coach-heading > p, .coach-intro > p { color: #354B60; }
+.art-core {
+  color: #1476AE;
+  box-shadow: 0 14px 35px #0C15301C;
+}
+.orbit { border-color: #70B7D8; }
+.orbit-two { border-color: #D49B21; }
+.sun, .tip-star { color: #8A5B00; }
+.learning-card {
+  border-color: #D9E3EC;
+  box-shadow: 0 5px 18px #0C153008;
+}
+.learning-card:hover { border-color: var(--kira-blue); }
+.card-icon.blue { background: var(--kira-blue-soft); color: #126B9F; }
+.card-icon.yellow { background: var(--kira-yellow-soft); color: #805500; }
+.card-icon.lavender { background: var(--kira-green-soft); color: #176B53; }
+.learning-card strong { color: var(--kitapandu-navy); }
+.learning-card > span:not(.card-icon) { color: #43536B; }
+.learning-card .card-link { color: #126B9F !important; }
+.gentle-tip {
+  background: #fff;
+  border-color: #D9E3EC;
+}
+.gentle-tip strong { color: var(--kitapandu-navy); }
+.gentle-tip p { color: #43536B; }
+
+.coach-kicker { color: #126B9F; }
+.coach-heading > p { color: #354B60; }
+.coach-stage {
+  background: linear-gradient(120deg, #E5F3FB 0%, #F1F8FC 58%, #FFF3D2 100%);
+  border-color: #C9E1EF;
+  box-shadow: 0 12px 30px #0C15300A;
+}
+.coach-orbit { border-color: #7ABBD9; }
+.coach-face {
+  background: linear-gradient(145deg, #2789C9 0%, #126B9F 100%);
+  box-shadow: 0 15px 32px #0C153025;
+}
+.coach-star { color: #946300; }
+.coach-status {
+  color: #125B8C;
+  background: #FFFFFFB8;
+  border-color: #BBD9E9;
+}
+.coach-intro h2 { color: var(--kitapandu-navy); }
+.coach-intro > p { color: #354B60; }
+.coach-primary {
+  background: var(--kira-blue);
+  color: #fff;
+  box-shadow: 0 5px 14px #2789C933;
+}
+.coach-primary:hover { background: #176FA8; }
+.coach-question { color: var(--kitapandu-navy); }
+.coach-option {
+  border-color: #C9DCE8;
+  background: #fff;
+}
+.coach-option span { color: var(--kitapandu-navy); }
+.coach-option small { color: #43536B; }
+.coach-option:hover {
+  border-color: var(--kira-blue);
+  background: #F5FAFD;
+}
+.coach-option.selected {
+  border: 2px solid #1476AE;
+  background: var(--kira-blue-soft);
+  box-shadow: 0 0 0 2px #2789C91A;
+}
+.coach-reflection {
+  border-color: #BFDDEB;
+  background: #fff;
+}
+.coach-reflection-label { color: #126B9F; }
+.coach-reflection strong { color: var(--kitapandu-navy); }
+.coach-reflection p { color: #43536B; }
+.coach-note { color: #43536B; }
+.coach-note svg { color: #8A5B00; }
+.coach-principles > div {
+  background: #fff;
+  border-color: #D9E3EC;
+}
+.coach-mini-icon {
+  color: #126B9F;
+  background: var(--kira-blue-soft);
+}
+.coach-principles strong { color: var(--kitapandu-navy); }
+.coach-principles p { color: #43536B; }
+.coach-back { color: #126B9F; }
+.section-placeholder {
+  background: #fff;
+  border-color: #D9E3EC;
+}
+.placeholder-icon {
+  background: var(--kira-blue-soft);
+  color: #126B9F;
+}
+.section-placeholder > p:not(.eyebrow) { color: #43536B; }
+.bottom-nav {
+  border-top-color: #D9E3EC;
+  box-shadow: 0 -6px 24px #0C153010;
+}
+.bottom-nav-item { color: #43536B; }
+.bottom-nav-item.active { color: #125B8C; }
+.bottom-nav-item.active svg {
+  background: var(--kira-blue-soft);
+}
+.bottom-nav-item.bottom-nav-coach { color: #125B8C; }
+.bottom-nav-item.bottom-nav-coach svg {
+  background: var(--kira-blue);
+  box-shadow: 0 4px 10px #2789C933;
+}
+.bottom-nav-item.bottom-nav-coach.active svg {
+  background: #176FA8;
+}
+.bottom-nav-item.bottom-nav-coach span { color: #125B8C; }
+.coach-primary:focus-visible,
+.coach-option:focus-visible,
+.coach-back:focus-visible,
+.nav-item:focus-visible,
+.bottom-nav-item:focus-visible,
+.learning-card:focus-visible {
+  outline-color: #0C6EA6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .learning-card:hover { transform: none; }
+}
