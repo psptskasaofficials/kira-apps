@@ -8,3 +8,6 @@ remote = true
 
 [observability]
 enabled = true
+
+[previews.ai]
+binding = "AI"
