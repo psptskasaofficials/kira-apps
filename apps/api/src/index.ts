@@ -150,8 +150,16 @@ export default {
         temperature: 0.55,
         chat_template_kwargs: { enable_thinking: false },
       });
-      const output = (result as { response?: unknown; choices?: Array<{ message?: { content?: unknown } }> }).response
-        ?? (result as { choices?: Array<{ message?: { content?: unknown } }> }).choices?.[0]?.message?.content;
+      const aiResult = result as {
+        response?: unknown;
+        choices?: Array<{ message?: { content?: unknown } }>;
+      };
+      // Gemma 4 returns the OpenAI-compatible choices format. Prefer it:
+      // some runtimes may also include an empty legacy "response" field.
+      const choiceContent = aiResult.choices?.[0]?.message?.content;
+      const output = typeof choiceContent === "string" && choiceContent.trim()
+        ? choiceContent
+        : aiResult.response;
       if (typeof output !== "string" || !output.trim()) {
         return json({ error: "KIRA belum menghasilkan respons yang bisa ditampilkan. Coba ulangi." }, 502, cors);
       }
