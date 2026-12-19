@@ -6,7 +6,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 
 function renderMessageContent(content: string) {
   const fractionPattern = /\\$?\\\\frac\\{(\\d+)\\}\\{(\\d+)\\}\\$?/g;
-  return content.split("\\n").map((line, lineIndex) => {
+  return content.split("\n").map((line, lineIndex) => {
     const parts: ReactNode[] = [];
     let lastIndex = 0;
     for (const match of line.matchAll(fractionPattern)) {
