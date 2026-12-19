@@ -28,3 +28,9 @@ Internal response-testing surface for KIRA. Open the frontend with `/?playground
 - CORS is an origin boundary, not authentication. The access secret is the actual test gate.
 - Do not use the Playground as a production child-facing feature. Add proper identity/access controls, durable rate limiting, privacy review, abuse monitoring, and human evaluation before any wider release.
 - No secrets, production routes, DNS, or Cloudflare account settings are changed by these source commits.
+
+## Cloudflare Preview deployment
+- The Worker is tested through Cloudflare Worker Previews, not by changing the Production Worker.
+- Push commits to `feat/kira-response-playground` to trigger a Preview build when Preview builds are enabled.
+- Preview builds run `npx wrangler preview`; the Production branch remains `main` and uses the separate deploy command.
+- Confirm the Preview URL and build logs in the `kira-api` Worker before testing the API.
