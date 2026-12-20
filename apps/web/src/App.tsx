@@ -1,5 +1,6 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import ResponsePlayground from "./ResponsePlayground";
+import LearningSession from "./LearningSession";
 import {
   BookOpen,
   Brain,
@@ -80,7 +81,7 @@ export default function App() {
                 <div className="coach-portrait" aria-hidden="true">
                   <div className="coach-orbit"></div>
                   <div className="coach-face"><Sparkles size={42} /></div>
-                  <span className="coach-star star-a">✦</span><span className="coach-star star-b">✧</span>
+                  <span className="coach-star star-a">âœ¦</span><span className="coach-star star-b">âœ§</span>
                 </div>
                 <div className="coach-intro">
                   <span className="coach-status">RUANG COACHING KIRA</span>
@@ -188,7 +189,7 @@ export default function App() {
                 <div><span className="coach-mini-icon"><Compass size={18} /></span><strong>Menemukan arah</strong><p>Kita mengenali tujuan dan kebutuhanmu.</p></div>
                 <div><span className="coach-mini-icon"><Sparkles size={18} /></span><strong>Melangkah bersama</strong><p>Kita pilih langkah kecil yang bisa dicoba.</p></div>
               </div>
-              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); setCoachStep(0); setCoachAnswer(""); setCoachNextStep(""); }}>← Kembali ke Beranda</button>
+              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); setCoachStep(0); setCoachAnswer(""); setCoachNextStep(""); }}>â† Kembali ke Beranda</button>
             </section>
           ) : active === "Beranda" ? (
           <>
@@ -198,18 +199,18 @@ export default function App() {
               <h1>Setiap langkah kecil<br />membawamu lebih paham.</h1>
               <p className="welcome-copy">Belajar tidak harus terburu-buru. Kita cari tahu arah yang tepat, lalu melangkah bersama.</p>
             </div>
-            <div className="welcome-art" aria-hidden="true"><div className="sun">✦</div><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-core"><Compass size={54} /></div></div>
+            <div className="welcome-art" aria-hidden="true"><div className="sun">âœ¦</div><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-core"><Compass size={54} /></div></div>
           </div>
 
           <div className="section-heading"><div><p className="eyebrow">MULAI DARI SINI</p><h2>Apa yang ingin kamu pelajari?</h2></div></div>
           <div className="learning-grid">
-            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon blue"><BookOpen /></span><strong>Belajar</strong><span>Pahami konsep sedikit demi sedikit melalui kegiatan belajar.</span><span className="card-link">Jelajahi materi →</span></button>
-            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon yellow"><Brain /></span><strong>Latihan</strong><span>Coba strategi dan latih pemahamanmu dengan berbagai soal.</span><span className="card-link">Mulai latihan →</span></button>
-            <button className="learning-card" onClick={() => setActive("Perkembangan")}><span className="card-icon lavender"><ChartNoAxesColumnIncreasing /></span><strong>Perkembangan</strong><span>Lihat hal yang sudah kamu kuasai dan yang sedang berkembang.</span><span className="card-link">Lihat perkembangan →</span></button>
+            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon blue"><BookOpen /></span><strong>Belajar</strong><span>Pahami konsep sedikit demi sedikit melalui kegiatan belajar.</span><span className="card-link">Jelajahi materi â†’</span></button>
+            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon yellow"><Brain /></span><strong>Latihan</strong><span>Coba strategi dan latih pemahamanmu dengan berbagai soal.</span><span className="card-link">Mulai latihan â†’</span></button>
+            <button className="learning-card" onClick={() => setActive("Perkembangan")}><span className="card-icon lavender"><ChartNoAxesColumnIncreasing /></span><strong>Perkembangan</strong><span>Lihat hal yang sudah kamu kuasai dan yang sedang berkembang.</span><span className="card-link">Lihat perkembangan â†’</span></button>
           </div>
 
-          <div className="gentle-tip"><span className="tip-star">✦</span><div><strong>Ingat, kamu boleh belajar dengan ritmemu sendiri.</strong><p>Kalau ada yang terasa sulit, kita bisa mencoba cara lain bersama.</p></div></div>
-          <footer>KIRA by KITAPANDU <span>•</span> Belajar dengan tahu arahnya.</footer>
+          <div className="gentle-tip"><span className="tip-star">âœ¦</span><div><strong>Ingat, kamu boleh belajar dengan ritmemu sendiri.</strong><p>Kalau ada yang terasa sulit, kita bisa mencoba cara lain bersama.</p></div></div>
+          <footer>KIRA by KITAPANDU <span>â€¢</span> Belajar dengan tahu arahnya.</footer>
           </>
           ) : (
             <section className="section-placeholder">
@@ -217,7 +218,7 @@ export default function App() {
               <p className="eyebrow">RUANG BELAJARMU</p>
               <h1>{active}</h1>
               <p>Bagian ini akan menjadi ruang khusus untuk {active.toLowerCase()}. Kita kembangkan setelah alur Sapa KIRA selesai ditinjau.</p>
-              <button className="coach-back" onClick={() => setActive("Beranda")}>← Kembali ke Beranda</button>
+              <button className="coach-back" onClick={() => setActive("Beranda")}>â† Kembali ke Beranda</button>
             </section>
           )}
         </section>
@@ -234,3 +235,4 @@ export default function App() {
     </div>
   );
 }
+
