@@ -1,4 +1,4 @@
-name = "kira-api"
+name = "kira-api-preview"
 main = "src/index.ts"
 compatibility_date = "2026-12-19"
 
