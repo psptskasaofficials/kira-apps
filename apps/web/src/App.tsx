@@ -215,6 +215,8 @@ export default function App() {
           </>
           ) : active === "Belajar" ? (
             <LearningSession />
+          ) : active === "Perkembangan" ? (
+            <ProgressSummary />
           ) : (
             <section className="section-placeholder">
               <div className="placeholder-icon">{active === "Perkembangan" ? <ChartNoAxesColumnIncreasing /> : <UserRound />}</div>
@@ -238,5 +240,6 @@ export default function App() {
     </div>
   );
 }
+
 
 
