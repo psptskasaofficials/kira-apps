@@ -1,0 +1,14 @@
+{
+  "name": "kira-apps",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @kira/web dev",
+    "build": "pnpm --filter @kira/web build",
+    "typecheck": "pnpm -r typecheck"
+  }
+}
