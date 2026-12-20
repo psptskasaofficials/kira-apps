@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 
 const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "https://kira-api-preview.psptskasa-officials.workers.dev";
-const CHILD_ID = "demo_child_sd4";
+const CHILD_ID = "demo_child_sd4"; // TIKET-09
 
 const LEVEL_LABEL: Record<string,string> = {
   belum_cukup_bukti: "Belum cukup bukti",
@@ -124,3 +124,4 @@ export default function ProgressSummary() {
     </section>
   );
 }
+
