@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import ResponsePlayground from "./ResponsePlayground";
 import LearningSession from "./LearningSession";
 import {
@@ -212,13 +212,15 @@ export default function App() {
           <div className="gentle-tip"><span className="tip-star">âœ¦</span><div><strong>Ingat, kamu boleh belajar dengan ritmemu sendiri.</strong><p>Kalau ada yang terasa sulit, kita bisa mencoba cara lain bersama.</p></div></div>
           <footer>KIRA by KITAPANDU <span>â€¢</span> Belajar dengan tahu arahnya.</footer>
           </>
+          ) : active === "Belajar" ? (
+            <LearningSession />
           ) : (
             <section className="section-placeholder">
-              <div className="placeholder-icon">{active === "Belajar" ? <BookOpen /> : active === "Perkembangan" ? <ChartNoAxesColumnIncreasing /> : <UserRound />}</div>
+              <div className="placeholder-icon">{active === "Perkembangan" ? <ChartNoAxesColumnIncreasing /> : <UserRound />}</div>
               <p className="eyebrow">RUANG BELAJARMU</p>
               <h1>{active}</h1>
               <p>Bagian ini akan menjadi ruang khusus untuk {active.toLowerCase()}. Kita kembangkan setelah alur Sapa KIRA selesai ditinjau.</p>
-              <button className="coach-back" onClick={() => setActive("Beranda")}>â† Kembali ke Beranda</button>
+              <button className="coach-back" onClick={() => setActive("Beranda")}>← Kembali ke Beranda</button>
             </section>
           )}
         </section>
