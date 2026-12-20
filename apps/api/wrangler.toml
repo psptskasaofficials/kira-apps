@@ -9,7 +9,7 @@ remote = true
 [[d1_databases]]
 binding = "DB"
 database_name = "kira-learning-preview"
-database_id = "c0b20330-5a1b-469b-9787-30c8fd639ec6"
+database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [observability]
