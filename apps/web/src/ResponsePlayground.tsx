@@ -96,7 +96,7 @@ function renderMessageContent(content: string) {
   }, []);
 }
 
-const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") ?? "https://kira-api-preview.psptskasa-officials.workers.dev";
+const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "https://kira-api-preview.psptskasa-officials.workers.dev";
 
 export default function ResponsePlayground() {
   const [ageBand, setAgeBand] = useState<"SD" | "SMP">("SD");
@@ -223,4 +223,5 @@ export default function ResponsePlayground() {
     </main>
   );
 }
+
 

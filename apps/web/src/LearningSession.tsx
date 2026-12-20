@@ -3,7 +3,7 @@
 type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 type Msg = { role: "child" | "kira"; text: string };
 
-const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") ?? "https://kira-api-preview.psptskasa-officials.workers.dev";
+const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "https://kira-api-preview.psptskasa-officials.workers.dev";
 
 const COMPETENCIES = [
   { id: "math_sd4_fractions_meaning_compare", subject: "math", label: "Matematika", title: "Pecahan: makna dan perbandingan", desc: "Memahami arti pecahan dan membandingkan pecahan sederhana." },
@@ -138,4 +138,5 @@ export default function LearningSession() {
     </section>
   );
 }
+
 
