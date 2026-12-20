@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+﻿import { useState, type ReactNode } from "react";
 import { ArrowLeft, Bot, KeyRound, LoaderCircle, Send, ShieldCheck, Trash2 } from "lucide-react";
 
 
@@ -22,16 +22,16 @@ function readLatexGroup(source: string, start: number) {
 function renderInlineMath(source: string, keyPrefix: string): ReactNode[] {
   const parts: ReactNode[] = [];
   const symbols: Record<string, string> = {
-    "\\times": "×",
-    "\\cdot": "·",
-    "\\div": "÷",
-    "\\le": "≤",
-    "\\leq": "≤",
-    "\\ge": "≥",
-    "\\geq": "≥",
-    "\\neq": "≠",
-    "\\approx": "≈",
-    "\\pm": "±",
+    "\\times": "Ã—",
+    "\\cdot": "Â·",
+    "\\div": "Ã·",
+    "\\le": "â‰¤",
+    "\\leq": "â‰¤",
+    "\\ge": "â‰¥",
+    "\\geq": "â‰¥",
+    "\\neq": "â‰ ",
+    "\\approx": "â‰ˆ",
+    "\\pm": "Â±",
   };
   let plainStart = 0;
   let index = 0;
@@ -96,7 +96,7 @@ function renderMessageContent(content: string) {
   }, []);
 }
 
-const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") ?? "https://kira-api-preview.psptskasa-officials.workers.dev";
 
 export default function ResponsePlayground() {
   const [ageBand, setAgeBand] = useState<"SD" | "SMP">("SD");
@@ -176,8 +176,8 @@ export default function ResponsePlayground() {
           <label>
             <span>Jenjang simulasi</span>
             <select value={ageBand} onChange={(event) => setAgeBand(event.target.value as "SD" | "SMP")} disabled={busy}>
-              <option value="SD">SD kelas 4–6</option>
-              <option value="SMP">SMP kelas 7–9</option>
+              <option value="SD">SD kelas 4â€“6</option>
+              <option value="SMP">SMP kelas 7â€“9</option>
             </select>
           </label>
           <label>
@@ -191,7 +191,7 @@ export default function ResponsePlayground() {
             <div className="playground-empty">
               <Bot size={30} />
               <strong>Mulai dengan satu pesan</strong>
-              <p>Contoh: “Aku masih bingung kenapa 1/2 lebih besar daripada 1/4.”</p>
+              <p>Contoh: â€œAku masih bingung kenapa 1/2 lebih besar daripada 1/4.â€</p>
             </div>
           ) : (
             <div className="playground-messages" aria-live="polite">
@@ -201,7 +201,7 @@ export default function ResponsePlayground() {
                   <p>{renderMessageContent(item.content)}</p>
                 </div>
               ))}
-              {busy && <div className="playground-thinking"><LoaderCircle size={16} /> KIRA sedang menyusun respons…</div>}
+              {busy && <div className="playground-thinking"><LoaderCircle size={16} /> KIRA sedang menyusun responsâ€¦</div>}
             </div>
           )}
         </section>
@@ -210,7 +210,7 @@ export default function ResponsePlayground() {
         <form className="playground-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(); }}>
           <textarea value={draft} onChange={(event) => setDraft(event.target.value.slice(0, 1200))} rows={3} maxLength={1200} placeholder="Tulis pesan simulasi murid..." aria-label="Pesan simulasi murid" disabled={busy} />
           <div className="playground-composer-footer">
-            <small>{draft.length}/1.200 karakter · Hindari data pribadi</small>
+            <small>{draft.length}/1.200 karakter Â· Hindari data pribadi</small>
             <button type="submit" disabled={busy || !draft.trim()}><Send size={16} /> Kirim</button>
           </div>
         </form>
@@ -223,3 +223,4 @@ export default function ResponsePlayground() {
     </main>
   );
 }
+
