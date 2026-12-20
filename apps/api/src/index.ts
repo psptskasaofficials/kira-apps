@@ -1,7 +1,13 @@
-import { buildKiraMessages } from "./kira-prompt";
+﻿import { buildKiraMessages } from "./kira-prompt";
+import {
+  createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
+  getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession,
+} from "./learning";
 
 interface Env {
   AI: Ai;
+  DB?: D1Database;
   PLAYGROUND_ACCESS_CODE: string;
   ALLOWED_ORIGIN?: string;
 }
@@ -13,32 +19,24 @@ const requestWindows = new Map<string, { count: number; resetAt: number }>();
 
 function allowedOrigin(origin: string | null, env: Env): string | null {
   if (!origin) return null;
-  const configured = (env.ALLOWED_ORIGIN ?? "")
-    .split(",")
-    .map((value) => value.trim())
-    .filter(Boolean);
+  const configured = (env.ALLOWED_ORIGIN ?? "").split(",").map((v) => v.trim()).filter(Boolean);
   if (configured.length) return configured.includes(origin) ? origin : null;
-
   try {
     const url = new URL(origin);
     const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
-    const isKiraPreview = url.hostname === "kira-web-bd2.pages.dev"
-      || url.hostname.endsWith(".kira-web-bd2.pages.dev");
+    const isKiraPreview = url.hostname === "kira-web-bd2.pages.dev" || url.hostname.endsWith(".kira-web-bd2.pages.dev");
     return isLocal || isKiraPreview ? origin : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
-function corsHeaders(origin: string, request: Request): Headers {
-  const headers = new Headers({
+function corsHeaders(origin: string): Headers {
+  return new Headers({
     "access-control-allow-origin": origin,
-    "access-control-allow-methods": "POST, OPTIONS",
-    "access-control-allow-headers": "content-type, x-kira-playground-key",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type, x-kira-playground-key, x-session-token",
     "access-control-max-age": "600",
     "vary": "Origin",
   });
-  return headers;
 }
 
 function json(data: unknown, status: number, cors: Headers): Response {
@@ -59,15 +57,10 @@ function safeEqual(a: string, b: string): boolean {
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
   if (requestWindows.size > 1000) {
-    for (const [key, value] of requestWindows) {
-      if (value.resetAt <= now) requestWindows.delete(key);
-    }
+    for (const [key, value] of requestWindows) { if (value.resetAt <= now) requestWindows.delete(key); }
   }
   const current = requestWindows.get(ip);
-  if (!current || current.resetAt <= now) {
-    requestWindows.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
+  if (!current || current.resetAt <= now) { requestWindows.set(ip, { count: 1, resetAt: now + WINDOW_MS }); return false; }
   current.count += 1;
   return current.count > MAX_REQUESTS_PER_WINDOW;
 }
@@ -78,94 +71,196 @@ function containsContactDetails(value: string): boolean {
   return email || phone;
 }
 
+async function readJson(request: Request): Promise<any> {
+  const raw = await request.text();
+  if (raw.length > 12_000) throw new Error("too_large");
+  return JSON.parse(raw);
+}
+
+function getIp(request: Request) { return request.headers.get("cf-connecting-ip") ?? "unknown"; }
+
+async function handlePlayground(request: Request, env: Env, cors: Headers): Promise<Response> {
+  if (!env.PLAYGROUND_ACCESS_CODE) return json({ error: "Kode akses belum dikonfigurasi pada Worker." }, 503, cors);
+  const suppliedCode = request.headers.get("x-kira-playground-key") ?? "";
+  if (!safeEqual(suppliedCode, env.PLAYGROUND_ACCESS_CODE)) return json({ error: "Kode akses penguji tidak sesuai." }, 401, cors);
+  if (isRateLimited(getIp(request))) return json({ error: "Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
+
+  let body: { ageBand?: unknown; message?: unknown; history?: unknown };
+  try { body = await readJson(request); } catch (e: any) {
+    if (e?.message === "too_large") return json({ error: "Pesan terlalu besar." }, 413, cors);
+    return json({ error: "Format permintaan tidak valid." }, 400, cors);
+  }
+
+  const ageBand = body.ageBand;
+  const message = body.message;
+  const history = body.history;
+  if (ageBand !== "SD" && ageBand !== "SMP") return json({ error: "Pilih jenjang SD atau SMP." }, 400, cors);
+  if (typeof message !== "string" || !message.trim() || message.length > 1200) return json({ error: "Pesan wajib diisi dan maksimal 1.200 karakter." }, 400, cors);
+  if (containsContactDetails(message)) return json({ error: "Sepertinya pesan memuat alamat email atau nomor telepon. Hapus informasi kontak pribadi sebelum mengirim." }, 400, cors);
+
+  const safeHistory = Array.isArray(history)
+    ? history.slice(-6).filter((item): item is { role: "user" | "assistant"; content: string } =>
+        !!item && typeof item === "object"
+        && ((item as any).role === "user" || (item as any).role === "assistant")
+        && typeof (item as any).content === "string"
+        && (item as any).content.length <= 1200
+        && !containsContactDetails((item as any).content))
+    : [];
+
+  try {
+    const result = await env.AI.run(MODEL, {
+      messages: buildKiraMessages(ageBand as "SD" | "SMP", safeHistory, message),
+      max_completion_tokens: 280,
+      temperature: 0.55,
+      chat_template_kwargs: { enable_thinking: false },
+    });
+    const aiResult = result as { response?: unknown; choices?: Array<{ message?: { content?: unknown } }> };
+    const choiceContent = aiResult.choices?.[0]?.message?.content;
+    const output = typeof choiceContent === "string" && choiceContent.trim() ? choiceContent : aiResult.response;
+    if (typeof output !== "string" || !output.trim()) return json({ error: "KIRA belum menghasilkan respons yang bisa ditampilkan. Coba ulangi." }, 502, cors);
+    return json({ response: output.trim(), model: MODEL }, 200, cors);
+  } catch {
+    return json({ error: "Layanan AI sedang tidak tersedia. Coba lagi beberapa saat." }, 502, cors);
+  }
+}
+
+async function handleStartSession(request: Request, env: Env, cors: Headers): Promise<Response> {
+  if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
+  if (isRateLimited(getIp(request))) return json({ error: "Terlalu banyak percobaan. Coba sebentar lagi." }, 429, cors);
+  let body: any;
+  try { body = await readJson(request); } catch { return json({ error: "Format permintaan tidak valid." }, 400, cors); }
+  const child_id = typeof body?.child_id === "string" ? body.child_id.trim() : "";
+  const subject = typeof body?.subject === "string" ? body.subject.trim() : "";
+  const competency_id = typeof body?.competency_id === "string" ? body.competency_id.trim() : "";
+  if (!child_id || child_id.length > 80) return json({ error: "child_id wajib." }, 400, cors);
+  if (!competency_id) return json({ error: "competency_id wajib." }, 400, cors);
+  const result = await createSession(env.DB, child_id, subject, competency_id);
+  if ("error" in result) return json({ error: result.error }, result.status, cors);
+  return json(result.body, 201, cors);
+}
+
+async function handleSessionMessage(request: Request, env: Env, cors: Headers, sessionId: string): Promise<Response> {
+  if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
+  if (isRateLimited(getIp(request))) return json({ error: "Terlalu banyak percobaan. Coba sebentar lagi." }, 429, cors);
+  let body: any;
+  try { body = await readJson(request); } catch { return json({ error: "Format permintaan tidak valid." }, 400, cors); }
+  const child_id = typeof body?.child_id === "string" ? body.child_id.trim() : "";
+  const session_token = typeof body?.session_token === "string" ? body.session_token : (request.headers.get("x-session-token") ?? "");
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  if (!child_id) return json({ error: "child_id wajib." }, 400, cors);
+  if (!session_token) return json({ error: "session_token wajib." }, 400, cors);
+  if (!message || message.length > 1200) return json({ error: "message wajib dan maksimal 1.200 karakter." }, 400, cors);
+  if (containsContactDetails(message)) return json({ error: "Hapus informasi kontak pribadi sebelum mengirim." }, 400, cors);
+
+  const auth = await requireSession(env.DB, sessionId, child_id, session_token);
+  if (!auth.session) return json({ error: auth.error }, auth.status, cors);
+  const session = auth.session;
+  const competency = getCompetency(session.competency_id);
+  if (!competency) return json({ error: "Kompetensi sesi tidak ditemukan." }, 500, cors);
+
+  const recentTurns = await getRecentTurns(env.DB, session.id, 10);
+  const evidence = await getEvidenceBySession(env.DB, session.id);
+  const evidenceByIndicator: Record<string, any[]> = {};
+  for (const ev of evidence) { (evidenceByIndicator[ev.indicator_id] ||= []).push(ev); }
+  const mastery = aggregateMastery(child_id, session.competency_id, competency as any, evidenceByIndicator);
+  const memory = { last_evidence: evidence[evidence.length - 1] || null };
+
+  await saveTurn(env.DB, session.id, child_id, "child", message);
+
+  let modelText = "";
+  try {
+    const result = await env.AI.run(MODEL, {
+      messages: buildLearningMessages({ competency: competency as any, session, message, recentTurns, mastery, memory }),
+      max_completion_tokens: 320,
+      temperature: 0.4,
+      chat_template_kwargs: { enable_thinking: false },
+    } as any);
+    const aiResult = result as any;
+    const choice = aiResult?.choices?.[0]?.message?.content;
+    modelText = typeof choice === "string" && choice.trim() ? choice : (typeof aiResult?.response === "string" ? aiResult.response : "");
+  } catch {
+    modelText = "";
+  }
+
+  const parsed = parseTutorJson(modelText);
+  const enforced = enforceTutorResponse(parsed || {}, session.stage);
+  // enrich evidence with rule-based extraction
+  const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
+  const finalResponse = { ...enforced.value, evidence_signal: { ...enforced.value.evidence_signal, ...extracted } };
+
+  await saveTurn(env.DB, session.id, child_id, "kira", finalResponse.reply_text);
+  await saveEvidence(env.DB, session, finalResponse.evidence_signal);
+
+  return json({
+    session_id: session.id,
+    stage: session.stage,
+    reply: finalResponse,
+    guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },
+  }, 200, cors);
+}
+
+async function handleCompleteSession(request: Request, env: Env, cors: Headers, sessionId: string): Promise<Response> {
+  if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
+  let body: any;
+  try { body = await readJson(request); } catch { return json({ error: "Format permintaan tidak valid." }, 400, cors); }
+  const child_id = typeof body?.child_id === "string" ? body.child_id.trim() : "";
+  const session_token = typeof body?.session_token === "string" ? body.session_token : (request.headers.get("x-session-token") ?? "");
+  if (!child_id) return json({ error: "child_id wajib." }, 400, cors);
+  if (!session_token) return json({ error: "session_token wajib." }, 400, cors);
+
+  const session = await getSession(env.DB, sessionId);
+  if (!session || session.child_id !== child_id) return json({ error: "session tidak ditemukan." }, 404, cors);
+  const hash = await (async () => {
+    const bytes = new TextEncoder().encode(session_token);
+    const h = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(h)).map((b)=>b.toString(16).padStart(2,"0")).join("");
+  })();
+  if (hash !== session.session_token_hash) return json({ error: "session token tidak valid." }, 401, cors);
+
+  const competency = getCompetency(session.competency_id);
+  if (!competency) return json({ error: "Kompetensi sesi tidak ditemukan." }, 500, cors);
+  const evidence = await getEvidenceBySession(env.DB, session.id);
+  const evidenceByIndicator: Record<string, any[]> = {};
+  for (const ev of evidence) { (evidenceByIndicator[ev.indicator_id] ||= []).push(ev); }
+  const mastery = aggregateMastery(child_id, session.competency_id, competency as any, evidenceByIndicator);
+  const { summary_text, next_step } = buildSummaryAndNextStep(competency as any, mastery);
+  const ended_at = new Date().toISOString();
+  await saveMastery(env.DB, child_id, session.competency_id, mastery);
+  await saveMemory(env.DB, child_id, session.competency_id, next_step, { last_summary: summary_text, level: mastery.level });
+  await env.DB.prepare(`UPDATE learning_sessions SET status='completed', stage='progress', completed_at=?1, summary_text=?2 WHERE id=?3 AND child_id=?4`)
+    .bind(ended_at, summary_text, session.id, child_id).run();
+
+  return json({ session_id: session.id, status: "completed", stage: "progress", summary_text, next_step, mastery }, 200, cors);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = allowedOrigin(request.headers.get("origin"), env);
     if (!origin) return Response.json({ error: "Origin tidak diizinkan." }, { status: 403 });
-
-    const cors = corsHeaders(origin, request);
+    const cors = corsHeaders(origin);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "kira-api", playground: "configured" }, 200, cors);
     }
-    if (request.method !== "POST" || url.pathname !== "/playground/respond") {
-      return json({ error: "Not found" }, 404, cors);
+    if (request.method === "POST" && url.pathname === "/playground/respond") {
+      return handlePlayground(request, env, cors);
     }
 
-    if (!env.PLAYGROUND_ACCESS_CODE) {
-      return json({ error: "Kode akses belum dikonfigurasi pada Worker." }, 503, cors);
+    // Learning session endpoints (preview)
+    if (request.method === "POST" && url.pathname === "/v1/learning/sessions/start") {
+      return handleStartSession(request, env, cors);
     }
-    const suppliedCode = request.headers.get("x-kira-playground-key") ?? "";
-    if (!safeEqual(suppliedCode, env.PLAYGROUND_ACCESS_CODE)) {
-      return json({ error: "Kode akses penguji tidak sesuai." }, 401, cors);
+    const mMsg = url.pathname.match(/^\/v1\/learning\/sessions\/([^/]+)\/message$/);
+    if (request.method === "POST" && mMsg) {
+      return handleSessionMessage(request, env, cors, decodeURIComponent(mMsg[1]));
     }
-
-    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-    if (isRateLimited(ip)) {
-      return json({ error: "Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
-    }
-
-    let body: {
-      ageBand?: unknown;
-      message?: unknown;
-      history?: unknown;
-    };
-    try {
-      const rawBody = await request.text();
-      if (rawBody.length > 12_000) return json({ error: "Pesan terlalu besar." }, 413, cors);
-      body = JSON.parse(rawBody) as typeof body;
-    } catch {
-      return json({ error: "Format permintaan tidak valid." }, 400, cors);
+    const mDone = url.pathname.match(/^\/v1\/learning\/sessions\/([^/]+)\/complete$/);
+    if (request.method === "POST" && mDone) {
+      return handleCompleteSession(request, env, cors, decodeURIComponent(mDone[1]));
     }
 
-    const ageBand = body.ageBand;
-    const message = body.message;
-    const history = body.history;
-    if (ageBand !== "SD" && ageBand !== "SMP") {
-      return json({ error: "Pilih jenjang SD atau SMP." }, 400, cors);
-    }
-    if (typeof message !== "string" || !message.trim() || message.length > 1200) {
-      return json({ error: "Pesan wajib diisi dan maksimal 1.200 karakter." }, 400, cors);
-    }
-    if (containsContactDetails(message)) {
-      return json({ error: "Sepertinya pesan memuat alamat email atau nomor telepon. Hapus informasi kontak pribadi sebelum mengirim." }, 400, cors);
-    }
-
-    const safeHistory = Array.isArray(history)
-      ? history.slice(-6).filter((item): item is { role: "user" | "assistant"; content: string } =>
-          !!item
-          && typeof item === "object"
-          && ((item as { role?: unknown }).role === "user" || (item as { role?: unknown }).role === "assistant")
-          && typeof (item as { content?: unknown }).content === "string"
-          && ((item as { content: string }).content.length <= 1200)
-          && !containsContactDetails((item as { content: string }).content))
-      : [];
-
-    try {
-      const result = await env.AI.run(MODEL, {
-        messages: buildKiraMessages(ageBand, safeHistory, message),
-        max_completion_tokens: 280,
-        temperature: 0.55,
-        chat_template_kwargs: { enable_thinking: false },
-      });
-      const aiResult = result as {
-        response?: unknown;
-        choices?: Array<{ message?: { content?: unknown } }>;
-      };
-      // Gemma 4 returns the OpenAI-compatible choices format. Prefer it:
-      // some runtimes may also include an empty legacy "response" field.
-      const choiceContent = aiResult.choices?.[0]?.message?.content;
-      const output = typeof choiceContent === "string" && choiceContent.trim()
-        ? choiceContent
-        : aiResult.response;
-      if (typeof output !== "string" || !output.trim()) {
-        return json({ error: "KIRA belum menghasilkan respons yang bisa ditampilkan. Coba ulangi." }, 502, cors);
-      }
-      return json({ response: output.trim(), model: MODEL }, 200, cors);
-    } catch {
-      return json({ error: "Layanan AI sedang tidak tersedia. Coba lagi beberapa saat." }, 502, cors);
-    }
+    return json({ error: "Not found" }, 404, cors);
   },
 };
