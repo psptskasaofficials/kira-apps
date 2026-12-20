@@ -350,3 +350,10 @@ export function parseTutorJson(text: string): any | null {
   if (m) { try { return JSON.parse(m[0]); } catch {} }
   return null;
 }
+
+export async function getProgressSummary(db: D1Database, child_id: string) {
+  const mastery = await db.prepare(`SELECT child_id,competency_id,subcompetency_id,level,mean_score,evidence_count,updated_at FROM mastery_state WHERE child_id=?1 ORDER BY competency_id,subcompetency_id`).bind(child_id).all<any>();
+  const memories = await db.prepare(`SELECT child_id,competency_id,next_step,memory_json,updated_at FROM learning_memory WHERE child_id=?1 ORDER BY updated_at DESC`).bind(child_id).all<any>();
+  const sessions = await db.prepare(`SELECT id,subject,competency_id,stage,status,created_at,completed_at,summary_text FROM learning_sessions WHERE child_id=?1 ORDER BY created_at DESC LIMIT 10`).bind(child_id).all<any>();
+  return { child_id, mastery: mastery.results || [], memories: memories.results || [], recent_sessions: sessions.results || [] };
+}

@@ -2,7 +2,7 @@
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
-  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, getProgressSummary,
 } from "./learning";
 
 interface Env {
@@ -261,6 +261,17 @@ export default {
       return handleCompleteSession(request, env, cors, decodeURIComponent(mDone[1]));
     }
 
+    const mProg = url.pathname.match(/^\/v1\/children\/([^/]+)\/progress\/summary$/);
+    if (request.method === "GET" && mProg) {
+      if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
+      const childId = decodeURIComponent(mProg[1]);
+      if (!childId) return json({ error: "child_id wajib" }, 400, cors);
+      const data = await getProgressSummary(env.DB, childId);
+      return json(data, 200, cors);
+    }
+
     return json({ error: "Not found" }, 404, cors);
   },
 };
+
+
