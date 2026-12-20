@@ -1,0 +1,239 @@
+{
+  "version": "1.0",
+  "slice_id": "sd4_math_bi_slice_01",
+  "grade": "SD4",
+  "phase": "Fase B",
+  "competencies": [
+    {
+      "competency_id": "math_sd4_fractions_meaning_compare",
+      "subject": "math",
+      "subject_label": "Matematika",
+      "grade": "SD4",
+      "element": "Bilangan (Pecahan)",
+      "title": "Makna dan perbandingan pecahan sederhana",
+      "description": "Memahami makna pecahan sebagai bagian dari keseluruhan dan membandingkan pecahan sederhana.",
+      "subcompetencies": [
+        {
+          "subcompetency_id": "S1",
+          "title": "Makna pecahan sebagai bagian dari keseluruhan",
+          "indicators": [
+            {
+              "indicator_id": "I1",
+              "text": "Menjelaskan pecahan sebagai bagian benda utuh yang dibagi sama besar.",
+              "evidence_signals": [
+                "menyebut_bagian_sama_besar",
+                "mengaitkan_pembilang_penyebut_dengan_konteks"
+              ],
+              "common_misconceptions": [
+                "denominator_bigger_means_bigger"
+              ]
+            },
+            {
+              "indicator_id": "I3",
+              "text": "Mengoreksi miskonsepsi penyebut lebih besar dengan alasan tepat.",
+              "evidence_signals": [
+                "menjelaskan_makin_banyak_potongan_makin_kecil",
+                "menggunakan_analogi_benda_utuh"
+              ],
+              "common_misconceptions": [
+                "denominator_bigger_means_bigger"
+              ]
+            }
+          ]
+        },
+        {
+          "subcompetency_id": "S2",
+          "title": "Membandingkan pecahan sederhana",
+          "indicators": [
+            {
+              "indicator_id": "I2",
+              "text": "Menentukan pecahan lebih besar/kecil dengan alasan benar.",
+              "evidence_signals": [
+                "jawaban_benar",
+                "alasan_berdasarkan_ukuran_potongan"
+              ],
+              "common_misconceptions": [
+                "denominator_bigger_means_bigger",
+                "numerator_only_comparison"
+              ]
+            },
+            {
+              "indicator_id": "I4",
+              "text": "Menerapkan perbandingan pecahan pada konteks baru.",
+              "evidence_signals": [
+                "transfer_konteks_baru",
+                "alasan_mandiri"
+              ],
+              "common_misconceptions": [
+                "denominator_bigger_means_bigger"
+              ]
+            }
+          ]
+        }
+      ],
+      "diagnosis": {
+        "stage": "diagnose",
+        "opening_prompt": "Hai! Hari ini kita belajar pecahan pelan-pelan ya. Bayangkan ada 1 pizza yang dipotong sama besar. Kalau dipotong jadi 2 bagian dan kamu ambil 1 bagian, itu 1/2. Kalau dipotong jadi 4 bagian dan kamu ambil 1 bagian, itu 1/4. Menurutmu, mana yang lebih besar: 1/2 atau 1/4?",
+        "follow_up_prompts": [
+          {
+            "id": "diag_math_fractions_2",
+            "when": "after_first_answer",
+            "prompt": "Sekarang coba satu lagi: mana yang lebih besar, 1/3 atau 1/6?"
+          }
+        ],
+        "evidence_focus": [
+          "I1",
+          "I2",
+          "I3"
+        ]
+      },
+      "focus_rules": [
+        {
+          "when": "misconception:denominator_bigger_means_bigger",
+          "target_subcompetency_id": "S1",
+          "child_goal": "Memahami arti potongan pecahan dari 1 benda utuh yang dibagi sama besar."
+        },
+        {
+          "when": "meaning_ok_but_compare_weak",
+          "target_subcompetency_id": "S2",
+          "child_goal": "Membandingkan pecahan sederhana dengan alasan yang jelas."
+        }
+      ],
+      "practice_items": [
+        {
+          "id": "prac_math_frac_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Ada dua cokelat yang sama besar. Cokelat A dipotong 3 bagian sama, kamu dapat 1/3. Cokelat B dipotong 6 bagian sama, kamu dapat 1/6. Mana yang lebih besar, dan kenapa?"
+        },
+        {
+          "id": "prac_math_frac_2",
+          "type": "transfer",
+          "indicator_id": "I4",
+          "prompt": "Satu lagi: mana yang lebih kecil, 1/2 atau 1/8?"
+        }
+      ],
+      "tutor_guardrails": {
+        "one_question_only": true,
+        "start_concrete_before_symbol": true,
+        "no_direct_answer_when_assessing": true,
+        "use_fixed_mindset_rule": true
+      }
+    },
+    {
+      "competency_id": "bi_sd4_main_idea",
+      "subject": "bahasa_indonesia",
+      "subject_label": "Bahasa Indonesia",
+      "grade": "SD4",
+      "element": "Membaca dan Memirsa / Memahami teks",
+      "title": "Menentukan ide pokok paragraf",
+      "description": "Menentukan ide pokok paragraf sederhana berdasarkan informasi dan bukti dalam teks.",
+      "subcompetencies": [
+        {
+          "subcompetency_id": "S1",
+          "title": "Membedakan ide pokok dan detail pendukung",
+          "indicators": [
+            {
+              "indicator_id": "I1",
+              "text": "Menyebutkan inti yang dibahas utama dalam paragraf.",
+              "evidence_signals": [
+                "menyebut_inti_paragraf",
+                "merangkum_isi_utama"
+              ],
+              "common_misconceptions": [
+                "memilih_detail_sebagai_ide_pokok",
+                "menebak_sifat_tokoh"
+              ]
+            },
+            {
+              "indicator_id": "I2",
+              "text": "Membedakan ide pokok dari detail/contoh pendukung.",
+              "evidence_signals": [
+                "membedakan_inti_dan_rincian"
+              ],
+              "common_misconceptions": [
+                "memilih_detail_sebagai_ide_pokok"
+              ]
+            }
+          ]
+        },
+        {
+          "subcompetency_id": "S2",
+          "title": "Menentukan ide pokok dengan bukti teks",
+          "indicators": [
+            {
+              "indicator_id": "I3",
+              "text": "Menunjukkan kalimat/bagian teks yang mendukung ide pokok.",
+              "evidence_signals": [
+                "menunjuk_kalimat_bukti",
+                "mengaitkan_bukti_dengan_ide_pokok"
+              ],
+              "common_misconceptions": [
+                "jawaban_tanpa_bukti"
+              ]
+            },
+            {
+              "indicator_id": "I4",
+              "text": "Merumuskan ide pokok dengan kalimat sendiri.",
+              "evidence_signals": [
+                "rumusan_sederhana_tepat",
+                "sesuai_seluruh_isi_paragraf"
+              ],
+              "common_misconceptions": [
+                "terlalu_sempit",
+                "terlalu_luas"
+              ]
+            }
+          ]
+        }
+      ],
+      "diagnosis": {
+        "stage": "diagnose",
+        "opening_prompt": "Hai! Kita latihan membaca singkat ya. Baca paragraf ini: \"Setiap pagi Rina menyapu kamar. Setelah itu, ia merapikan tempat tidur. Rina juga menata buku-bukunya agar rapi.\" Menurutmu, apa ide pokok paragraf itu?",
+        "follow_up_prompts": [
+          {
+            "id": "diag_bi_mainidea_2",
+            "when": "after_first_answer",
+            "prompt": "Kalimat mana yang paling menunjukkan bukti ide pokok itu?"
+          }
+        ],
+        "evidence_focus": [
+          "I1",
+          "I3"
+        ]
+      },
+      "focus_rules": [
+        {
+          "when": "answer_without_evidence",
+          "target_subcompetency_id": "S2",
+          "child_goal": "Menemukan ide pokok dengan bukti dari kalimat dalam teks."
+        },
+        {
+          "when": "confuses_main_idea_and_detail",
+          "target_subcompetency_id": "S1",
+          "child_goal": "Membedakan ide pokok dan kalimat pendukung/detail."
+        }
+      ],
+      "practice_items": [
+        {
+          "id": "prac_bi_mainidea_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Baca paragraf ini: \"Pagi hari Siti menyiram tanaman di halaman. Ia juga membersihkan daun kering yang jatuh. Setelah itu, Siti memberi pupuk agar tanamannya tumbuh subur.\" Menurutmu, apa ide pokok paragraf itu?"
+        },
+        {
+          "id": "prac_bi_mainidea_2",
+          "type": "transfer",
+          "indicator_id": "I3",
+          "prompt": "Kalimat mana yang paling membantu jadi bukti ide pokok paragraf tentang Siti tadi?"
+        }
+      ],
+      "tutor_guardrails": {
+        "one_question_only": true,
+        "ask_for_text_evidence_before_verdict": true,
+        "no_direct_answer_when_assessing": true,
+        "use_fixed_mindset_rule": true
+      }
+    }
+  ]
+}

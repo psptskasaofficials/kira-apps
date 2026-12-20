@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS learning_sessions(id TEXT PRIMARY KEY,child_id TEXT NOT NULL,subject TEXT NOT NULL,competency_id TEXT NOT NULL,stage TEXT NOT NULL DEFAULT 'diagnose',status TEXT NOT NULL DEFAULT 'active',subcompetency_id TEXT,session_token_hash TEXT NOT NULL,created_at TEXT NOT NULL,completed_at TEXT,summary_text TEXT);
+CREATE INDEX IF NOT EXISTS idx_ls_child ON learning_sessions(child_id,created_at);
+CREATE TABLE IF NOT EXISTS learning_turns(id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES learning_sessions(id),child_id TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('child','kira')),content TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_lt_session ON learning_turns(session_id,created_at);
+CREATE TABLE IF NOT EXISTS learning_evidence(id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES learning_sessions(id),child_id TEXT NOT NULL,indicator_id TEXT NOT NULL,answer_result TEXT NOT NULL,reasoning_quality TEXT NOT NULL,evidence_quality TEXT NOT NULL,misconception_tag TEXT,help_level TEXT NOT NULL DEFAULT 'none',confidence_signal TEXT,is_transfer INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_le_child ON learning_evidence(child_id,session_id);
+CREATE TABLE IF NOT EXISTS mastery_state(child_id TEXT NOT NULL,competency_id TEXT NOT NULL,subcompetency_id TEXT NOT NULL,level TEXT NOT NULL,mean_score REAL NOT NULL,evidence_count INTEGER NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(child_id,competency_id,subcompetency_id));
+CREATE TABLE IF NOT EXISTS learning_memory(child_id TEXT NOT NULL,competency_id TEXT NOT NULL,next_step TEXT,memory_json TEXT NOT NULL DEFAULT '{}',updated_at TEXT NOT NULL,PRIMARY KEY(child_id,competency_id));

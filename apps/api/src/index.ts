@@ -1,7 +1,9 @@
 import { buildKiraMessages } from "./kira-prompt";
+import { learningRoute } from "./learning";
 
 interface Env {
   AI: Ai;
+  DB: D1Database;
   PLAYGROUND_ACCESS_CODE: string;
   ALLOWED_ORIGIN?: string;
 }
@@ -87,6 +89,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/v1/learning/")) { const response = await learningRoute(request, env, url); if (response) { const headers = new Headers(response.headers); cors.forEach((v,k)=>headers.set(k,v)); headers.set("cache-control","no-store"); return new Response(response.body,{status:response.status,headers}); } }
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "kira-api", playground: "configured" }, 200, cors);
     }
