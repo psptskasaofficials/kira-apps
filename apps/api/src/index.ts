@@ -2,7 +2,7 @@ import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
-  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, getProgressSummary,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary,
 } from "./learning";
 
 interface Env {
@@ -66,9 +66,7 @@ function isRateLimited(ip: string): boolean {
 }
 
 function containsContactDetails(value: string): boolean {
-  const email = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(value);
-  const phone = /(?:\+?62|0)\s?8[1-9](?:[\s-]?\d){7,11}\b/.test(value);
-  return email || phone;
+  return hasPiiRisk(value);
 }
 
 async function readJson(request: Request): Promise<any> {
