@@ -73,9 +73,9 @@ function containsContactDetails(value: string): boolean {
 function hasTextualEvidence(evidence: string, sourceText: string, activity: any): boolean {
   const stopWords = new Set(["yang", "dan", "di", "ke", "dari", "itu", "ini", "atau", "agar", "untuk", "pada", "dengan", "setelah", "setiap", "juga", "adalah", "sebagai", "tentang", "paragraf", "kalimat", "bukti", "jawaban", "saya", "aku", "menurut"]);
   const tokens = (value: string) => value.toLowerCase().normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
-    .trim().split(/\\s+/)
+    .trim().split(/\s+/)
     .filter((word) => word.length > 2 && !stopWords.has(word));
   const evidenceTokens = tokens(evidence);
   if (evidenceTokens.length < 3) return false;
