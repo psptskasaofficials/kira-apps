@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import StimulusMedia from "./StimulusMedia";
+import KiraAvatar from "./KiraAvatar";
 
 type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 type Msg = { role: "child" | "kira"; text: string };
@@ -113,12 +114,19 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
 
   return (
     <section className="session-page" aria-labelledby="session-title">
-      <div className="session-heading">
-        <span className="coach-kicker">SLICE MVP</span>
-        <h1 id="session-title">{initialMode === 'learn' ? 'Belajar dengan KIRA' : 'Latihan dengan KIRA'}</h1>
-        <p>{initialMode === 'learn'
-          ? 'Mulai dari materi dulu. Pahami konsepnya, lalu jawab pertanyaan pemandu dengan kata-katamu.'
-          : 'Coba terapkan pemahamanmu lewat soal. Jawab sendiri dulu, KIRA akan memberi umpan balik.'}</p>
+      <div className="session-heading session-heading-with-avatar">
+        <div className="session-heading-copy">
+          <span className="coach-kicker">SLICE MVP</span>
+          <h1 id="session-title">{initialMode === 'learn' ? 'Belajar dengan KIRA' : 'Latihan dengan KIRA'}</h1>
+          <p>{initialMode === 'learn'
+            ? 'Mulai dari materi dulu. Pahami konsepnya, lalu jawab pertanyaan pemandu dengan kata-katamu.'
+            : 'Coba terapkan pemahamanmu lewat soal. Jawab sendiri dulu, KIRA akan memberi umpan balik.'}</p>
+        </div>
+        <KiraAvatar
+          expression={loading ? "mendengarkan" : summary ? "refleksi" : stage === "practice" ? "fokus" : stage === "learn" || stage === "focus" ? "berpikir" : "ceria"}
+          alt="Ekspresi KIRA selama sesi belajar"
+          className="session-kira-avatar"
+        />
       </div>
 
       {!sessionId && (
