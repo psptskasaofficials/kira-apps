@@ -1107,3 +1107,96 @@ h2 { color: var(--kitapandu-navy); }
 .session-option.selected .session-option-id { background:#2f7dd6; color:#fff; }
 .session-reason { display:grid; gap:6px; font-size:13px; color:#445; }
 .session-reason > span { font-weight:600; }
+
+
+/* KIRA character assets */
+.kira-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.welcome-art {
+  width: 210px;
+  height: 205px;
+  margin: 0 18px;
+  overflow: visible;
+}
+.welcome-orbit {
+  position: absolute;
+  width: 174px;
+  height: 150px;
+  border: 1.5px solid #9bb4d8;
+  border-radius: 48% 52% 50% 50%;
+  transform: rotate(-18deg);
+  background: radial-gradient(circle at 50% 45%, #ffffffaa, #e4efff55 68%, transparent 70%);
+}
+.welcome-kira-avatar {
+  position: relative;
+  z-index: 1;
+  width: 170px;
+  height: 195px;
+  object-position: center bottom;
+}
+.coach-portrait {
+  min-width: 0;
+}
+.coach-kira-avatar {
+  position: relative;
+  z-index: 1;
+  width: 190px;
+  height: 205px;
+  filter: drop-shadow(0 12px 15px #174a961c);
+}
+.coach-orbit {
+  width: 215px;
+  height: 165px;
+}
+.session-heading-with-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.session-heading-copy {
+  min-width: 0;
+}
+.session-kira-avatar {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #eef5ff, #fff8e8);
+  padding: 4px;
+}
+@media (max-width: 700px) {
+  .welcome-art {
+    width: 125px;
+    height: 145px;
+    margin: 0;
+  }
+  .welcome-orbit {
+    width: 120px;
+    height: 105px;
+  }
+  .welcome-kira-avatar {
+    width: 120px;
+    height: 140px;
+  }
+  .coach-stage {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 20px;
+  }
+  .coach-portrait {
+    height: 175px;
+  }
+  .coach-kira-avatar {
+    width: 155px;
+    height: 170px;
+  }
+  .session-kira-avatar {
+    width: 76px;
+    height: 76px;
+  }
+}
