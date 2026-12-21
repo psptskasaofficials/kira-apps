@@ -197,16 +197,17 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   }
   const enforced = enforceTutorResponse(candidate || {}, session.stage, message, (competency as any).title || "");
   // enrich evidence with rule-based extraction
-  const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
-  const transfer = validateTransferActivity(competency as any, activity_id, message);
-  const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
   const practiceItemsForValidation: any[] = (((competency as any).practice_flow?.items) || ((competency as any).practice_items) || []) as any[];
   const learnCheckForValidation = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "check_understanding")?.activity;
+  const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id) || null;
   const diagActivity = session.stage === "practice"
-    ? (practiceItemsForValidation.find((item: any) => item.id === activity_id)?.activity || null)
+    ? (activePracticeItem?.activity || null)
     : session.stage === "learn"
       ? (learnCheckForValidation || null)
       : (competency as any)?.diagnosis?.activity;
+  const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
+  const transfer = validateTransferActivity(competency as any, activity_id, message);
+  const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
   if (selected_option && diagActivity?.options) {
     const opt = (diagActivity.options || []).find((o: any) => o.id === selected_option);
     if (opt) {
@@ -222,6 +223,28 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         evidenceSignal.reasoning_quality = reason ? "weak" : "none";
         evidenceSignal.evidence_quality = reason ? "weak" : "none";
       }
+    }
+  }
+  if (session.subject === "bahasa_indonesia" && diagActivity) {
+    const sourceText = String(activePracticeItem?.prompt || (competency as any).diagnosis?.opening_prompt || "");
+    const reasonText = reason || (selected_option ? rawMessage : rawMessage);
+    const normalizeEvidence = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();
+    const source = normalizeEvidence(sourceText);
+    const claim = normalizeEvidence(reasonText);
+    const tokens = claim.split(" ").filter((word) => word.length > 2);
+    const exactEvidence = tokens.length >= 3 && (source.includes(claim) || (claim.length >= 18 && tokens.filter((word) => source.includes(word)).length >= Math.min(5, Math.ceil(tokens.length * 0.7))));
+    const selectedCorrect = !!selected_option && selected_option === diagActivity.correct_option;
+    evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
+    evidenceSignal.evidence_quality = exactEvidence ? "adequate" : "none";
+    evidenceSignal.reasoning_quality = reasonText.trim().length > 0 ? (exactEvidence ? "adequate" : "weak") : "none";
+    if (selectedCorrect) {
+      evidenceSignal.answer_result = exactEvidence ? "correct" : "partial";
+      evidenceSignal.misconception_tag = null;
+      evidenceSignal.confidence_signal = exactEvidence ? "high" : "low";
+    } else if (selected_option) {
+      evidenceSignal.answer_result = "incorrect";
+      evidenceSignal.misconception_tag = (diagActivity.misconception_map || {})[selected_option] || evidenceSignal.misconception_tag;
+      evidenceSignal.confidence_signal = "medium";
     }
   }
   if (transfer?.valid) {
@@ -322,7 +345,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const steps = learnFlow?.steps || [];
     const stimulus = steps.find((s:any)=>s.type==='stimulus');
     const modeling = steps.find((s:any)=>s.type==='modeling');
-    learnContentOut = { objective: learnFlow?.objective || (competency as any).title, stimulus: stimulus?.text || null, visual: stimulus?.visual || null, media: stimulus?.media || null, modeling: modeling?.text || null };
+    learnContentOut = { objective: learnFlow?.objective || (competency as any).title, stimulus: stimulus?.text || null, visual: stimulus?.visual || null, media: stimulus?.media || null, modeling: null };
   }
   if (prevStage !== (session.stage as any) && (session.stage as any) === 'practice' && nextActivity?.options) {
     finalOut.reply_text = (finalOut.reply_text && finalOut.reply_text.includes('?'))
