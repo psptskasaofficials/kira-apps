@@ -735,7 +735,7 @@
           "rubric": {
             "correct": "B",
             "requires_reason": true,
-            "requires_text_evidence": true,
+            "requires_text_evidence": false,
             "misconception_map": {
               "A": "detail_bukan_ide_pokok"
             }
