@@ -121,3 +121,16 @@ Sebelum satu unit masuk ke katalog produksi KIRA, wajib ada:
 - reviewer manusia dan status persetujuan.
 
 Rincian materi dalam dokumen ini adalah peta awal untuk kurasi. Setiap indikator dan cakupan kelas/semester harus diverifikasi kembali terhadap CP 2025 dan ATP sekolah sebelum diaktifkan bagi murid.
+
+
+### Tautan sumber yang diperiksa
+
+- Buku siswa Matematika kelas IV (tautan yang diberikan pengguna): https://static-sc.cloudapp.web.id/content/pdf/bukuteks/kurikulum21/Matematika-BS-KLS-IV.pdf
+- Buku siswa Bahasa Indonesia kelas IV edisi revisi (tautan yang diberikan pengguna): https://static-sc.cloudapp.web.id/content/pdf/bukuteks/kurikulum21/Bahasa_Indonesia_BS_KLS_IV_Rev.pdf
+- Keputusan Kepala BSKAP No. 046/H/KR/2025 tentang CP (salinan pada laman BPMP Babel): https://bpmpbabel.kemendikdasmen.go.id/PPID/wp-content/uploads/2025/07/KepKaBSKAP-046_2025-ttg-CP.pdf
+- Panduan Mata Pelajaran Matematika, Kemdikdasmen, 12 September 2025: https://kurikulum.kemendikdasmen.go.id/file/panduan/dokumen/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf
+- Panduan Mata Pelajaran Bahasa Indonesia, Kemdikdasmen, 16 September 2025: https://kurikulum.kemendikdasmen.go.id/file/panduan/dokumen/4.%20Panduan%20Mata%20Pelajaran%20Bahasa%20Indonesia_16_09_2025_Revisi%203.pdf
+- Buku Panduan Guru Matematika kelas IV: https://repositori.kemendikdasmen.go.id/35851/1/Matematika-BG-KLS-IV.pdf
+- Buku Panduan Guru Bahasa Indonesia kelas IV edisi revisi: https://repositori.kemendikdasmen.go.id/35912/1/Bahasa_Indonesia_BG_KLS_IV_Rev.pdf
+
+Catatan validasi: ekstraksi PDF buku siswa Matematika dan Bahasa Indonesia berhasil. Pada buku Bahasa Indonesia, daftar isi dan tujuan pembelajaran Bab 1 berhasil terbaca. Beberapa tautan PDF panduan guru/CP tidak berhasil diekstrak penuh melalui fetch pada sesi ini; judul, tanggal, dan relevansi panduan Matematika/Bahasa Indonesia 2025 dikonfirmasi melalui hasil pencarian TinySearch. Karena itu, jangan menganggap setiap rincian tujuan pada tabel unit Bahasa Indonesia sebagai kutipan verbatim CP; rincian tersebut tetap perlu diverifikasi bab demi bab oleh kurator.
