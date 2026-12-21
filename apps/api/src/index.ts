@@ -80,10 +80,7 @@ function hasTextualEvidence(evidence: string, sourceText: string, activity: any)
   const evidenceTokens = tokens(evidence);
   if (evidenceTokens.length < 3) return false;
   const evidenceTextNormalized = evidenceTokens.join(" ");
-  const sourceParts = [
-    ...sourceText.split(/[.!?;]+/),
-    ...((activity?.options || []).filter((option: any) => option.id !== activity.correct_option).map((option: any) => option.label || "")),
-  ];
+  const sourceParts = sourceText.split(/[.!?;]+/);
   return sourceParts.some((part) => {
     const sourceTokens = tokens(part);
     for (let i = 0; i <= sourceTokens.length - 3; i++) {
@@ -282,7 +279,8 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const transfer = validateTransferActivity(competency as any, activity_id, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
   const learnStimulusText = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "stimulus")?.text || "";
-  const evidenceSourceText = [activePracticeItem?.prompt || "", learnStimulusText].filter(Boolean).join(" ");
+  const quotedPracticeStimulus = String(activePracticeItem?.prompt || "").match(/["“]([^"”]+)["”]/)?.[1] || "";
+  const evidenceSourceText = [quotedPracticeStimulus || activePracticeItem?.prompt || "", learnStimulusText].filter(Boolean).join(" ");
   const evidenceRequired = session.subject === "bahasa_indonesia" && (
     activePracticeItem?.rubric?.requires_text_evidence === true
     || (diagActivity?.ask_reason === true && /bukti|kalimat|teks/i.test(String(diagActivity.reason_prompt || "")))
@@ -290,7 +288,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const evidenceText = [reason, rawMessage].filter(Boolean).join(" ");
   const evidenceProvided = evidenceRequired && hasTextualEvidence(evidenceText, evidenceSourceText, diagActivity);
   const selectedAnswerIsCorrect = !!selected_option && !!diagActivity?.correct_option && selected_option === diagActivity.correct_option;
-  const needsTextEvidence = evidenceRequired && (selectedAnswerIsCorrect || (!selected_option && !matching_answer));
+  const needsTextEvidence = evidenceRequired && !matching_answer;
   if (needsTextEvidence && !evidenceProvided) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
     evidenceSignal.answer_result = "partial";
