@@ -215,7 +215,9 @@ export default function App() {
           <footer>KIRA by KITAPANDU <span>Ã¢â‚¬Â¢</span> Belajar dengan tahu arahnya.</footer>
           </>
           ) : active === "Belajar" ? (
-            <LearningSession />
+            <LearningSession mode="learn" />
+          ) : active === "Latihan" ? (
+            <LearningSession mode="practice" />
           ) : active === "Perkembangan" ? (
             <ProgressSummary />
           ) : (
