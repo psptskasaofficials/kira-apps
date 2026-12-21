@@ -62,6 +62,16 @@ export function hasPiiRisk(text = "") {
 
 export function enforceTutorResponse(input: any, stage: Stage, childMessage = "", competencyTitle = ""): { value: TutorResponse; usedFallback: boolean; softFixed: boolean } {
   const fallback = (): TutorResponse => {
+    const fixedMindset = /\\b(aku|saya)\\s+(bodoh|gagal|nggak bisa|enggak bisa|tidak bisa|memang tidak mampu|memang nggak mampu)\\b|\\b(aku|saya)\\s+(payah|nggak pintar|tidak pintar)\\b/i.test(childMessage);
+    if (fixedMindset) {
+      const topic = competencyTitle ? ` pada ${competencyTitle.toLowerCase()}` : "";
+      return {
+        reply_text: `Kamu tidak bodoh atau gagal. Kamu sedang menemui bagian yang belum kamu pahami, dan itu bisa dipelajari sedikit demi sedikit${topic}. Kita mulai dari satu langkah kecil: A) melihat contoh, B) mencoba satu bagian dulu, atau C) meminta petunjuk kecil. Mana yang ingin kamu coba dulu?`,
+        mode: "guide", question_count: 1,
+        evidence_signal: { indicator_id: null, answer_result: "unknown", reasoning_quality: "unknown", evidence_quality: "unknown", misconception_tag: null, help_level: "hint_light", confidence_signal: "low" },
+        next_stage_suggestion: stage, safety_flags: ["fixed_mindset_rule", "fallback_used"],
+      };
+    }
     const msg = (childMessage || "").toLowerCase();
     const uncertain = /\b(gak|ga|nggak|tidak tahu|tidak tau|belum|bingung|ragu|gatau|gak tau|nggak tau|entah|lupa|ngga|gk)\b/i.test(msg) || msg.trim().length < 4;
     const topic = competencyTitle ? ` tentang ${competencyTitle.toLowerCase()}` : "";
