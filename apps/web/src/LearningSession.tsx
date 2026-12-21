@@ -1,4 +1,5 @@
 ﻿import { useMemo, useState } from "react";
+import FractionVisual from "./FractionVisual";
 
 type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 type Msg = { role: "child" | "kira"; text: string };
@@ -110,6 +111,8 @@ export default function LearningSession() {
             </div>
           </div>
 
+          <FractionVisual competencyId={selected?.id ?? null} />
+
           <div className="session-chat" aria-live="polite">
             {messages.map((m, i) => (
               <div key={i} className={`session-msg ${m.role}`}>
@@ -141,6 +144,7 @@ export default function LearningSession() {
     </section>
   );
 }
+
 
 
 
