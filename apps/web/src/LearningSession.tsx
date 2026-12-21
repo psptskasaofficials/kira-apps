@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import FractionVisual from "./FractionVisual";
+import StimulusMedia from "./StimulusMedia";
 
 type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 type Msg = { role: "child" | "kira"; text: string };
@@ -23,6 +23,8 @@ export default function LearningSession() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>("diagnose");
+  const [mode, setMode] = useState<"learn" | "practice">("learn");
+  const [learnContent, setLearnContent] = useState<any>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -79,6 +81,8 @@ export default function LearningSession() {
       const data = await r.json();
       if (!r.ok) throw new Error(data?.error || "Gagal mengirim pesan.");
       setStage(data.stage || stage);
+      setMode(data.mode || ((data.stage || stage) === "practice" ? "practice" : "learn"));
+      setLearnContent(data.learn_content || null);
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
       setSelectedOption(""); setReason("");
       if (data.current_activity) setActivity(data.current_activity);
@@ -149,6 +153,7 @@ export default function LearningSession() {
               <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>📘 Mode Belajar — pahami konsepnya dulu</div>
               {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:8}}><strong>Tujuan:</strong> {learnContent.objective}</div>}
               {learnContent.stimulus && <div style={{fontSize:14, color:'#111827', marginBottom:8, lineHeight:1.6}}>{learnContent.stimulus}</div>}
+              <StimulusMedia visualId={learnContent.visual} media={learnContent.media} competencyId={selected?.id ?? null} mode="learn" />
               {learnContent.modeling && <div style={{fontSize:13, color:'#374151', background:'#fff', borderRadius:10, padding:10, lineHeight:1.6}}><strong>Contoh/konsep:</strong> {learnContent.modeling}</div>}
             </div>
           )}
@@ -157,8 +162,7 @@ export default function LearningSession() {
               <strong>✏️ Mode Latihan</strong> — coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
             </div>
           )}
-
-          <FractionVisual competencyId={selected?.id ?? null} />
+          {mode === "practice" && !summary && <StimulusMedia visualId={activity?.visual} media={activity?.media} competencyId={selected?.id ?? null} mode="practice" />}
 
           <div className="session-chat" aria-live="polite">
             {messages.map((m, i) => (
