@@ -50,13 +50,13 @@ export default function App() {
 
   async function beginCoachChat() {
     if (!coachCheckIn || !coachAnswer.trim() || !coachNextStep || coachChatLoading) return;
-    const initialMessage = [
-      "Aku ingin memulai percakapan belajar bersama KIRA.",
+    const initialContext = [
+      "Aku ingin belajar bersama KIRA.",
       "Keadaan awalku: " + coachCheckIn + ".",
       "Hal yang ingin kubahas: " + coachAnswer.trim(),
-      "Langkah yang kupilih: " + coachNextStep + ".",
-      "Tanggapi isian ini secara alami dan spesifik. Jangan hanya mengulang rangkumannya. Bantu aku memulai dengan satu langkah kecil dan paling banyak satu pertanyaan."
-    ].join("\\n");
+      "Langkah yang kupilih: " + coachNextStep + "."
+    ].join("\n");
+    const initialMessage = initialContext + "\n\nTanggapi isian ini secara alami dan spesifik. Jangan hanya mengulang rangkumannya. Bantu aku memulai dengan satu langkah kecil dan paling banyak satu pertanyaan.";
     setCoachChatLoading(true);
     setCoachChatError("");
     try {
@@ -67,7 +67,7 @@ export default function App() {
       });
       const payload = await response.json() as { response?: string; error?: string };
       if (!response.ok || !payload.response) throw new Error(payload.error || "KIRA belum dapat memulai percakapan. Coba lagi.");
-      setCoachChatMessages([{ role: "assistant", content: payload.response }]);
+      setCoachChatMessages([{ role: "user", content: initialContext }, { role: "assistant", content: payload.response }]);
       setCoachChatReady(true);
     } catch (error) {
       setCoachChatError(error instanceof Error ? error.message : "KIRA belum dapat terhubung. Coba lagi.");
