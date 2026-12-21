@@ -282,6 +282,7 @@ export function buildSessionStartReply(competency: Competency) {
       objective: learnFlow?.objective || c.title,
       stimulus: stimulus?.text || null,
       visual: stimulus?.visual || null,
+      media: stimulus?.media || null,
       modeling: modeling?.text || null,
       guided_prompt: guided?.prompt || diag?.opening_prompt || "Apa yang kamu pikirkan?",
       guided_expected: guided?.expected || null,
