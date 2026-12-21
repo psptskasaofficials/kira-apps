@@ -52,7 +52,7 @@ export default function ProgressSummary() {
       <div className="session-heading">
         <span className="coach-kicker">PROGRES BELAJAR</span>
         <h1 id="progress-title">Perkembangan belajar</h1>
-        <p>Ringkasan ini dibuat dari bukti belajar, bukan dari chat mentah.</p>
+        <p>Ringkasan ini dibuat dari bukti belajar, bukan dari transkrip chat.</p>
         <div style={{display:"flex", gap:8, marginTop:10}}>
           <button className={`session-pill ${view==='anak'?'stage':''}`} onClick={()=>setView('anak')} style={{cursor:'pointer', border:'none'}}>Tampilan Anak</button>
           <button className={`session-pill ${view==='ortu'?'stage':''}`} onClick={()=>setView('ortu')} style={{cursor:'pointer', border:'none'}}>Ringkasan Orang Tua</button>
@@ -124,4 +124,5 @@ export default function ProgressSummary() {
     </section>
   );
 }
+
 
