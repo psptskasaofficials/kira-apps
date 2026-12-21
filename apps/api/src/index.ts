@@ -197,7 +197,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   }
   const enforced = enforceTutorResponse(candidate || {}, session.stage, message, (competency as any).title || "");
   // enrich evidence with rule-based extraction
-  const practiceItemsForValidation: any[] = (((competency as any).practice_flow?.items) || ((competency as any).practice_items) || []) as any[];
+  const practiceItemsForValidation: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
   const learnCheckForValidation = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "check_understanding")?.activity;
   const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id)
     || (((competency as any).practice_items) || []).find((item: any) => item.id === activity_id)
@@ -326,7 +326,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
 
   // Mode-aware activity selection (Belajar vs Latihan)
   const learnFlow: any = (competency as any).learn_flow;
-  const practiceItems: any[] = (((competency as any).practice_flow?.items) || ((competency as any).practice_items) || []) as any[];
+  const practiceItems: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
   const diagAct: any = (competency as any).diagnosis;
   if ((session.stage as any) === 'learn' || (session.stage as any) === 'diagnose') {
     const check = (learnFlow?.steps || []).find((s:any)=>s.type==='check_understanding');
