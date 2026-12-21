@@ -199,9 +199,12 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   // enrich evidence with rule-based extraction
   const practiceItemsForValidation: any[] = (((competency as any).practice_flow?.items) || ((competency as any).practice_items) || []) as any[];
   const learnCheckForValidation = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "check_understanding")?.activity;
-  const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id) || null;
+  const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id)
+    || (((competency as any).practice_items) || []).find((item: any) => item.id === activity_id)
+    || null;
+  const legacyPracticeActivity = (((competency as any).practice_items) || []).find((item: any) => item.id === activity_id)?.activity || null;
   const diagActivity = session.stage === "practice"
-    ? (activePracticeItem?.activity || null)
+    ? (activePracticeItem?.activity || legacyPracticeActivity || null)
     : session.stage === "learn"
       ? (learnCheckForValidation || null)
       : (competency as any)?.diagnosis?.activity;
@@ -245,6 +248,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       evidenceSignal.answer_result = "incorrect";
       evidenceSignal.misconception_tag = (diagActivity.misconception_map || {})[selected_option] || evidenceSignal.misconception_tag;
       evidenceSignal.confidence_signal = "medium";
+    } else {
+      evidenceSignal.answer_result = exactEvidence ? "partial" : "unknown";
+      evidenceSignal.misconception_tag = null;
+      evidenceSignal.confidence_signal = "low";
     }
   }
   if (transfer?.valid) {
