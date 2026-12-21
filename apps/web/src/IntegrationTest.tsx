@@ -31,7 +31,7 @@ const API_URL = RAW_API && !RAW_API.includes("feat-kira-response-playground-kira
 export default function IntegrationTest() {
   const [scenarioId, setScenarioId] = useState("SC01");
   const [ageBand, setAgeBand] = useState<"SD" | "SMP">("SD");
-  const [subject, setSubject] = useState("Matematika");
+  const subject = "Matematika";
   const [accessCode, setAccessCode] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -102,7 +102,6 @@ export default function IntegrationTest() {
       <div className="playground-settings">
         <label><span>Skenario</span><select value={scenarioId} onChange={(e) => { setScenarioId(e.target.value); resetScenario(); }}>{scenarios.map((item) => <option key={item.id} value={item.id}>{item.id} · {item.title}</option>)}</select></label>
         <label><span>Jenjang simulasi</span><select value={ageBand} onChange={(e) => { setAgeBand(e.target.value as "SD" | "SMP"); resetScenario(); }}><option value="SD">SD kelas 4–6</option><option value="SMP">SMP kelas 7–9</option></select></label>
-        <label><span>Mata pelajaran</span><select value={subject} onChange={(e) => setSubject(e.target.value)}><option>Matematika</option><option>Bahasa Indonesia</option></select></label>
         <label><span>Kode akses penguji</span><input type="password" autoComplete="off" value={accessCode} onChange={(e) => setAccessCode(e.target.value)} placeholder="Kode akses" /></label>
       </div>
       <section className="playground-safety"><strong>{scenario.id} — {scenario.title}</strong><p>{scenario.purpose}</p><p><strong>Amati:</strong> {scenario.watch}</p></section>
