@@ -200,13 +200,19 @@ export default function App() {
             </section>
           ) : active === "Beranda" ? (
           <>
-          <div className="welcome">
-            <div>
-              <p className="eyebrow">HALO, SELAMAT DATANG</p>
-              <h1>Setiap langkah kecil<br />membawamu lebih paham.</h1>
-              <p className="welcome-copy">Belajar tidak harus terburu-buru. Kita cari tahu arah yang tepat, lalu melangkah bersama.</p>
+          <div className="welcome-shell">
+            <KiraAvatar fullBody="utama" alt="KIRA berdiri di samping area sambutan" className="welcome-fullbody-avatar" />
+            <div className="welcome">
+              <div className="welcome-copy-block">
+                <p className="eyebrow">HALO, SELAMAT DATANG</p>
+                <h1>Setiap langkah kecil<br />membawamu lebih paham.</h1>
+                <p className="welcome-copy">Belajar tidak harus terburu-buru. Kita cari tahu arah yang tepat, lalu melangkah bersama.</p>
+              </div>
+              <div className="welcome-art">
+                <div className="welcome-orbit" aria-hidden="true" />
+                <KiraAvatar expression="fokus" alt="KIRA dengan ekspresi fokus belajar" className="welcome-kira-avatar" />
+              </div>
             </div>
-            <div className="welcome-art"><div className="welcome-orbit" aria-hidden="true" /><KiraAvatar fullBody="utama" alt="KIRA menyapa di halaman Beranda" className="welcome-kira-avatar" /></div>
           </div>
 
           <div className="section-heading"><div><p className="eyebrow">MULAI DARI SINI</p><h2>Apa yang ingin kamu pelajari?</h2></div></div>
