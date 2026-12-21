@@ -225,10 +225,13 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.confidence_signal = "high";
   }
   const finalResponse = { ...enforced.value, evidence_signal: evidenceSignal };
-
-  await saveTurn(env.DB, session.id, child_id, "kira", finalResponse.reply_text);
-  await cleanupConversationTurns(env.DB, session.id);
-  await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
+  const stripOptionsFromText = (text: string) => {
+    let t = String(text || "");
+    t = t.replace(/(^|\n)\s*[A-C][\.\):\-]\s*[^\n?]{0,80}(?=\n|$)/g, " ");
+    t = t.replace(/\s*[A-C][\.\):\-]\s+/g, " ");
+    t = t.replace(/\s{2,}/g, " ").replace(/ \n/g, "\n").trim();
+    return t;
+  };
 
   let nextActivity: any = null;
   const diag: any = (competency as any).diagnosis;
@@ -239,10 +242,23 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const next = ((competency as any).practice_items as any[]).find((it: any) => it.activity && it.id !== activity_id);
     if (next?.activity) nextActivity = next.activity;
   }
+
+  let replyText = finalResponse.reply_text;
+  const hasStructuredOptions = !!((nextActivity && (nextActivity as any).options) || (diagActivity && (diagActivity as any).options && selected_option));
+  if (hasStructuredOptions) {
+    const cleaned = stripOptionsFromText(replyText);
+    if (cleaned && (cleaned.match(/\?/g) || []).length === 1) replyText = cleaned;
+  }
+  const finalOut = { ...finalResponse, reply_text: replyText };
+
+  await saveTurn(env.DB, session.id, child_id, "kira", finalOut.reply_text);
+  await cleanupConversationTurns(env.DB, session.id);
+  await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
+
   return json({
     session_id: session.id,
     stage: session.stage,
-    reply: finalResponse,
+    reply: finalOut,
     ai_suggestion_review_required: true,
     current_activity: nextActivity,
     activity_validation: activity_id ? { valid_transfer: !!transfer?.valid } : null,
