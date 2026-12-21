@@ -283,7 +283,7 @@ export function buildSessionStartReply(competency: Competency) {
       stimulus: stimulus?.text || null,
       visual: stimulus?.visual || null,
       media: stimulus?.media || null,
-      modeling: modeling?.text || null,
+      modeling: null,
       guided_prompt: guided?.prompt || diag?.opening_prompt || "Apa yang kamu pikirkan?",
       guided_expected: guided?.expected || null,
       check_activity: check?.activity || diag?.activity || null,
