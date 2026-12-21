@@ -19,6 +19,11 @@ import {
   X,
 } from "lucide-react";
 
+const RAW_API = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "";
+const API_URL = RAW_API && !RAW_API.includes("feat-kira-response-playground-kira-api-preview")
+  ? RAW_API
+  : "https://kira-api-preview.psptskasa-officials.workers.dev";
+
 const navigation = [
   { label: "Beranda", icon: House },
   { label: "Belajar", icon: BookOpen },
@@ -36,6 +41,66 @@ export default function App() {
   const [coachStep, setCoachStep] = useState(0);
   const [coachAnswer, setCoachAnswer] = useState("");
   const [coachNextStep, setCoachNextStep] = useState("");
+  const [coachAgeBand, setCoachAgeBand] = useState<"SD" | "SMP">("SD");
+  const [coachChatMessages, setCoachChatMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+  const [coachChatInput, setCoachChatInput] = useState("");
+  const [coachChatLoading, setCoachChatLoading] = useState(false);
+  const [coachChatError, setCoachChatError] = useState("");
+  const [coachChatReady, setCoachChatReady] = useState(false);
+
+  async function beginCoachChat() {
+    if (!coachCheckIn || !coachAnswer.trim() || !coachNextStep || coachChatLoading) return;
+    const initialMessage = [
+      "Aku ingin memulai percakapan belajar bersama KIRA.",
+      "Keadaan awalku: " + coachCheckIn + ".",
+      "Hal yang ingin kubahas: " + coachAnswer.trim(),
+      "Langkah yang kupilih: " + coachNextStep + ".",
+      "Tanggapi isian ini secara alami dan spesifik. Jangan hanya mengulang rangkumannya. Bantu aku memulai dengan satu langkah kecil dan paling banyak satu pertanyaan."
+    ].join("\\n");
+    setCoachChatLoading(true);
+    setCoachChatError("");
+    try {
+      const response = await fetch(\`\${API_URL}/coach/respond\`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ageBand: coachAgeBand, message: initialMessage, history: [] }),
+      });
+      const payload = await response.json() as { response?: string; error?: string };
+      if (!response.ok || !payload.response) throw new Error(payload.error || "KIRA belum dapat memulai percakapan. Coba lagi.");
+      setCoachChatMessages([{ role: "assistant", content: payload.response }]);
+      setCoachChatReady(true);
+    } catch (error) {
+      setCoachChatError(error instanceof Error ? error.message : "KIRA belum dapat terhubung. Coba lagi.");
+    } finally {
+      setCoachChatLoading(false);
+    }
+  }
+
+  async function sendCoachChatMessage() {
+    const message = coachChatInput.trim();
+    if (!message || coachChatLoading) return;
+    const history = coachChatMessages.slice(-6);
+    setCoachChatMessages((current) => [...current, { role: "user", content: message }]);
+    setCoachChatInput("");
+    setCoachChatError("");
+    setCoachChatLoading(true);
+    try {
+      const response = await fetch(\`\${API_URL}/coach/respond\`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ageBand: coachAgeBand, message, history }),
+      });
+      const payload = await response.json() as { response?: string; error?: string };
+      if (!response.ok || !payload.response) throw new Error(payload.error || "Respons KIRA belum tersedia. Coba lagi.");
+      setCoachChatMessages((current) => [...current, { role: "assistant", content: payload.response! }]);
+    } catch (error) {
+      setCoachChatMessages((current) => current.slice(0, -1));
+      setCoachChatInput(message);
+      setCoachChatError(error instanceof Error ? error.message : "KIRA belum dapat terhubung. Pesanmu tetap tersedia untuk dikirim ulang.");
+    } finally {
+      setCoachChatLoading(false);
+    }
+  }
 
   if (new URLSearchParams(window.location.search).get("playground") === "1") {
     return <ResponsePlayground />;
@@ -84,7 +149,7 @@ export default function App() {
                 <div className="coach-portrait">
                   <div className="coach-orbit" aria-hidden="true"></div>
                   <KiraAvatar
-                    expression={!coachStarted ? "refleksi" : coachStep === 0 ? "mendengarkan" : coachStep === 1 ? "berpikir" : coachStep === 2 ? "ide" : "mengerti"}
+                    expression={!coachStarted ? "refleksi" : coachStep === 0 ? "mendengarkan" : coachStep === 1 ? "berpikir" : coachStep === 2 ? "ide" : coachChatLoading ? "berpikir" : "mengerti"}
                     alt="KIRA menemani percakapan coaching"
                     className="coach-kira-avatar"
                   />
@@ -109,6 +174,13 @@ export default function App() {
                       {coachStep === 0 && (
                         <>
                           <p className="coach-question">Kita mulai dari sini. Bagaimana keadaanmu hari ini?</p>
+                          <label className="coach-age-label">
+                            <span>Jenjang belajar</span>
+                            <select value={coachAgeBand} onChange={(event) => setCoachAgeBand(event.target.value as "SD" | "SMP")}>
+                              <option value="SD">SD kelas 4–6</option>
+                              <option value="SMP">SMP kelas 7–9</option>
+                            </select>
+                          </label>
                           <div className="coach-options">
                             {[
                               ["Aku siap belajar", "Ada hal yang ingin kucoba atau kupahami."],
@@ -131,7 +203,7 @@ export default function App() {
                           <textarea className="coach-answer" value={coachAnswer} onChange={(event) => setCoachAnswer(event.target.value)} rows={3} placeholder="Ceritakan dengan kata-katamu sendiri..." aria-label="Ceritakan pengalaman belajarmu" />
                           <div className="coach-step-actions">
                             <button className="coach-secondary" onClick={() => setCoachStep(0)}>Kembali</button>
-                            <button className="coach-primary" onClick={() => setCoachStep(2)}>Lanjutkan <ArrowRight size={18} /></button>
+                            <button className="coach-primary" disabled={!coachAnswer.trim()} onClick={() => setCoachStep(2)}>Lanjutkan <ArrowRight size={18} /></button>
                           </div>
                         </div>
                       )}
@@ -164,9 +236,9 @@ export default function App() {
                           </div>
                         </div>
                       )}
-                      {coachStep === 3 && (
+                      {coachStep === 3 && !coachChatReady && (
                         <div className="coach-reflection coach-session-summary" aria-live="polite">
-                          <span className="coach-reflection-label"><Sparkles size={15} /> RANGKUMAN SESIMU</span>
+                          <span className="coach-reflection-label"><Sparkles size={15} /> RENCANA AWALMU</span>
                           <strong>Kamu sudah menentukan arah untuk langkah belajar berikutnya.</strong>
                           <div className="coach-summary-item">
                             <small>KEADAAN AWAL</small>
@@ -183,7 +255,36 @@ export default function App() {
                             <p>{coachNextStep}</p>
                           </div>
                           <p>Ini adalah rencana awalmu. Kamu bisa menyesuaikannya saat mulai belajar.</p>
-                          <button className="coach-primary" onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); }}>Mulai sesi baru</button>
+                          <button className="coach-primary" onClick={() => void beginCoachChat()} disabled={coachChatLoading || !coachNextStep}>
+                            {coachChatLoading ? "Menghubungkan..." : "Mulai chat dengan KIRA"} <ArrowRight size={18} />
+                          </button>
+                          {coachChatError && <p className="session-error" role="alert">{coachChatError}</p>}
+                        </div>
+                      )}
+                      {coachStep === 3 && coachChatReady && (
+                        <div className="coach-chat-panel">
+                          <div className="coach-chat-context">
+                            <strong>Rencana awalmu</strong>
+                            <p>{coachNextStep}</p>
+                          </div>
+                          <div className="coach-chat-messages" aria-live="polite">
+                            {coachChatMessages.map((message, index) => (
+                              <div key={index} className={\`coach-chat-message \${message.role}\`}>
+                                <span>{message.role === "assistant" ? "KIRA" : "Kamu"}</span>
+                                <p>{message.content}</p>
+                              </div>
+                            ))}
+                            {coachChatLoading && <p className="session-loading">KIRA sedang berpikir...</p>}
+                          </div>
+                          {coachChatError && <p className="session-error" role="alert">{coachChatError}</p>}
+                          <form className="coach-chat-composer" onSubmit={(event) => { event.preventDefault(); void sendCoachChatMessage(); }}>
+                            <textarea value={coachChatInput} onChange={(event) => setCoachChatInput(event.target.value.slice(0, 1200))} rows={3} maxLength={1200} placeholder="Lanjutkan ceritamu atau tanyakan sesuatu..." aria-label="Pesan untuk KIRA" disabled={coachChatLoading} />
+                            <div className="coach-chat-composer-footer">
+                              <small>{coachChatInput.length}/1.200 karakter · Hindari informasi pribadi</small>
+                              <button type="submit" disabled={coachChatLoading || !coachChatInput.trim()}>Kirim <ArrowRight size={16} /></button>
+                            </div>
+                          </form>
+                          <button className="coach-secondary" type="button" onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); setCoachChatMessages([]); setCoachChatInput(""); setCoachChatError(""); setCoachChatReady(false); }}>Mulai sesi baru</button>
                         </div>
                       )}
                       <span className="coach-note"><Lightbulb size={15} /> Tidak ada jawaban yang salah. Kita mulai dari hal kecil yang terasa nyaman bagimu.</span>
