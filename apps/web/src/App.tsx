@@ -269,7 +269,7 @@ export default function App() {
                           </div>
                           <div className="coach-chat-messages" aria-live="polite">
                             {coachChatMessages.map((message, index) => (
-                              <div key={index} className={\`coach-chat-message \${message.role}\`}>
+                              <div key={index} className={`coach-chat-message ${message.role}`}>
                                 <span>{message.role === "assistant" ? "KIRA" : "Kamu"}</span>
                                 <p>{message.content}</p>
                               </div>
