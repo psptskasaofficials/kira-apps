@@ -1,4 +1,4 @@
-import React from "react";
+import { Fragment } from "react";
 
 type Part = string | { numerator: string; denominator: string };
 
@@ -26,7 +26,7 @@ function parseMath(text: string): Part[] {
 export default function MathText({ text }: { text: string }) {
   return <span className="math-text">{parseMath(text).map((part, index) =>
     typeof part === "string"
-      ? <React.Fragment key={index}>{part.replace(/\^([0-9])/g, (_match, digit: string) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)]).replace(/\^\{([^}]+)\}/g, "⁽$1⁾")}</React.Fragment>
+      ? <Fragment key={index}>{part.replace(/\^([0-9])/g, (_match, digit: string) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)]).replace(/\^\{([^}]+)\}/g, "⁽$1⁾")}</Fragment>
       : <span className="math-fraction" key={index} role="math" aria-label={part.numerator + " per " + part.denominator}><span>{part.numerator}</span><i /><span>{part.denominator}</span></span>
   )}</span>;
 }
