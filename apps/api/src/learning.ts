@@ -74,12 +74,15 @@ export function enforceTutorResponse(input: any, stage: Stage, childMessage = ""
     }
     const msg = (childMessage || "").toLowerCase();
     const uncertain = /\b(gak|ga|nggak|tidak tahu|tidak tau|belum|bingung|ragu|gatau|gak tau|nggak tau|entah|lupa|ngga|gk)\b/i.test(msg) || msg.trim().length < 4;
+    const gaveReason = (childMessage || "").trim().length > 15;
     const topic = competencyTitle ? ` tentang ${competencyTitle.toLowerCase()}` : "";
     let reply_text: string;
     if (stage === "diagnose" || stage === "practice") {
       reply_text = uncertain
         ? `Tidak apa-apa kalau masih ragu${topic}. Coba ceritakan dulu yang kamu pikirkan, walau belum yakin?`
-        : `Terima kasih sudah menjawab${topic}. Boleh ceritakan kenapa kamu memilih jawaban itu?`;
+        : gaveReason
+          ? `Terima kasih, alasanmu membantu${topic}. Kalau satu benda dibagi jadi lebih banyak potongan, ukuran tiap potongannya jadi lebih besar atau lebih kecil?`
+          : `Terima kasih sudah menjawab${topic}. Boleh ceritakan kenapa kamu memilih jawaban itu?`;
     } else {
       reply_text = uncertain
         ? `Tidak apa-apa, kita pelan-pelan${topic}. Bagian mana yang masih terasa membingungkan buatmu?`
