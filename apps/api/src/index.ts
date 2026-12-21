@@ -281,7 +281,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const learnStimulusText = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "stimulus")?.text || "";
   const quotedPracticeStimulus = String(activePracticeItem?.prompt || "").match(/["“]([^"”]+)["”]/)?.[1] || "";
   const evidenceSourceText = [quotedPracticeStimulus || activePracticeItem?.prompt || "", learnStimulusText].filter(Boolean).join(" ");
-  const evidenceRequired = session.subject === "bahasa_indonesia" && (
+  const evidenceRequired = session.subject === "bahasa_indonesia" && evidenceSourceText.trim().length > 0 && (
     activePracticeItem?.rubric?.requires_text_evidence === true
     || (diagActivity?.ask_reason === true && /bukti|kalimat|teks/i.test(String(diagActivity.reason_prompt || "")))
   );
@@ -289,7 +289,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const evidenceProvided = evidenceRequired && hasTextualEvidence(evidenceText, evidenceSourceText);
   const needsTextEvidence = evidenceRequired && !matching_answer;
   if (needsTextEvidence && !evidenceProvided) {
-    evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
+    evidenceSignal.indicator_id = diagActivity?.indicator_id || activePracticeItem?.indicator_id || evidenceSignal.indicator_id;
     evidenceSignal.answer_result = "partial";
     evidenceSignal.reasoning_quality = evidenceText ? "weak" : "none";
     evidenceSignal.evidence_quality = "none";
