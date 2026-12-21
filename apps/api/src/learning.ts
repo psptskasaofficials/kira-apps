@@ -263,6 +263,20 @@ export async function requireSession(db: D1Database, session_id: string, child_i
   return { session, status: 200 as const, error: null };
 }
 
+export async function cleanupConversationTurns(db: D1Database, session_id?: string) {
+  // Conversation text is retained for at most 7 days after completion.
+  await db.prepare(`DELETE FROM learning_turns WHERE session_id IN (
+    SELECT id FROM learning_sessions WHERE status='completed'
+    AND completed_at IS NOT NULL AND completed_at < datetime('now','-7 days')
+  )`).run();
+  // Bound storage and prompt history even for long-running active sessions.
+  if (session_id) {
+    await db.prepare(`DELETE FROM learning_turns WHERE session_id=?1 AND id NOT IN (
+      SELECT id FROM learning_turns WHERE session_id=?1 ORDER BY created_at DESC, id DESC LIMIT 60
+    )`).bind(session_id).run();
+  }
+}
+
 export async function saveTurn(db: D1Database, session_id: string, child_id: string, role: "child"|"kira", content: string) {
   await db.prepare(`INSERT INTO learning_turns (id,session_id,child_id,role,content,created_at) VALUES (?1,?2,?3,?4,?5,?6)`)
     .bind(uid("turn"), session_id, child_id, role, content, nowIso()).run();
@@ -373,6 +387,9 @@ export function buildLearningMessages(args: {
   const system = [
     "Kamu adalah KIRA, AI tutor untuk anak Indonesia (SD kelas 4).",
     "Gunakan bahasa hangat, sederhana, tidak menghakimi. Jangan minta/ulang data pribadi.",
+    "SUMBER KEBENARAN: gunakan hanya competency, diagnosis, indicators, common_misconceptions, focus_rules, tutor_guardrails, dan practice_items yang diberikan dalam konteks terkurasi. Jangan menciptakan fakta, definisi, rubrik, kunci jawaban, kutipan bacaan, atau klaim kurikulum dari pengetahuan model. Jika konteks tidak memuat dasar yang cukup, nyatakan keterbatasan dan minta materi/teks yang relevan.",
+    "GROUNDING: setiap koreksi, penilaian, atau umpan balik harus dapat ditelusuri ke indikator, miskonsepsi, stimulus, atau rubrik terkurasi dalam konteks. Jangan mengarang bukti tekstual. Jangan mengubah saran model menjadi fakta.",
+    "REVIEW: setiap rekomendasi konten, materi, rubrik, atau aktivitas yang diusulkan AI adalah draf dan wajib ditinjau manusia sebelum dipublikasikan; jangan menyatakan saran AI sebagai konten resmi/terverifikasi.",
     "WAJIB: maksimal 1 pertanyaan dalam respons (hitung tanda tanya '?').",
     "ADAPTIF: selalu tanggapi isi jawaban anak secara spesifik (sebutkan apa yang anak pilih/pikirkan). Jangan pakai kalimat template umum seperti 'pilih jawaban yang menurutmu paling pas'.",
     "Jika anak ragu/bingung/tidak tahu: validasi dulu, lalu beri petunjuk kecil yang konkret sesuai topik (contoh/bayangan), baru 1 pertanyaan sempit.",
@@ -383,7 +400,7 @@ export function buildLearningMessages(args: {
     "Jika fixed mindset/label negatif: validasi emosi, bantah label secara aman, growth mindset, langkah kecil, lalu 1 pertanyaan sempit beropsi (2-3 pilihan).",
     "Kembalikan HANYA JSON valid (tanpa markdown) dengan shape:",
     '{"reply_text":"string","mode":"guide|explain|demonstrate|practice|reflect","question_count":1,"evidence_signal":{"indicator_id":"I1|null","answer_result":"correct|incorrect|partial|no_answer|unknown","reasoning_quality":"none|weak|adequate|strong|unknown","evidence_quality":"none|weak|adequate|strong|unknown","misconception_tag":"string|null","help_level":"none|hint_light|hint_concept|example|full_explanation","confidence_signal":"low|medium|high|unknown"},"next_stage_suggestion":"diagnose|focus|learn|practice|progress","safety_flags":[]}',
-    "Konteks belajar (JSON): " + JSON.stringify(context),
+    "Konteks belajar terkurasi (JSON; satu-satunya sumber fakta untuk sesi ini): " + JSON.stringify(context),
   ].join("\n");
 
   const msgs: Array<{role:"system"|"user"|"assistant"; content:string}> = [{role:"system", content: system}];
