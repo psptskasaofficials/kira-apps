@@ -221,7 +221,14 @@ export async function createSession(db: D1Database, child_id: string, subject: s
     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)`)
     .bind(session.id,session.child_id,session.subject,session.competency_id,session.stage,session.status,session.subcompetency_id,session.session_token_hash,session.created_at,session.completed_at,session.summary_text)
     .run();
-  return { status: 201 as const, body: { session: { ...session, session_token_hash: undefined }, session_token: token, tutor_opening: buildSessionStartReply(comp) } };
+  return { status: 201 as const, body: {
+    session: { ...session, session_token_hash: undefined },
+    session_token: token,
+    tutor_opening: buildSessionStartReply(comp),
+    activities: ((comp as any).practice_items || []).map((item: any) => ({
+      activity_id: item.id, activity_type: item.type, indicator_id: item.indicator_id, prompt: item.prompt,
+    })),
+  } };
 }
 
 export async function getSession(db: D1Database, session_id: string): Promise<SessionRow | null> {
@@ -263,8 +270,8 @@ export function validateTransferActivity(competency: Competency, activityId: str
   const t = norm(message);
   let correct = false;
   if ((competency as any).subject === "math") {
-    correct = /1\\s*\\/\\s*8/.test(t) && hasAny(t, ["lebih kecil","lebih sedikit","lebih kecil daripada"]) &&
-      (hasAny(t, ["1/2","setengah"]) || /1\\s*\\/\\s*2/.test(t));
+    correct = /1\s*\/\s*8/.test(t) && hasAny(t, ["lebih kecil","lebih sedikit","lebih kecil daripada"]) &&
+      (hasAny(t, ["1/2","setengah"]) || /1\s*\/\s*2/.test(t));
   } else {
     correct = hasAny(t, ["menyiram tanaman","membersihkan daun","memberi pupuk","merapikan tempat tidur","menata buku"]) &&
       hasAny(t, ["kalimat","bukti","karena","menunjukkan"]);
