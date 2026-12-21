@@ -294,10 +294,15 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     }
   } else if ((session.stage as any) === 'practice') {
     if (prevStage !== 'practice') {
-      nextActivity = practiceItems[0]?.activity || nextActivity;
+      const firstPractice = practiceItems[0];
+      nextActivity = firstPractice?.activity
+        ? { ...firstPractice.activity, activity_id: firstPractice.id, indicator_id: firstPractice.indicator_id || firstPractice.activity.indicator_id || null }
+        : (firstPractice?.prompt ? { type: "free_response", activity_id: firstPractice.id, indicator_id: firstPractice.indicator_id || null, prompt: firstPractice.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : nextActivity);
     } else if (!nextActivity) {
-      const next = practiceItems.find((it: any) => it.activity && it.id !== activity_id);
-      nextActivity = next?.activity || practiceItems[0]?.activity || null;
+      const next = practiceItems.find((it: any) => it.id !== activity_id);
+      nextActivity = next?.activity
+        ? { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null }
+        : (next?.prompt ? { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : null);
     }
   }
   let learnContentOut: any = null;
