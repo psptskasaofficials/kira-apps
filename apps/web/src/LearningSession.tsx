@@ -74,7 +74,7 @@ export default function LearningSession() {
       const timer = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}) }),
+        body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text || display, ...(activity?.activity_id ? { activity_id: activity.activity_id } : {}), ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}) }),
       signal: ctrl.signal,
       });
       clearTimeout(timer);
