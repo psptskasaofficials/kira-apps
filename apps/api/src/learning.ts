@@ -268,7 +268,7 @@ export function buildSessionStartReply(competency: Competency) {
   let current_activity:any = null;
   let learn_content:any = null;
   if (mode === 'practice') {
-    const first = c.practice_flow?.items?.[0] || c.practice_items?.[0] || null;
+    const first = c.practice_items?.[0] || c.practice_flow?.items?.[0] || null;
     tutor_opening = "Mode Latihan. Coba kerjakan soal ini dulu sendiri ya. Kalau butuh bantuan, bilang saja.";
     current_activity = first?.activity ? { ...first.activity, activity_id: first.id, indicator_id: first.indicator_id || first.activity.indicator_id || null } : (first?.prompt ? { type: "free_response", activity_id: first.id, indicator_id: first.indicator_id || null, prompt: first.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : null);
   } else {
