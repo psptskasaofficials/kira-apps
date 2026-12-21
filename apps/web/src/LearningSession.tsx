@@ -39,9 +39,12 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
 
   const canSend = useMemo(() => {
     if (!sessionId || !sessionToken || loading || !!summary) return false;
+    if (activity?.type === "matching" && activity?.left?.length) {
+      return activity.left.every((item: any) => !!matchingAnswers[item.id]);
+    }
     if (activity?.options?.length) return !!selectedOption;
     return !!input.trim();
-  }, [sessionId, sessionToken, input, loading, summary, activity, selectedOption]);
+  }, [sessionId, sessionToken, input, loading, summary, activity, selectedOption, matchingAnswers]);
 
   async function startSession(comp: typeof COMPETENCIES[number], chosenMode: 'learn'|'practice' = initialMode) {
     setError(null); setLoading(true); setSummary(null); setMessages([]); setSelected(comp); setMode(chosenMode);
@@ -87,7 +90,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       timer = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}), ...(isMatching ? { matching_answer: matchingAnswers } : {}) }),
+        body: JSON.stringify({ child_id: childId, session_token: sessionToken, activity_id: activity?.activity_id, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}), ...(isMatching ? { matching_answer: matchingAnswers } : {}) }),
       signal: ctrl.signal,
       });
       clearTimeout(timer);
@@ -235,8 +238,21 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                   <strong>Pertanyaan:</strong> {activity.prompt}
                 </div>
               )}
-              {activity?.options?.length > 0 && (
-                <div className="session-options" role="radiogroup" aria-label="Pilih jawaban">
+              {activity?.type === "matching" && activity?.left?.length > 0 && (
+                <div className="session-matching" style={{display:"grid", gap:10, marginBottom:12}}>
+                  {activity.left.map((item: any) => (
+                    <label key={item.id} style={{display:"grid", gridTemplateColumns:"minmax(0,1fr) minmax(150px,1fr)", gap:10, alignItems:"center", background:"#fff", border:"1px solid #e5e7eb", borderRadius:10, padding:10}}>
+                      <span>{item.label}</span>
+                      <select aria-label={`Pasangan untuk ${item.label}`} value={matchingAnswers[item.id] || ""} onChange={(e)=>setMatchingAnswers((current)=>({...current,[item.id]:e.target.value}))} disabled={loading} className="session-input">
+                        <option value="">Pilih pasangan</option>
+                        {(activity.right || []).map((option: any)=><option key={option.id} value={option.id}>{option.id}. {option.label}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {activity?.options?.length > 0 && activity?.type !== "matching" && (
+                <div className="session-options" role="radiogroup" aria-label={activity.type === "fill_blank" ? "Pilih kata untuk melengkapi kalimat" : "Pilih jawaban"}>
                   {activity.options.map((opt: any) => (
                     <button
                       key={opt.id}
@@ -252,17 +268,17 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                   ))}
                 </div>
               )}
-              {activity?.ask_reason && activity?.options?.length > 0 && (
+              {activity?.ask_reason && activity?.options?.length > 0 && activity?.type !== "matching" && (
                 <label className="session-reason">
                   <span>{activity.reason_prompt || "Kenapa kamu memilih itu?"}</span>
                   <input className="session-input" value={reason} onChange={(e)=>setReason(e.target.value)} placeholder="Tulis alasan singkatmu..." maxLength={400} disabled={loading} />
                 </label>
               )}
               <div className="session-input-row">
-                {!activity?.options?.length && (
+                {!activity?.options?.length && activity?.type !== "matching" && (
                   <input className="session-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="Tulis jawabanmu..." onKeyDown={(e)=>{ if(e.key==='Enter') sendMessage(); }} maxLength={1200} />
                 )}
-                {activity?.options?.length > 0 && !activity?.ask_reason && (
+                {activity?.options?.length > 0 && !activity?.ask_reason && activity?.type !== "matching" && (
                   <input className="session-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="Catatan (opsional)..." onKeyDown={(e)=>{ if(e.key==='Enter') sendMessage(); }} maxLength={400} />
                 )}
                 <button className="coach-primary" onClick={sendMessage} disabled={!canSend}>Kirim</button>
