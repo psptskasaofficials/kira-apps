@@ -79,7 +79,7 @@ function hasTextualEvidence(evidence: string, sourceText: string, activity: any)
     .filter((word) => word.length > 2 && !stopWords.has(word));
   const evidenceTokens = tokens(evidence);
   if (evidenceTokens.length < 3) return false;
-  const evidenceSet = new Set(evidenceTokens.join(" "));
+  const evidenceTextNormalized = evidenceTokens.join(" ");
   const sourceParts = [
     ...sourceText.split(/[.!?;]+/),
     ...((activity?.options || []).filter((option: any) => option.id !== activity.correct_option).map((option: any) => option.label || "")),
@@ -88,7 +88,7 @@ function hasTextualEvidence(evidence: string, sourceText: string, activity: any)
     const sourceTokens = tokens(part);
     for (let i = 0; i <= sourceTokens.length - 3; i++) {
       const phrase = sourceTokens.slice(i, i + 3).join(" ");
-      if (evidenceSet.has(phrase)) return true;
+      if ((` ${evidenceTextNormalized} `).includes(` ${phrase} `)) return true;
     }
     return false;
   });
