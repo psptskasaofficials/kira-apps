@@ -1452,3 +1452,35 @@ h2 { color: var(--kitapandu-navy); }
   .coach-chat-composer-footer { align-items: flex-start; }
   .coach-chat-composer-footer small { max-width: 62%; }
 }
+
+
+/* Materi browser: hierarchy kelas > mata pelajaran > topik */
+.material-browser { display:grid; gap:18px; }
+.material-browser-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
+.material-browser-kicker { display:inline-flex; align-items:center; gap:7px; color:#24618d; font-size:11px; font-weight:900; letter-spacing:.8px; }
+.material-browser-heading h2 { margin:8px 0 5px; color:#193b70; font-size:clamp(20px,2.5vw,25px); }
+.material-browser-heading p { margin:0; color:#52627a; font-size:13px; line-height:1.55; }
+.material-count { flex:none; padding:7px 11px; border-radius:999px; background:#edf4fb; color:#245b82; font-size:11px; font-weight:900; }
+.material-search { display:flex; align-items:center; gap:10px; min-height:52px; padding:0 14px; border:1px solid #cbd9e6; border-radius:14px; background:#fff; color:#52718b; box-shadow:0 3px 12px #193b7008; }
+.material-search:focus-within { border-color:#2789c9; box-shadow:0 0 0 3px #2789c91c; }
+.material-search input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:#26334b; font:inherit; font-size:13px; }
+.material-search button { display:grid; place-items:center; border:0; border-radius:8px; padding:5px; background:#f0f4f8; color:#52627a; cursor:pointer; }
+.material-grade-group { display:grid; gap:13px; }
+.material-grade-group > h3 { display:flex; align-items:center; gap:8px; margin:4px 0 0; padding-bottom:10px; border-bottom:1px solid #dce6ef; color:#1d4f79; font-size:16px; }
+.material-subject-group { display:grid; gap:10px; }
+.material-subject-group > h4 { display:flex; align-items:center; gap:8px; margin:0; color:#344b66; font-size:14px; }
+.material-subject-group .session-cards { grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+.material-subject-group .session-card { display:flex; flex-direction:column; min-height:185px; cursor:default; }
+.material-subject-group .session-card p { flex:1; font-size:13px; line-height:1.55; }
+.material-subject-group .session-card-cta { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:fit-content; margin-top:10px; padding:10px 13px; border:0; border-radius:10px; background:#eaf3ff; color:#174a96; font:inherit; font-size:12px; font-weight:900; cursor:pointer; }
+.material-subject-group .session-card-cta:hover { background:#dcecff; }
+.material-empty { display:grid; justify-items:center; gap:7px; padding:35px 16px; border:1px dashed #cbd9e6; border-radius:15px; background:#fff; color:#61748b; text-align:center; }
+.material-empty strong { color:#344b66; }
+.material-empty p { margin:0; font-size:12px; }
+@media (max-width:650px) { .material-browser-heading { align-items:flex-start; } .material-browser-heading p { max-width:36ch; } .material-count { margin-top:4px; } .material-search { min-height:48px; } .material-subject-group .session-cards { grid-template-columns:1fr; } }
+
+/* Clean mathematical notation rendered from common inline LaTeX */
+.math-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.math-fraction { display:inline-grid; grid-template-rows:auto 1px auto; align-items:center; justify-items:center; vertical-align:-.38em; margin:0 .12em; line-height:1.05; font-size:.94em; }
+.math-fraction > span { padding:0 .12em; }
+.math-fraction > i { width:100%; min-width:1em; height:1px; background:currentColor; }
