@@ -1312,3 +1312,143 @@ h2 { color: var(--kitapandu-navy); }
     height: 88px;
   }
 }
+
+
+/* Sapa KIRA: contextual AI conversation */
+.coach-age-label {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  color: #43536B;
+  font-size: 12px;
+  font-weight: 800;
+}
+.coach-age-label select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #C8D7E4;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--kira-ink);
+  font: inherit;
+}
+.coach-chat-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.coach-chat-context {
+  padding: 12px 14px;
+  border: 1px solid #C9E1EF;
+  border-radius: 12px;
+  background: #F2F8FC;
+}
+.coach-chat-context strong {
+  display: block;
+  color: #24516D;
+  font-size: 12px;
+}
+.coach-chat-context p {
+  margin: 5px 0 0;
+  color: #43536B;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.coach-chat-messages {
+  display: grid;
+  gap: 11px;
+  max-height: 390px;
+  overflow-y: auto;
+  padding: 13px;
+  border: 1px solid #D9E3EC;
+  border-radius: 14px;
+  background: #fff;
+}
+.coach-chat-message {
+  width: fit-content;
+  max-width: 92%;
+  padding: 11px 13px;
+  border-radius: 13px;
+}
+.coach-chat-message.assistant {
+  justify-self: start;
+  background: #F3F6FA;
+  border: 1px solid #D9E3EC;
+}
+.coach-chat-message.user {
+  justify-self: end;
+  background: #E8F4FB;
+  border: 1px solid #C9E1EF;
+}
+.coach-chat-message > span {
+  display: block;
+  margin-bottom: 5px;
+  color: #126B9F;
+  font-size: 10px;
+  font-weight: 900;
+}
+.coach-chat-message p {
+  margin: 0;
+  color: #0C1530;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.coach-chat-composer {
+  padding: 11px;
+  border: 1px solid #D9E3EC;
+  border-radius: 14px;
+  background: #fff;
+}
+.coach-chat-composer textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  color: var(--kira-ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.coach-chat-composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #EDF1F5;
+}
+.coach-chat-composer-footer small {
+  color: #52627A;
+  font-size: 10px;
+}
+.coach-chat-composer-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #2789C9;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.coach-chat-composer-footer button:disabled { opacity: .45; cursor: not-allowed; }
+.coach-chat-composer textarea:focus-visible,
+.coach-chat-composer-footer button:focus-visible,
+.coach-age-label select:focus-visible {
+  outline: 3px solid #0C6EA6;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .coach-chat-message { max-width: 96%; }
+  .coach-chat-composer-footer { align-items: flex-start; }
+  .coach-chat-composer-footer small { max-width: 62%; }
+}
