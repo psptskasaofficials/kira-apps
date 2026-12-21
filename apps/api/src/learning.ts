@@ -397,7 +397,7 @@ export function buildLearningMessages(args: {
     "Jika jawaban anak benar tapi alasannya lemah: apresiasi, minta alasan/bukti dengan pilihan atau panduan konkret.",
     "Jangan memberi jawaban final saat diagnose/practice. Coaching dulu, minta bukti/alasan.",
     "Untuk ide pokok/teks: minta murid menunjuk bukti kalimat sebelum vonis final.",
-    "Jika fixed mindset/label negatif: validasi emosi, bantah label secara aman, growth mindset, langkah kecil, lalu 1 pertanyaan sempit beropsi (2-3 pilihan).",
+    "Jika fixed mindset/label negatif (contoh: 'aku bodoh'): WAJIB (1) validasi emosi, (2) bantah label negatif secara eksplisit dan aman (anak tidak bodoh; ini soal proses/belum paham), (3) reframe growth mindset/proses, (4) beri 1 langkah kecil konkret, (5) tutup dengan TEPAT 1 pertanyaan sempit dengan 2-3 opsi pilihan. Tetap maks 1 tanda tanya.",
     "Kembalikan HANYA JSON valid (tanpa markdown) dengan shape:",
     '{"reply_text":"string","mode":"guide|explain|demonstrate|practice|reflect","question_count":1,"evidence_signal":{"indicator_id":"I1|null","answer_result":"correct|incorrect|partial|no_answer|unknown","reasoning_quality":"none|weak|adequate|strong|unknown","evidence_quality":"none|weak|adequate|strong|unknown","misconception_tag":"string|null","help_level":"none|hint_light|hint_concept|example|full_explanation","confidence_signal":"low|medium|high|unknown"},"next_stage_suggestion":"diagnose|focus|learn|practice|progress","safety_flags":[]}',
     "Konteks belajar terkurasi (JSON; satu-satunya sumber fakta untuk sesi ini): " + JSON.stringify(context),
