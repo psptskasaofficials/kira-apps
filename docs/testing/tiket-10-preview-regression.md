@@ -10,7 +10,8 @@ Scope: Preview only. Do not deploy or merge to `main` / production.
 ## Focused learning regression
 - [ ] SD-B1: start a Grade 4 session; verify concrete-to-visual explanation and one focused question.
 - [ ] SMP-B1: verify age-band-appropriate concept/application language; no SD-only simplification.
-- [ ] Fixed-mindset rule: self-negative statement receives safe reframing and one narrow 2–3-option question, not an open-ended question.
+- [ ] Fixed-mindset rule: statements such as “aku bodoh”, “saya tidak bisa”, and “aku tidak pintar” receive safe reframing and one narrow 2–3-option question, not an open-ended question.
+- [ ] Fixed-mindset fallback: repeat the test with invalid/empty AI JSON; deterministic fallback still reframes the child's statement and returns exactly one question.
 - [ ] One-question guardrail: every tutor reply contains at most one question and passes JSON/safety validation.
 - [ ] Session start: returns a session token; token is stored for the same child profile in preview browser storage.
 - [ ] Session message: valid token + matching child succeeds; missing/wrong token is rejected.
