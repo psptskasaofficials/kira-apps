@@ -269,8 +269,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const childTurnsCount = recentTurns.filter((t: any) => t.role === "child").length;
   const nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount);
   if (nextStage !== session.stage && nextStage !== "progress") {
-    await env.DB.prepare(`UPDATE learning_sessions SET stage=?1, updated_at=?2 WHERE id=?3`).bind(nextStage, new Date().toISOString(), session.id).run();
-    (session as any).stage = nextStage;
+    try {
+      await env.DB.prepare(`UPDATE learning_sessions SET stage=?1 WHERE id=?2`).bind(nextStage, session.id).run();
+      (session as any).stage = nextStage;
+    } catch (e) { console.error("[kira-api] stage transition skipped", (e as any)?.message || e); }
   }
 
   return json({
