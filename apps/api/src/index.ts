@@ -246,8 +246,9 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const childTurns = recentTurns.filter((t: any) => t.role === "child").length;
     if (childTurns === 0) nextActivity = diag.follow_up_prompts[0].activity;
   } else if ((session.stage === "practice" || session.stage === "focus") && Array.isArray((competency as any).practice_items)) {
-    const next = ((competency as any).practice_items as any[]).find((it: any) => it.activity && it.id !== activity_id);
-    if (next?.activity) nextActivity = next.activity;
+    const next = ((competency as any).practice_items as any[]).find((it: any) => it.id !== activity_id);
+    if (next?.activity) nextActivity = { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null };
+    else if (next?.prompt) nextActivity = { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." };
   }
 
   let replyText = finalResponse.reply_text;
