@@ -253,11 +253,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   if (nextActivity && (nextActivity as any).options) {
     const ar = (finalResponse.evidence_signal as any)?.answer_result;
     const mis = (finalResponse.evidence_signal as any)?.misconception_tag;
-    const ack = ar === "correct" || ar === "partial"
-      ? "Bagus, jawabanmu sudah tepat."
-      : (mis === "denominator_bigger_means_bigger"
-          ? "Terima kasih sudah menjawab. Ingat, makin banyak potongan, ukuran tiap potongannya justru makin kecil."
-          : "Terima kasih sudah mencoba menjawab.");
+    let ack = "Terima kasih sudah mencoba menjawab.";
+    if (ar === "correct" || ar === "partial") ack = "Bagus, jawabanmu sudah tepat.";
+    else if (mis === "denominator_bigger_means_bigger") ack = "Terima kasih sudah menjawab. Ingat, makin banyak potongan, ukuran tiap potongannya justru makin kecil.";
+    else if (mis === "memilih_detail_sebagai_ide_pokok") ack = "Terima kasih sudah menjawab. Coba lihat lagi: ide pokok itu inti seluruh paragraf, bukan satu contoh saja.";
     const nextPrompt = (nextActivity as any).prompt || "Coba soal berikutnya.";
     replyText = `${ack} Sekarang coba ini: ${nextPrompt}`;
   }

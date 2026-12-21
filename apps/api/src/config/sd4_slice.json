@@ -278,13 +278,69 @@
           {
             "id": "diag_bi_mainidea_2",
             "when": "after_first_answer",
-            "prompt": "Kalimat mana yang paling menunjukkan bukti ide pokok itu?"
+            "prompt": "Kalimat mana yang paling menunjukkan bukti ide pokok itu?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Kalimat mana yang paling menunjukkan bukti ide pokok itu?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Setiap pagi Rina menyapu kamar."
+                },
+                {
+                  "id": "B",
+                  "label": "Setelah itu, ia merapikan tempat tidur."
+                },
+                {
+                  "id": "C",
+                  "label": "Semua kalimat menunjukkan kebiasaan Rina merapikan kamar."
+                }
+              ],
+              "correct_option": "C",
+              "ask_reason": true,
+              "reason_prompt": "Kenapa itu jadi bukti? (singkat saja)",
+              "misconception_map": {
+                "A": "memilih_detail_sebagai_ide_pokok",
+                "B": "memilih_detail_sebagai_ide_pokok"
+              },
+              "indicator_id": "I3",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+              "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+            }
           }
         ],
         "evidence_focus": [
           "I1",
           "I3"
-        ]
+        ],
+        "activity": {
+          "type": "multiple_choice_reason",
+          "prompt": "Apa ide pokok paragraf itu?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Rina menyapu kamar setiap pagi."
+            },
+            {
+              "id": "B",
+              "label": "Rina rajin merapikan kamarnya."
+            },
+            {
+              "id": "C",
+              "label": "Rina menata buku-bukunya agar rapi."
+            }
+          ],
+          "correct_option": "B",
+          "ask_reason": true,
+          "reason_prompt": "Kalimat mana yang jadi bukti jawabanmu? (singkat saja)",
+          "misconception_map": {
+            "A": "memilih_detail_sebagai_ide_pokok",
+            "C": "memilih_detail_sebagai_ide_pokok"
+          },
+          "indicator_id": "I1",
+          "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+          "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+        }
       },
       "focus_rules": [
         {
