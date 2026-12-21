@@ -182,8 +182,13 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     modelText = "";
   }
 
-  const parsed = parseTutorJson(modelText);
-  const enforced = enforceTutorResponse(parsed || {}, session.stage);
+  let candidate = parseTutorJson(modelText);
+  if (!candidate && modelText && modelText.trim()) {
+    // Model returned plain text (not JSON). Wrap it so guardrails can evaluate/adapt it.
+    const plain = modelText.trim().replace(/^["']|["']$/g, "");
+    candidate = { reply_text: plain, mode: "guide", question_count: (plain.match(/\?/g) || []).length, evidence_signal: {}, next_stage_suggestion: session.stage, safety_flags: [] };
+  }
+  const enforced = enforceTutorResponse(candidate || {}, session.stage, message, (competency as any).title || "");
   // enrich evidence with rule-based extraction
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
   const transfer = validateTransferActivity(competency as any, activity_id, message);

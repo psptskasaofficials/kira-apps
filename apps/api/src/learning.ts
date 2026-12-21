@@ -60,17 +60,30 @@ export function hasPiiRisk(text = "") {
   return patterns.some((pattern) => pattern.test(text));
 }
 
-export function enforceTutorResponse(input: any, stage: Stage): { value: TutorResponse; usedFallback: boolean; softFixed: boolean } {
-  const fallback = (): TutorResponse => ({
-    reply_text: (stage === "diagnose" || stage === "practice")
-      ? "Tidak apa-apa, kita coba pelan-pelan. Coba pilih jawaban yang menurutmu paling pas dulu, ya?"
-      : "Tidak apa-apa, kita belajar pelan-pelan. Mau coba pakai contoh sederhana dulu?",
-    mode: "guide",
-    question_count: 1,
-    evidence_signal: { indicator_id: null, answer_result: "unknown", reasoning_quality: "unknown", evidence_quality: "unknown", misconception_tag: null, help_level: "hint_light", confidence_signal: "low" },
-    next_stage_suggestion: stage,
-    safety_flags: ["fallback_used"],
-  });
+export function enforceTutorResponse(input: any, stage: Stage, childMessage = "", competencyTitle = ""): { value: TutorResponse; usedFallback: boolean; softFixed: boolean } {
+  const fallback = (): TutorResponse => {
+    const msg = (childMessage || "").toLowerCase();
+    const uncertain = /\b(gak|ga|nggak|tidak tahu|tidak tau|belum|bingung|ragu|gatau|gak tau|nggak tau|entah|lupa|ngga|gk)\b/i.test(msg) || msg.trim().length < 4;
+    const topic = competencyTitle ? ` tentang ${competencyTitle.toLowerCase()}` : "";
+    let reply_text: string;
+    if (stage === "diagnose" || stage === "practice") {
+      reply_text = uncertain
+        ? `Tidak apa-apa kalau masih ragu${topic}. Coba ceritakan dulu yang kamu pikirkan, walau belum yakin?`
+        : `Terima kasih sudah menjawab${topic}. Boleh ceritakan kenapa kamu memilih jawaban itu?`;
+    } else {
+      reply_text = uncertain
+        ? `Tidak apa-apa, kita pelan-pelan${topic}. Bagian mana yang masih terasa membingungkan buatmu?`
+        : `Aku ikut langkahmu${topic}. Dari penjelasan tadi, bagian mana yang paling ingin kamu pahami lagi?`;
+    }
+    return {
+      reply_text,
+      mode: "guide",
+      question_count: 1,
+      evidence_signal: { indicator_id: null, answer_result: "unknown", reasoning_quality: "unknown", evidence_quality: "unknown", misconception_tag: null, help_level: "hint_light", confidence_signal: "low" },
+      next_stage_suggestion: stage,
+      safety_flags: ["fallback_used"],
+    };
+  };
 
   if (!input || typeof input !== "object") return { value: fallback(), usedFallback: true, softFixed: false };
   let reply = typeof input.reply_text === "string" ? input.reply_text.trim() : "";
@@ -361,6 +374,10 @@ export function buildLearningMessages(args: {
     "Kamu adalah KIRA, AI tutor untuk anak Indonesia (SD kelas 4).",
     "Gunakan bahasa hangat, sederhana, tidak menghakimi. Jangan minta/ulang data pribadi.",
     "WAJIB: maksimal 1 pertanyaan dalam respons (hitung tanda tanya '?').",
+    "ADAPTIF: selalu tanggapi isi jawaban anak secara spesifik (sebutkan apa yang anak pilih/pikirkan). Jangan pakai kalimat template umum seperti 'pilih jawaban yang menurutmu paling pas'.",
+    "Jika anak ragu/bingung/tidak tahu: validasi dulu, lalu beri petunjuk kecil yang konkret sesuai topik (contoh/bayangan), baru 1 pertanyaan sempit.",
+    "Jika jawaban anak salah/miskonsepsi: apresiasi usahanya, jelaskan mengapa pemikirannya masuk akal, lalu arahkan dengan contoh konkret tanpa memvonis, lalu 1 pertanyaan pancingan.",
+    "Jika jawaban anak benar tapi alasannya lemah: apresiasi, minta alasan/bukti dengan pilihan atau panduan konkret.",
     "Jangan memberi jawaban final saat diagnose/practice. Coaching dulu, minta bukti/alasan.",
     "Untuk ide pokok/teks: minta murid menunjuk bukti kalimat sebelum vonis final.",
     "Jika fixed mindset/label negatif: validasi emosi, bantah label secara aman, growth mindset, langkah kecil, lalu 1 pertanyaan sempit beropsi (2-3 pilihan).",
