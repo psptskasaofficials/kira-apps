@@ -275,8 +275,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const childTurns = recentTurns.filter((t: any) => t.role === "child").length;
     if (childTurns === 0) nextActivity = diag.follow_up_prompts[0].activity;
   } else if ((session.stage === "practice" || session.stage === "focus") && Array.isArray((competency as any).practice_items)) {
-    const next = ((competency as any).practice_items as any[]).find((it: any) => it.id !== activity_id);
-    if (next?.activity) nextActivity = { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null };
+    const items = (competency as any).practice_items as any[];
+    const activeIndex = items.findIndex((it: any) => it.id === activity_id);
+    const next = activeIndex >= 0 ? items[activeIndex + 1] : items[0];
+    if (next?.activity) nextActivity = { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null, context: next.prompt || null };
     else if (next?.prompt) nextActivity = { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." };
   }
 
@@ -337,12 +339,13 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     if (prevStage !== 'practice') {
       const firstPractice = practiceItems[0];
       nextActivity = firstPractice?.activity
-        ? { ...firstPractice.activity, activity_id: firstPractice.id, indicator_id: firstPractice.indicator_id || firstPractice.activity.indicator_id || null }
+        ? { ...firstPractice.activity, activity_id: firstPractice.id, indicator_id: firstPractice.indicator_id || firstPractice.activity.indicator_id || null, context: firstPractice.prompt || null }
         : (firstPractice?.prompt ? { type: "free_response", activity_id: firstPractice.id, indicator_id: firstPractice.indicator_id || null, prompt: firstPractice.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : nextActivity);
     } else if (!nextActivity) {
-      const next = practiceItems.find((it: any) => it.id !== activity_id);
+      const activeIndex = practiceItems.findIndex((it: any) => it.id === activity_id);
+      const next = activeIndex >= 0 ? practiceItems[activeIndex + 1] : practiceItems[0];
       nextActivity = next?.activity
-        ? { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null }
+        ? { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null, context: next.prompt || null }
         : (next?.prompt ? { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : null);
     }
   }
