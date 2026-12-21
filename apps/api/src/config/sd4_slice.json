@@ -790,7 +790,7 @@
           "rubric": {
             "correct": null,
             "requires_reason": false,
-            "requires_text_evidence": true,
+            "requires_text_evidence": false,
             "misconception_map": {}
           }
         },
