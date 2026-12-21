@@ -1,8 +1,8 @@
-﻿import { buildKiraMessages } from "./kira-prompt";
+import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
-  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, getProgressSummary,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, getProgressSummary,
 } from "./learning";
 
 interface Env {
@@ -147,6 +147,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const child_id = typeof body?.child_id === "string" ? body.child_id.trim() : "";
   const session_token = typeof body?.session_token === "string" ? body.session_token : (request.headers.get("x-session-token") ?? "");
   const message = typeof body?.message === "string" ? body.message.trim() : "";
+  const activity_id = typeof body?.activity_id === "string" ? body.activity_id.trim() : undefined;
   if (!child_id) return json({ error: "child_id wajib." }, 400, cors);
   if (!session_token) return json({ error: "session_token wajib." }, 400, cors);
   if (!message || message.length > 1200) return json({ error: "message wajib dan maksimal 1.200 karakter." }, 400, cors);
@@ -186,15 +187,25 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const enforced = enforceTutorResponse(parsed || {}, session.stage);
   // enrich evidence with rule-based extraction
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
-  const finalResponse = { ...enforced.value, evidence_signal: { ...enforced.value.evidence_signal, ...extracted } };
+  const transfer = validateTransferActivity(competency as any, activity_id, message);
+  const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
+  if (transfer?.valid) {
+    evidenceSignal.indicator_id = transfer.indicator_id;
+    evidenceSignal.answer_result = "correct";
+    evidenceSignal.reasoning_quality = "adequate";
+    evidenceSignal.evidence_quality = session.subject === "bahasa_indonesia" ? "adequate" : evidenceSignal.evidence_quality;
+    evidenceSignal.confidence_signal = "high";
+  }
+  const finalResponse = { ...enforced.value, evidence_signal: evidenceSignal };
 
   await saveTurn(env.DB, session.id, child_id, "kira", finalResponse.reply_text);
-  await saveEvidence(env.DB, session, finalResponse.evidence_signal);
+  await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
 
   return json({
     session_id: session.id,
     stage: session.stage,
     reply: finalResponse,
+    activity_validation: activity_id ? { valid_transfer: !!transfer?.valid } : null,
     guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },
   }, 200, cors);
 }
