@@ -200,7 +200,13 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
   const transfer = validateTransferActivity(competency as any, activity_id, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
-  const diagActivity = (competency as any)?.diagnosis?.activity;
+  const practiceItemsForValidation: any[] = (((competency as any).practice_flow?.items) || ((competency as any).practice_items) || []) as any[];
+  const learnCheckForValidation = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "check_understanding")?.activity;
+  const diagActivity = session.stage === "practice"
+    ? (practiceItemsForValidation.find((item: any) => item.id === activity_id)?.activity || null)
+    : session.stage === "learn"
+      ? (learnCheckForValidation || null)
+      : (competency as any)?.diagnosis?.activity;
   if (selected_option && diagActivity?.options) {
     const opt = (diagActivity.options || []).find((o: any) => o.id === selected_option);
     if (opt) {
