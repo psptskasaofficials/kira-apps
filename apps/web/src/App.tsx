@@ -2,6 +2,7 @@ import { useState } from "react";
 import ResponsePlayground from "./ResponsePlayground";
 import LearningSession from "./LearningSession";
 import ProgressSummary from "./ProgressSummary";
+import KiraAvatar from "./KiraAvatar";
 import {
   BookOpen,
   Brain,
@@ -80,10 +81,14 @@ export default function App() {
                 <p>Tempat untuk mengenali keadaanmu, memahami apa yang kamu butuhkan, lalu menentukan satu langkah belajar yang terasa mungkin.</p>
               </div>
               <div className="coach-stage">
-                <div className="coach-portrait" aria-hidden="true">
-                  <div className="coach-orbit"></div>
-                  <div className="coach-face"><Sparkles size={42} /></div>
-                  <span className="coach-star star-a">Ã¢Å“Â¦</span><span className="coach-star star-b">Ã¢Å“Â§</span>
+                <div className="coach-portrait">
+                  <div className="coach-orbit" aria-hidden="true"></div>
+                  <KiraAvatar
+                    expression={!coachStarted ? "refleksi" : coachStep === 0 ? "mendengarkan" : coachStep === 1 ? "berpikir" : coachStep === 2 ? "ide" : "mengerti"}
+                    alt="KIRA menemani percakapan coaching"
+                    className="coach-kira-avatar"
+                  />
+                  <span className="coach-star star-a" aria-hidden="true">✦</span><span className="coach-star star-b" aria-hidden="true">✧</span>
                 </div>
                 <div className="coach-intro">
                   <span className="coach-status">RUANG COACHING KIRA</span>
@@ -201,7 +206,7 @@ export default function App() {
               <h1>Setiap langkah kecil<br />membawamu lebih paham.</h1>
               <p className="welcome-copy">Belajar tidak harus terburu-buru. Kita cari tahu arah yang tepat, lalu melangkah bersama.</p>
             </div>
-            <div className="welcome-art" aria-hidden="true"><div className="sun">Ã¢Å“Â¦</div><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-core"><Compass size={54} /></div></div>
+            <div className="welcome-art"><div className="welcome-orbit" aria-hidden="true" /><KiraAvatar fullBody="utama" alt="KIRA menyapa di halaman Beranda" className="welcome-kira-avatar" /></div>
           </div>
 
           <div className="section-heading"><div><p className="eyebrow">MULAI DARI SINI</p><h2>Apa yang ingin kamu pelajari?</h2></div></div>
