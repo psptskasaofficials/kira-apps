@@ -17,7 +17,7 @@ const COMPETENCIES = [
 const STAGE_LABEL: Record<Stage, string> = { diagnose: "Belajar", focus: "Belajar", learn: "Belajar", practice: "Latihan", progress: "Selesai" };
 const MODE_DESC: Record<string, string> = { learn: "Bangun pemahaman konsep baru", practice: "Uji dan terapkan pemahamanmu" };
 
-export default function LearningSession() {
+export default function LearningSession({ mode: initialMode = 'learn' as 'learn'|'practice' }: { mode?: 'learn'|'practice' }) {
   const [childId] = useState(() => "demo_child_sd4");
   const [selected, setSelected] = useState<typeof COMPETENCIES[number] | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export default function LearningSession() {
     return !!input.trim();
   }, [sessionId, sessionToken, input, loading, summary, activity, selectedOption]);
 
-  async function startSession(comp: typeof COMPETENCIES[number], chosenMode: 'learn'|'practice' = 'learn') {
+  async function startSession(comp: typeof COMPETENCIES[number], chosenMode: 'learn'|'practice' = initialMode) {
     setError(null); setLoading(true); setSummary(null); setMessages([]); setSelected(comp); setMode(chosenMode);
     try {
       const r = await fetch(`${API_URL}/v1/learning/sessions/start`, {
@@ -107,14 +107,16 @@ export default function LearningSession() {
     finally { setLoading(false); }
   }
 
-  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setActivity(null); setMode("learn"); setSelectedOption(""); setReason(""); }
+  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); }
 
   return (
     <section className="session-page" aria-labelledby="session-title">
       <div className="session-heading">
         <span className="coach-kicker">SLICE MVP</span>
-        <h1 id="session-title">Belajar dengan KIRA</h1>
-        <p>Pilih satu topik, lalu belajar langkah demi langkah. KIRA akan menemani, bukan langsung memberi jawaban.</p>
+        <h1 id="session-title">{initialMode === 'learn' ? 'Belajar dengan KIRA' : 'Latihan dengan KIRA'}</h1>
+        <p>{initialMode === 'learn'
+          ? 'Mulai dari materi dulu. Pahami konsepnya, lalu jawab pertanyaan pemandu dengan kata-katamu.'
+          : 'Coba terapkan pemahamanmu lewat soal. Jawab sendiri dulu, KIRA akan memberi umpan balik.'}</p>
       </div>
 
       {!sessionId && (
@@ -124,15 +126,11 @@ export default function LearningSession() {
               <span className="session-card-subject">{c.label} - SD Kelas 4</span>
               <strong>{c.title}</strong>
               <p>{c.desc}</p>
-              <div style={{display:'flex', gap:8, marginTop:10, flexWrap:'wrap'}}>
-                <button className="session-card-cta" style={{border:'1px solid #bfdbfe', background:'#eff6ff', color:'#1d4ed8', borderRadius:10, padding:'8px 12px', cursor:'pointer'}} onClick={() => startSession(c,'learn')} disabled={loading}>
-                  {loading && selected?.id===c.id && mode==='learn' ? 'Memulai...' : '📘 Belajar'}
-                </button>
-                <button className="session-card-cta" style={{border:'1px solid #bbf7d0', background:'#f0fdf4', color:'#166534', borderRadius:10, padding:'8px 12px', cursor:'pointer'}} onClick={() => startSession(c,'practice')} disabled={loading}>
-                  {loading && selected?.id===c.id && mode==='practice' ? 'Memulai...' : '✏️ Latihan'}
+              <div style={{marginTop:10}}>
+                <button className="session-card-cta" style={{border: initialMode==='learn'?'1px solid #bfdbfe':'1px solid #bbf7d0', background: initialMode==='learn'?'#eff6ff':'#f0fdf4', color: initialMode==='learn'?'#1d4ed8':'#166534', borderRadius:10, padding:'10px 14px', cursor:'pointer', fontWeight:700}} onClick={() => startSession(c, initialMode)} disabled={loading}>
+                  {loading && selected?.id===c.id ? 'Memulai...' : (initialMode==='learn' ? '📘 Mulai Belajar' : '✏️ Mulai Latihan')}
                 </button>
               </div>
-              <p style={{marginTop:8, fontSize:12, color:'#6b7280'}}>Belajar: pahami konsep dulu. Latihan: coba terapkan sendiri.</p>
             </div>
           ))}
         </div>
@@ -149,12 +147,15 @@ export default function LearningSession() {
           </div>
 
           {mode === 'learn' && learnContent && (
-            <div style={{background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:14, padding:14, marginBottom:12}}>
-              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>📘 Mode Belajar — pahami konsepnya dulu</div>
-              {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:8}}><strong>Tujuan:</strong> {learnContent.objective}</div>}
-              {learnContent.stimulus && <div style={{fontSize:14, color:'#111827', marginBottom:8, lineHeight:1.6}}>{learnContent.stimulus}</div>}
-              <StimulusMedia visualId={learnContent.visual} media={learnContent.media} competencyId={selected?.id ?? null} mode="learn" />
-              {learnContent.modeling && <div style={{fontSize:13, color:'#374151', background:'#fff', borderRadius:10, padding:10, lineHeight:1.6}}><strong>Contoh/konsep:</strong> {learnContent.modeling}</div>}
+            <div style={{background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:14, padding:16, marginBottom:12}}>
+              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>📘 MATERI — pahami dulu sebelum menjawab</div>
+              {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:10}}><strong>Tujuan belajar:</strong> {learnContent.objective}</div>}
+              <div style={{background:'#fff', borderRadius:10, padding:12, marginBottom:10}}>
+                <div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Cerita / konteks</div>
+                <div style={{fontSize:14, color:'#111827', lineHeight:1.7}}>{learnContent.stimulus || 'Perhatikan materi berikut.'}</div>
+              </div>
+              {learnContent.modeling && <div style={{background:'#fff', borderRadius:10, padding:12, lineHeight:1.7, fontSize:14, color:'#374151'}}><div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Contoh / konsep</div>{learnContent.modeling}</div>}
+              <div style={{marginTop:10, fontSize:12, color:'#1d4ed8'}}>Setelah baca materi, jawab pertanyaan pemandu dari KIRA di bawah.</div>
             </div>
           )}
           {mode === 'practice' && !summary && (
@@ -162,7 +163,6 @@ export default function LearningSession() {
               <strong>✏️ Mode Latihan</strong> — coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
             </div>
           )}
-          {mode === "practice" && !summary && <StimulusMedia visualId={activity?.visual} media={activity?.media} competencyId={selected?.id ?? null} mode="practice" />}
 
           <div className="session-chat" aria-live="polite">
             {messages.map((m, i) => (

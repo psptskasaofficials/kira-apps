@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import ResponsePlayground from "./ResponsePlayground";
 import LearningSession from "./LearningSession";
 import ProgressSummary from "./ProgressSummary";
@@ -21,6 +21,7 @@ import {
 const navigation = [
   { label: "Beranda", icon: House },
   { label: "Belajar", icon: BookOpen },
+  { label: "Latihan", icon: Brain },
   { label: "Sapa KIRA", icon: Sparkles },
   { label: "Perkembangan", icon: ChartNoAxesColumnIncreasing },
   { label: "Profil", icon: UserRound },
