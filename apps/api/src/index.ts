@@ -233,9 +233,8 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const reasonText = reason || (selected_option ? rawMessage : rawMessage);
     const normalizeEvidence = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();
     const source = normalizeEvidence(sourceText);
-    const claim = normalizeEvidence(reasonText);
-    const tokens = claim.split(" ").filter((word) => word.length > 2);
-    const exactEvidence = tokens.length >= 3 && (source.includes(claim) || (claim.length >= 18 && tokens.filter((word) => source.includes(word)).length >= Math.min(5, Math.ceil(tokens.length * 0.7))));
+    const quotedClaims = Array.from(reasonText.matchAll(/[“"]([^”"]+)[”"]/g)).map((match: any) => normalizeEvidence(String(match[1] || "")));
+    const exactEvidence = quotedClaims.some((claim: string) => claim.split(" ").filter(Boolean).length >= 4 && source.includes(claim));
     const selectedCorrect = !!selected_option && selected_option === diagActivity.correct_option;
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
     evidenceSignal.evidence_quality = exactEvidence ? "adequate" : "none";
