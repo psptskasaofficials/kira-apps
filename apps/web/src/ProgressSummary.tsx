@@ -42,6 +42,7 @@ export default function ProgressSummary() {
           cache: "no-store",
         });
         const j = await r.json();
+        if (r.status === 401 || r.status === 403) { setError("Mulai sesi belajar dulu untuk melihat progres (token sesi belum ada/valid)."); return; }
         if (!r.ok) throw new Error(j?.error || "Gagal memuat progres.");
         setData(j);
       } catch (e:any) { setError(e.message || "Gagal memuat progres."); }
