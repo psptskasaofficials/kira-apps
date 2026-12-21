@@ -189,6 +189,14 @@
             "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
             "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)",
             "visual": null
+          },
+          "rubric": {
+            "correct": "A",
+            "requires_reason": true,
+            "misconception_map": {
+              "B": "denominator_bigger_means_bigger",
+              "C": "equal_fraction_misconception"
+            }
           }
         },
         {
@@ -223,6 +231,14 @@
             },
             "indicator_id": "I1",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)"
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "misconception_map": {
+              "A": "salah_menentukan_penyebut",
+              "C": "terbalik_pembilang_penyebut"
+            }
           }
         },
         {
@@ -270,6 +286,15 @@
             "reason_prompt": "Bagian mana yang masih membingungkan?",
             "indicator_id": "I1",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)"
+          },
+          "rubric": {
+            "correct": {
+              "1": "A",
+              "2": "C",
+              "3": "B"
+            },
+            "requires_reason": false,
+            "misconception_map": {}
           }
         },
         {
@@ -303,6 +328,13 @@
             "indicator_id": "I4",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
             "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "misconception_map": {
+              "A": "denominator_bigger_means_bigger"
+            }
           }
         }
       ],
@@ -657,6 +689,15 @@
             "indicator_id": "I1",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
             "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "requires_text_evidence": true,
+            "misconception_map": {
+              "A": "memilih_detail_sebagai_ide_pokok",
+              "C": "memilih_detail_sebagai_ide_pokok"
+            }
           }
         },
         {
@@ -690,6 +731,14 @@
             },
             "indicator_id": "I1",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)"
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "requires_text_evidence": true,
+            "misconception_map": {
+              "A": "detail_bukan_ide_pokok"
+            }
           }
         },
         {
@@ -737,13 +786,19 @@
             "reason_prompt": "Bagian mana yang masih membingungkan?",
             "indicator_id": "I3",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)"
+          },
+          "rubric": {
+            "correct": null,
+            "requires_reason": false,
+            "requires_text_evidence": true,
+            "misconception_map": {}
           }
         },
         {
           "id": "prac_bi_mainidea_2",
           "type": "transfer",
           "indicator_id": "I3",
-          "prompt": "Kalimat mana yang paling membantu jadi bukti ide pokok paragraf tentang Siti tadi?",
+          "prompt": "Baca kembali paragraf ini: \"Pagi hari Siti menyiram tanaman di halaman. Ia juga membersihkan daun kering yang jatuh. Setelah itu, Siti memberi pupuk agar tanamannya tumbuh subur.\" Kalimat mana yang paling membantu menjadi bukti ide pokok paragraf tersebut?",
           "activity": {
             "type": "multiple_choice_reason",
             "prompt": "Mana bukti yang paling mendukung ide pokok \"Siti merawat tanaman di halaman\"?",
@@ -771,6 +826,15 @@
             "indicator_id": "I3",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
             "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+          },
+          "rubric": {
+            "correct": "C",
+            "requires_reason": true,
+            "requires_text_evidence": true,
+            "misconception_map": {
+              "A": "memilih_detail_sebagai_ide_pokok",
+              "B": "memilih_detail_sebagai_ide_pokok"
+            }
           }
         }
       ],
