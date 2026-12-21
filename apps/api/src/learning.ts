@@ -1,4 +1,4 @@
-﻿import sliceConfig from "./config/sd4_slice.json";
+import sliceConfig from "./config/sd4_slice.json";
 
 export type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 export type Subject = "math" | "bahasa_indonesia";
@@ -173,8 +173,9 @@ export function levelForIndicator(evidences: any[]): {level:Level; confidence:"l
   const contradiction = recent.length===2 && scoreEvidence(recent[0]).total>=1.5 && scoreEvidence(recent[1]).total<=0.5;
   if (n===1 && scored[0].s.quality < 1) return {level:"belum_cukup_bukti", confidence:"low", mean, n};
   let level: Level = "pengenalan";
+  // Cakap and Mahir both require at least one server-validated transfer activity.
   if (mean >= 1.7 && n >= 3 && hasTransfer && correctAdequate >= 2 && lowHelp >= 2) level = "mahir";
-  else if (mean >= 1.4 && n >= 2 && correctAdequate >= 2 && (hasTransfer || n >= 3)) level = "cakap";
+  else if (mean >= 1.4 && n >= 2 && hasTransfer && correctAdequate >= 2) level = "cakap";
   else if (mean >= 0.8) level = "berkembang";
   if (contradiction && (level==="cakap"||level==="mahir")) level = "berkembang";
   let confidence: "low"|"medium"|"high" = (n < 2 || highHelp >= 2 || contradiction) ? "low" : "medium";
@@ -246,12 +247,30 @@ export async function getRecentTurns(db: D1Database, session_id: string, limit =
   return (r.results || []).reverse();
 }
 
-export async function saveEvidence(db: D1Database, session: SessionRow, ev: TutorResponse["evidence_signal"]) {
+export async function saveEvidence(db: D1Database, session: SessionRow, ev: TutorResponse["evidence_signal"], isTransfer = false) {
   const indicator = ev.indicator_id || "unknown";
-  const isTransfer = ev.help_level === "none" && ev.confidence_signal === "high" ? 0 : 0; // conservative; transfer marked by activity type in future
   await db.prepare(`INSERT INTO learning_evidence (id,session_id,child_id,indicator_id,answer_result,reasoning_quality,evidence_quality,misconception_tag,help_level,confidence_signal,is_transfer,created_at)
     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)`)
-    .bind(uid("ev"), session.id, session.child_id, indicator, ev.answer_result, ev.reasoning_quality, ev.evidence_quality, ev.misconception_tag, ev.help_level, ev.confidence_signal, isTransfer, nowIso()).run();
+    .bind(uid("ev"), session.id, session.child_id, indicator, ev.answer_result, ev.reasoning_quality, ev.evidence_quality, ev.misconception_tag, ev.help_level, ev.confidence_signal, isTransfer ? 1 : 0, nowIso()).run();
+}
+
+// Transfer is never inferred from model output. It is accepted only when the caller
+// identifies a configured transfer item and the response matches its subject-specific evidence.
+export function validateTransferActivity(competency: Competency, activityId: string | undefined, message: string) {
+  if (!activityId) return null;
+  const item = ((competency as any).practice_items || []).find((x: any) => x.id === activityId && x.type === "transfer");
+  if (!item || typeof item.indicator_id !== "string") return null;
+  const t = norm(message);
+  let correct = false;
+  if ((competency as any).subject === "math") {
+    correct = /1\\s*\\/\\s*8/.test(t) && hasAny(t, ["lebih kecil","lebih sedikit","lebih kecil daripada"]) &&
+      (hasAny(t, ["1/2","setengah"]) || /1\\s*\\/\\s*2/.test(t));
+  } else {
+    correct = hasAny(t, ["menyiram tanaman","membersihkan daun","memberi pupuk","merapikan tempat tidur","menata buku"]) &&
+      hasAny(t, ["kalimat","bukti","karena","menunjukkan"]);
+  }
+  if (!correct) return { activity_id: item.id, indicator_id: item.indicator_id, valid: false };
+  return { activity_id: item.id, indicator_id: item.indicator_id, valid: true };
 }
 
 export async function getEvidenceBySession(db: D1Database, session_id: string) {
