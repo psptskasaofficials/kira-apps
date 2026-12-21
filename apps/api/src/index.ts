@@ -292,12 +292,16 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   if (nextActivity && (nextActivity as any).options) {
     const ar = (finalResponse.evidence_signal as any)?.answer_result;
     const mis = (finalResponse.evidence_signal as any)?.misconception_tag;
-    let ack = "Terima kasih sudah mencoba menjawab.";
-    if (ar === "correct" || ar === "partial") ack = "Bagus, jawabanmu sudah tepat.";
-    else if (mis === "denominator_bigger_means_bigger") ack = "Terima kasih sudah menjawab. Ingat, makin banyak potongan, ukuran tiap potongannya justru makin kecil.";
-    else if (mis === "memilih_detail_sebagai_ide_pokok") ack = "Terima kasih sudah menjawab. Coba lihat lagi: ide pokok itu inti seluruh paragraf, bukan satu contoh saja.";
+    let ack = "Terima kasih sudah mencoba. Periksa lagi petunjuk pada soal sebelum memilih.";
+    if (ar === "correct") ack = "Alasanmu sudah sesuai dengan jawaban. Kita lanjut ke tantangan berikutnya.";
+    else if (ar === "partial") ack = "Pilihanmu sudah mengarah, tetapi alasan atau bukti yang diberikan belum cukup. Coba lengkapi dengan petunjuk dari soal.";
+    else if (mis === "denominator_bigger_means_bigger") ack = "Kamu sedang membandingkan angka bawahnya saja. Ingat, jika benda utuh dibagi menjadi lebih banyak bagian sama besar, setiap bagiannya justru lebih kecil. Coba bandingkan ukuran potongannya.";
+    else if (mis === "memilih_detail_sebagai_ide_pokok" || mis === "detail_as_main_idea") ack = "Jawabanmu menyebut satu kegiatan saja. Ide pokok perlu mencakup inti seluruh paragraf, bukan hanya satu detail. Perhatikan semua kalimatnya.";
+    else if (mis === "trait_guess_instead_of_main_idea") ack = "Coba hindari menebak sifat tokoh. Cari gagasan yang benar-benar dibahas oleh seluruh kalimat dalam paragraf.";
     const nextPrompt = (nextActivity as any).prompt || "Coba soal berikutnya.";
-    replyText = `${ack} Sekarang coba ini: ${nextPrompt}`;
+    replyText = ar === "correct"
+      ? `${ack} Sekarang coba ini: ${nextPrompt}`
+      : `${ack} ${nextPrompt}`;
   }
 
   // Detect difficulty and attach curated support material (no AI-generated content)
@@ -326,6 +330,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     } catch (e) { console.error("[kira-api] stage transition skipped", (e as any)?.message || e); }
   }
 
+  const finalOutNeedsRetry = (result: string) => result === "incorrect" || result === "partial";
   // Mode-aware activity selection (Belajar vs Latihan)
   const learnFlow: any = (competency as any).learn_flow;
   const practiceItems: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
@@ -347,6 +352,15 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       nextActivity = next?.activity
         ? { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null, context: next.prompt || null }
         : (next?.prompt ? { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : null);
+    }
+  }
+  // In practice, an incorrect or incomplete response stays on the same item for a guided retry.
+  if ((session.stage as any) === 'practice' && activity_id && finalOutNeedsRetry(evidenceSignal.answer_result)) {
+    const active = practiceItems.find((item: any) => item.id === activity_id);
+    if (active?.activity) {
+      nextActivity = { ...active.activity, activity_id: active.id, indicator_id: active.indicator_id || active.activity.indicator_id || null, context: active.prompt || null };
+    } else if (active?.prompt) {
+      nextActivity = { type: "free_response", activity_id: active.id, indicator_id: active.indicator_id || null, prompt: active.prompt, ask_reason: true, reason_prompt: "Coba jelaskan lagi dengan petunjuk yang tersedia." };
     }
   }
   let learnContentOut: any = null;
