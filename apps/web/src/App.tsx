@@ -60,7 +60,7 @@ export default function App() {
     setCoachChatLoading(true);
     setCoachChatError("");
     try {
-      const response = await fetch(\`\${API_URL}/coach/respond\`, {
+      const response = await fetch(`${API_URL}/coach/respond`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ageBand: coachAgeBand, message: initialMessage, history: [] }),
@@ -85,7 +85,7 @@ export default function App() {
     setCoachChatError("");
     setCoachChatLoading(true);
     try {
-      const response = await fetch(\`\${API_URL}/coach/respond\`, {
+      const response = await fetch(`${API_URL}/coach/respond`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ageBand: coachAgeBand, message, history }),
