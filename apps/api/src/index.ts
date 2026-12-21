@@ -249,6 +249,18 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const cleaned = stripOptionsFromText(replyText);
     if (cleaned && (cleaned.match(/\?/g) || []).length === 1) replyText = cleaned;
   }
+  // When moving to a next structured activity, use a deterministic transition so text matches the shown options.
+  if (nextActivity && (nextActivity as any).options) {
+    const ar = (finalResponse.evidence_signal as any)?.answer_result;
+    const mis = (finalResponse.evidence_signal as any)?.misconception_tag;
+    const ack = ar === "correct" || ar === "partial"
+      ? "Bagus, jawabanmu sudah tepat."
+      : (mis === "denominator_bigger_means_bigger"
+          ? "Terima kasih sudah menjawab. Ingat, makin banyak potongan, ukuran tiap potongannya justru makin kecil."
+          : "Terima kasih sudah mencoba menjawab.");
+    const nextPrompt = (nextActivity as any).prompt || "Coba soal berikutnya.";
+    replyText = `${ack} Sekarang coba ini: ${nextPrompt}`;
+  }
   const finalOut = { ...finalResponse, reply_text: replyText };
 
   await saveTurn(env.DB, session.id, child_id, "kira", finalOut.reply_text);
