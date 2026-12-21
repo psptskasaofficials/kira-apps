@@ -51,7 +51,13 @@ export async function sha256Hex(value: string): Promise<string> {
 
 export function countQuestions(text = "") { return (text.match(/\?/g) || []).length; }
 export function hasPiiRisk(text = "") {
-  return [/\b(alamat|nomor hp|no hp|whatsapp|wa|kata sandi|password|nik|ktp)\b/i, /\b\d{9,}\b/].some((p) => p.test(text));
+  const patterns = [
+    /\b(alamat rumah|alamat lengkap|nomor hp|no hp|whatsapp|kata sandi|password|nik|ktp)\b/i,
+    /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+    /(?:\+?62|0)\s?8[1-9](?:[\s-]?\d){7,11}\b/i,
+    /\b\d{9,}\b/,
+  ];
+  return patterns.some((pattern) => pattern.test(text));
 }
 
 export function enforceTutorResponse(input: any, stage: Stage): { value: TutorResponse; usedFallback: boolean; softFixed: boolean } {
