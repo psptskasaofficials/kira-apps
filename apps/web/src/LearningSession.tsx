@@ -11,7 +11,9 @@ const API_URL = RAW_API || "https://feat-kira-response-playground-kira-api-previ
 
 const COMPETENCIES = [
   { id: "math_sd4_fractions_meaning_compare", subject: "math", label: "Matematika", title: "Pecahan: makna dan perbandingan", desc: "Memahami arti pecahan dan membandingkan pecahan sederhana." },
+  { id: "math_sd4_place_value_10000", subject: "math", label: "Matematika", title: "Bilangan sampai 10.000", desc: "Memahami nilai tempat, membandingkan, dan menguraikan bilangan." },
   { id: "bi_sd4_main_idea", subject: "bahasa_indonesia", label: "Bahasa Indonesia", title: "Ide pokok paragraf", desc: "Menemukan ide pokok dengan bukti kalimat dalam teks." },
+  { id: "bi_sd4_sequence_events", subject: "bahasa_indonesia", label: "Bahasa Indonesia", title: "Urutan peristiwa dalam teks", desc: "Memahami urutan peristiwa dan penanda waktu dengan bukti teks." },
 ];
 
 const STAGE_LABEL: Record<Stage, string> = { diagnose: "Belajar", focus: "Belajar", learn: "Belajar", practice: "Latihan", progress: "Selesai" };
