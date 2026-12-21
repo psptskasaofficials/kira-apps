@@ -908,6 +908,1116 @@
           "Memilih kalimat pertama tanpa mengecek seluruh paragraf."
         ]
       }
+    },
+    {
+      "competency_id": "math_sd4_place_value_10000",
+      "subject": "math",
+      "subject_label": "Matematika",
+      "grade": "SD4",
+      "element": "Bilangan",
+      "title": "Bilangan cacah sampai 10.000: nilai tempat dan bentuk panjang",
+      "description": "Membaca, menulis, membandingkan, mengurutkan, serta menguraikan bilangan cacah sampai 10.000 menggunakan nilai tempat.",
+      "subcompetencies": [
+        {
+          "subcompetency_id": "S1",
+          "title": "Membaca dan menyusun bilangan",
+          "indicators": [
+            {
+              "indicator_id": "I1",
+              "text": "Membaca dan menulis bilangan cacah sampai 10.000 dengan tepat.",
+              "evidence_signals": [
+                "membaca_bilangan",
+                "menulis_lambang_bilangan"
+              ],
+              "common_misconceptions": [
+                "digit_place_confusion"
+              ]
+            },
+            {
+              "indicator_id": "I2",
+              "text": "Menentukan nilai suatu digit berdasarkan posisinya.",
+              "evidence_signals": [
+                "menentukan_nilai_digit",
+                "menyebut_nilai_tempat"
+              ],
+              "common_misconceptions": [
+                "digit_value_equals_digit"
+              ]
+            }
+          ]
+        },
+        {
+          "subcompetency_id": "S2",
+          "title": "Membandingkan dan menguraikan bilangan",
+          "indicators": [
+            {
+              "indicator_id": "I3",
+              "text": "Membandingkan dan mengurutkan bilangan dengan memperhatikan nilai tempat.",
+              "evidence_signals": [
+                "membandingkan_dari_digit_terbesar",
+                "mengurutkan_bilangan"
+              ],
+              "common_misconceptions": [
+                "compare_last_digit_only"
+              ]
+            },
+            {
+              "indicator_id": "I4",
+              "text": "Menguraikan bilangan menjadi ribuan, ratusan, puluhan, dan satuan.",
+              "evidence_signals": [
+                "bentuk_panjang_tepat",
+                "menjelaskan_komposisi"
+              ],
+              "common_misconceptions": [
+                "place_value_addition_error"
+              ]
+            }
+          ]
+        }
+      ],
+      "diagnosis": {
+        "stage": "diagnose",
+        "opening_prompt": "Kita mulai dari nilai tempat. Perhatikan bilangan 3.482. Menurutmu, angka 4 pada bilangan itu bernilai berapa? Coba jelaskan dengan caramu.",
+        "activity": {
+          "type": "multiple_choice_reason",
+          "prompt": "Pada bilangan 3.482, angka 4 bernilai ...",
+          "options": [
+            {
+              "id": "A",
+              "label": "4"
+            },
+            {
+              "id": "B",
+              "label": "40"
+            },
+            {
+              "id": "C",
+              "label": "400"
+            }
+          ],
+          "correct_option": "C",
+          "ask_reason": true,
+          "reason_prompt": "Apa yang membuatmu memilih nilai itu?",
+          "misconception_map": {
+            "A": "digit_value_equals_digit",
+            "B": "tens_hundreds_confusion"
+          },
+          "indicator_id": "I2",
+          "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+        }
+      },
+      "focus_rules": [
+        {
+          "when": "misconception:digit_value_equals_digit",
+          "target_subcompetency_id": "S1",
+          "child_goal": "Menghubungkan posisi digit dengan nilai tempatnya."
+        },
+        {
+          "when": "place_value_ok_but_decomposition_weak",
+          "target_subcompetency_id": "S2",
+          "child_goal": "Menguraikan bilangan ke bentuk panjang."
+        }
+      ],
+      "practice_items": [
+        {
+          "id": "prac_math_place_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Di perpustakaan ada 2.735 buku. Angka 7 berada pada tempat ratusan. Berapa nilai angka 7?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Nilai angka 7 pada bilangan 2.735 adalah ...",
+            "options": [
+              {
+                "id": "A",
+                "label": "7"
+              },
+              {
+                "id": "B",
+                "label": "70"
+              },
+              {
+                "id": "C",
+                "label": "700"
+              }
+            ],
+            "correct_option": "C",
+            "ask_reason": true,
+            "reason_prompt": "Jelaskan singkat bagaimana kamu mengetahuinya.",
+            "misconception_map": {
+              "A": "digit_value_equals_digit",
+              "B": "tens_hundreds_confusion"
+            },
+            "indicator_id": "I2",
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "C",
+            "requires_reason": true,
+            "misconception_map": {
+              "A": "digit_value_equals_digit",
+              "B": "tens_hundreds_confusion"
+            }
+          }
+        },
+        {
+          "id": "prac_math_place_fill_1",
+          "type": "practice",
+          "indicator_id": "I4",
+          "prompt": "Bilangan 4.206 dapat diuraikan menjadi 4.000 + 200 + ____ + 6. Lengkapi bagian yang kosong.",
+          "activity": {
+            "type": "fill_blank",
+            "prompt": "4.206 = 4.000 + 200 + ____ + 6. Bagian yang kosong adalah ...",
+            "blank_sentence": "4.206 = 4.000 + 200 + ____ + 6",
+            "options": [
+              {
+                "id": "A",
+                "label": "0"
+              },
+              {
+                "id": "B",
+                "label": "20"
+              },
+              {
+                "id": "C",
+                "label": "200"
+              }
+            ],
+            "correct_option": "A",
+            "ask_reason": true,
+            "reason_prompt": "Mengapa bagian itu bernilai demikian?",
+            "misconception_map": {
+              "B": "tens_place_incorrect",
+              "C": "hundreds_repeated"
+            },
+            "indicator_id": "I4",
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "A",
+            "requires_reason": true
+          }
+        },
+        {
+          "id": "prac_math_place_match_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Jodohkan angka dengan nilai tempatnya pada bilangan 5.381.",
+          "activity": {
+            "type": "matching",
+            "prompt": "Jodohkan posisi angka dengan nilainya pada bilangan 5.381.",
+            "left": [
+              {
+                "id": "1",
+                "label": "Angka 5"
+              },
+              {
+                "id": "2",
+                "label": "Angka 3"
+              },
+              {
+                "id": "3",
+                "label": "Angka 8"
+              },
+              {
+                "id": "4",
+                "label": "Angka 1"
+              }
+            ],
+            "right": [
+              {
+                "id": "A",
+                "label": "80"
+              },
+              {
+                "id": "B",
+                "label": "5.000"
+              },
+              {
+                "id": "C",
+                "label": "1"
+              },
+              {
+                "id": "D",
+                "label": "300"
+              }
+            ],
+            "correct_pairs": {
+              "1": "B",
+              "2": "D",
+              "3": "A",
+              "4": "C"
+            },
+            "ask_reason": false,
+            "indicator_id": "I2",
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct_pairs": {
+              "1": "B",
+              "2": "D",
+              "3": "A",
+              "4": "C"
+            }
+          }
+        },
+        {
+          "id": "prac_math_place_transfer",
+          "type": "transfer",
+          "indicator_id": "I3",
+          "prompt": "Dua kelas mengumpulkan tutup botol. Kelas A mengumpulkan 3.408 dan kelas B 3.480. Kelas mana yang mengumpulkan lebih banyak? Jelaskan dengan melihat nilai tempat.",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Bilangan yang lebih besar adalah ...",
+            "options": [
+              {
+                "id": "A",
+                "label": "3.408"
+              },
+              {
+                "id": "B",
+                "label": "3.480"
+              },
+              {
+                "id": "C",
+                "label": "Keduanya sama"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Bandingkan digit dari nilai tempat terbesar.",
+            "misconception_map": {
+              "A": "compare_last_digit_only",
+              "C": "place_value_comparison_missed"
+            },
+            "indicator_id": "I3",
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true
+          }
+        }
+      ],
+      "tutor_guardrails": {
+        "one_question_only": true,
+        "start_concrete_before_symbol": true,
+        "no_direct_answer_when_assessing": true,
+        "use_fixed_mindset_rule": true
+      },
+      "content_version": "2026-12-22.v1",
+      "rubric_version": "2026-12-22.v1",
+      "learn_flow": {
+        "mode": "learn",
+        "objective": "Memahami bahwa nilai digit ditentukan oleh posisinya dalam bilangan.",
+        "steps": [
+          {
+            "id": "stimulus",
+            "type": "stimulus",
+            "text": "Di ruang baca ada 3.482 buku. Kita dapat melihat bilangan itu melalui ribuan, ratusan, puluhan, dan satuan."
+          },
+          {
+            "id": "modeling",
+            "type": "modeling",
+            "text": "Pada 3.482: angka 3 bernilai 3.000 (ribuan), angka 4 bernilai 400 (ratusan), angka 8 bernilai 80 (puluhan), dan angka 2 bernilai 2 (satuan). Jadi 3.482 = 3.000 + 400 + 80 + 2."
+          },
+          {
+            "id": "guided",
+            "type": "guided_question",
+            "prompt": "Pada bilangan 2.615, angka 6 berada di tempat apa dan bernilai berapa?",
+            "expected": "ratusan; 600"
+          },
+          {
+            "id": "check",
+            "type": "check_understanding",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Pada bilangan 4.271, angka 2 bernilai ...",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "2"
+                },
+                {
+                  "id": "B",
+                  "label": "20"
+                },
+                {
+                  "id": "C",
+                  "label": "200"
+                }
+              ],
+              "correct_option": "C",
+              "ask_reason": true,
+              "reason_prompt": "Apa petunjuk dari posisi angka 2?",
+              "misconception_map": {
+                "A": "digit_value_equals_digit",
+                "B": "tens_hundreds_confusion"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            }
+          }
+        ]
+      },
+      "practice_flow": {
+        "mode": "practice",
+        "items": [
+          {
+            "id": "prac_math_place_1",
+            "type": "practice",
+            "indicator_id": "I2",
+            "prompt": "Di perpustakaan ada 2.735 buku. Angka 7 berada pada tempat ratusan. Berapa nilai angka 7?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Nilai angka 7 pada bilangan 2.735 adalah ...",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "7"
+                },
+                {
+                  "id": "B",
+                  "label": "70"
+                },
+                {
+                  "id": "C",
+                  "label": "700"
+                }
+              ],
+              "correct_option": "C",
+              "ask_reason": true,
+              "reason_prompt": "Jelaskan singkat bagaimana kamu mengetahuinya.",
+              "misconception_map": {
+                "A": "digit_value_equals_digit",
+                "B": "tens_hundreds_confusion"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "C",
+              "requires_reason": true,
+              "misconception_map": {
+                "A": "digit_value_equals_digit",
+                "B": "tens_hundreds_confusion"
+              }
+            }
+          },
+          {
+            "id": "prac_math_place_fill_1",
+            "type": "practice",
+            "indicator_id": "I4",
+            "prompt": "Bilangan 4.206 dapat diuraikan menjadi 4.000 + 200 + ____ + 6. Lengkapi bagian yang kosong.",
+            "activity": {
+              "type": "fill_blank",
+              "prompt": "4.206 = 4.000 + 200 + ____ + 6. Bagian yang kosong adalah ...",
+              "blank_sentence": "4.206 = 4.000 + 200 + ____ + 6",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "0"
+                },
+                {
+                  "id": "B",
+                  "label": "20"
+                },
+                {
+                  "id": "C",
+                  "label": "200"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Mengapa bagian itu bernilai demikian?",
+              "misconception_map": {
+                "B": "tens_place_incorrect",
+                "C": "hundreds_repeated"
+              },
+              "indicator_id": "I4",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "A",
+              "requires_reason": true
+            }
+          },
+          {
+            "id": "prac_math_place_match_1",
+            "type": "practice",
+            "indicator_id": "I2",
+            "prompt": "Jodohkan angka dengan nilai tempatnya pada bilangan 5.381.",
+            "activity": {
+              "type": "matching",
+              "prompt": "Jodohkan posisi angka dengan nilainya pada bilangan 5.381.",
+              "left": [
+                {
+                  "id": "1",
+                  "label": "Angka 5"
+                },
+                {
+                  "id": "2",
+                  "label": "Angka 3"
+                },
+                {
+                  "id": "3",
+                  "label": "Angka 8"
+                },
+                {
+                  "id": "4",
+                  "label": "Angka 1"
+                }
+              ],
+              "right": [
+                {
+                  "id": "A",
+                  "label": "80"
+                },
+                {
+                  "id": "B",
+                  "label": "5.000"
+                },
+                {
+                  "id": "C",
+                  "label": "1"
+                },
+                {
+                  "id": "D",
+                  "label": "300"
+                }
+              ],
+              "correct_pairs": {
+                "1": "B",
+                "2": "D",
+                "3": "A",
+                "4": "C"
+              },
+              "ask_reason": false,
+              "indicator_id": "I2",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct_pairs": {
+                "1": "B",
+                "2": "D",
+                "3": "A",
+                "4": "C"
+              }
+            }
+          },
+          {
+            "id": "prac_math_place_transfer",
+            "type": "transfer",
+            "indicator_id": "I3",
+            "prompt": "Dua kelas mengumpulkan tutup botol. Kelas A mengumpulkan 3.408 dan kelas B 3.480. Kelas mana yang mengumpulkan lebih banyak? Jelaskan dengan melihat nilai tempat.",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Bilangan yang lebih besar adalah ...",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "3.408"
+                },
+                {
+                  "id": "B",
+                  "label": "3.480"
+                },
+                {
+                  "id": "C",
+                  "label": "Keduanya sama"
+                }
+              ],
+              "correct_option": "B",
+              "ask_reason": true,
+              "reason_prompt": "Bandingkan digit dari nilai tempat terbesar.",
+              "misconception_map": {
+                "A": "compare_last_digit_only",
+                "C": "place_value_comparison_missed"
+              },
+              "indicator_id": "I3",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "B",
+              "requires_reason": true
+            }
+          }
+        ]
+      },
+      "support_material": {
+        "trigger": [
+          "bingung",
+          "sulit",
+          "belum paham",
+          "tidak paham",
+          "gak paham",
+          "nggak paham"
+        ],
+        "explanation": "Lihat posisi digit dari kanan: satuan, puluhan, ratusan, lalu ribuan. Nilai digit adalah angka dikalikan nilai tempatnya.",
+        "example": "Pada 4.206, angka 2 berada di tempat ratusan sehingga nilainya 200. Angka 0 di tempat puluhan tetap bernilai 0.",
+        "prompt_hint": "Coba tunjuk posisi digitnya dulu, mulai dari kanan."
+      },
+      "knowledge_base": {
+        "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+        "cp_summary": "Peserta didik memahami bilangan cacah dan nilai tempat, serta menggunakan pemahaman bilangan untuk membaca, menulis, membandingkan, dan mengurutkan bilangan sesuai lingkup fase.",
+        "learning_goal": "Membaca, membandingkan, dan menguraikan bilangan sampai 10.000 berdasarkan nilai tempat.",
+        "key_concepts": [
+          "Posisi digit menentukan nilai digit.",
+          "Urutan nilai tempat dari kanan adalah satuan, puluhan, ratusan, ribuan.",
+          "Bentuk panjang menunjukkan jumlah nilai setiap digit."
+        ],
+        "examples": [
+          "3.482 = 3.000 + 400 + 80 + 2.",
+          "Pada 2.735, angka 7 bernilai 700."
+        ],
+        "common_misconceptions": [
+          "Menganggap nilai digit selalu sama dengan angka yang tertulis.",
+          "Membandingkan bilangan hanya dari digit paling kanan."
+        ]
+      }
+    },
+    {
+      "competency_id": "bi_sd4_sequence_events",
+      "subject": "bahasa_indonesia",
+      "subject_label": "Bahasa Indonesia",
+      "grade": "SD4",
+      "element": "Membaca dan Memirsa / Memahami teks narasi",
+      "title": "Memahami urutan peristiwa dalam teks narasi",
+      "description": "Mengidentifikasi urutan peristiwa, penanda waktu, dan hubungan sederhana antarperistiwa berdasarkan bukti dalam teks.",
+      "subcompetencies": [
+        {
+          "subcompetency_id": "S1",
+          "title": "Mengidentifikasi urutan peristiwa",
+          "indicators": [
+            {
+              "indicator_id": "I1",
+              "text": "Menentukan peristiwa awal, tengah, dan akhir berdasarkan teks.",
+              "evidence_signals": [
+                "urutan_peristiwa_tepat",
+                "merujuk_informasi_teks"
+              ],
+              "common_misconceptions": [
+                "sequence_reversal"
+              ]
+            },
+            {
+              "indicator_id": "I2",
+              "text": "Menggunakan penanda waktu untuk menyusun urutan peristiwa.",
+              "evidence_signals": [
+                "mengenali_penanda_waktu",
+                "mengurutkan_berdasarkan_teks"
+              ],
+              "common_misconceptions": [
+                "ignore_time_marker"
+              ]
+            }
+          ]
+        },
+        {
+          "subcompetency_id": "S2",
+          "title": "Menjelaskan hubungan antarperistiwa",
+          "indicators": [
+            {
+              "indicator_id": "I3",
+              "text": "Menjelaskan hubungan sederhana sebab dan akibat yang dinyatakan dalam teks.",
+              "evidence_signals": [
+                "sebab_akibat_berdasar_teks",
+                "bukti_kalimat"
+              ],
+              "common_misconceptions": [
+                "invented_cause"
+              ]
+            },
+            {
+              "indicator_id": "I4",
+              "text": "Menceritakan kembali urutan peristiwa dengan kalimat sendiri secara runtut.",
+              "evidence_signals": [
+                "retell_coherent",
+                "sequence_words"
+              ],
+              "common_misconceptions": [
+                "missing_event"
+              ]
+            }
+          ]
+        }
+      ],
+      "diagnosis": {
+        "stage": "diagnose",
+        "opening_prompt": "Bacalah cerita singkat ini: \"Pagi itu, Danu menyiapkan pot dan tanah. Setelah pot terisi tanah, ia menanam bibit cabai. Sore harinya, Danu menyiram bibit itu.\" Menurutmu, apa yang dilakukan Danu setelah pot terisi tanah?",
+        "activity": {
+          "type": "multiple_choice_reason",
+          "prompt": "Apa yang dilakukan Danu setelah pot terisi tanah?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Menyiram bibit pada sore hari"
+            },
+            {
+              "id": "B",
+              "label": "Menanam bibit cabai"
+            },
+            {
+              "id": "C",
+              "label": "Menyiapkan pot dan tanah"
+            }
+          ],
+          "correct_option": "B",
+          "ask_reason": true,
+          "reason_prompt": "Kalimat mana yang menjadi bukti jawabanmu?",
+          "misconception_map": {
+            "A": "sequence_reversal",
+            "C": "choosing_previous_event"
+          },
+          "indicator_id": "I1",
+          "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+        }
+      },
+      "focus_rules": [
+        {
+          "when": "misconception:sequence_reversal",
+          "target_subcompetency_id": "S1",
+          "child_goal": "Menggunakan penanda waktu dan urutan kalimat untuk menemukan peristiwa."
+        },
+        {
+          "when": "sequence_ok_but_reason_weak",
+          "target_subcompetency_id": "S2",
+          "child_goal": "Menjelaskan hubungan peristiwa dengan bukti teks."
+        }
+      ],
+      "practice_items": [
+        {
+          "id": "prac_bi_sequence_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Bacalah teks: \"Mira mengambil kertas warna. Ia melipat kertas menjadi dua. Kemudian, Mira menggambar pola sayap dan mengguntingnya. Terakhir, ia membuka lipatan dan menghias kupu-kupu kertas itu.\" Apa yang dilakukan Mira setelah melipat kertas?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Apa yang dilakukan Mira setelah melipat kertas?",
+            "options": [
+              {
+                "id": "A",
+                "label": "Menghias kupu-kupu kertas"
+              },
+              {
+                "id": "B",
+                "label": "Menggambar pola sayap dan mengguntingnya"
+              },
+              {
+                "id": "C",
+                "label": "Mengambil kertas warna"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Tunjukkan satu kalimat dari teks yang mendukung pilihanmu.",
+            "misconception_map": {
+              "A": "sequence_reversal",
+              "C": "choosing_previous_event"
+            },
+            "indicator_id": "I1",
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "requires_text_evidence": true
+          }
+        },
+        {
+          "id": "prac_bi_sequence_fill",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Lengkapi kalimat berdasarkan teks: \"Mira mengambil kertas. ____ ia melipat kertas menjadi dua.\" Teks menggunakan kata penanda urutan yang tepat.",
+          "activity": {
+            "type": "fill_blank",
+            "prompt": "Mira mengambil kertas. ____ ia melipat kertas menjadi dua.",
+            "blank_sentence": "Mira mengambil kertas. ____ ia melipat kertas menjadi dua.",
+            "options": [
+              {
+                "id": "A",
+                "label": "Kemudian"
+              },
+              {
+                "id": "B",
+                "label": "Tetapi"
+              },
+              {
+                "id": "C",
+                "label": "Karena"
+              }
+            ],
+            "correct_option": "A",
+            "ask_reason": true,
+            "reason_prompt": "Mengapa kata itu cocok untuk menunjukkan urutan?",
+            "misconception_map": {
+              "B": "contrast_marker_confusion",
+              "C": "cause_marker_confusion"
+            },
+            "indicator_id": "I2",
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "A",
+            "requires_reason": true
+          }
+        },
+        {
+          "id": "prac_bi_sequence_match",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Jodohkan penanda urutan dengan fungsinya.",
+          "activity": {
+            "type": "matching",
+            "prompt": "Jodohkan penanda urutan dengan fungsinya.",
+            "left": [
+              {
+                "id": "1",
+                "label": "Pertama"
+              },
+              {
+                "id": "2",
+                "label": "Kemudian"
+              },
+              {
+                "id": "3",
+                "label": "Terakhir"
+              }
+            ],
+            "right": [
+              {
+                "id": "A",
+                "label": "Menunjukkan peristiwa penutup"
+              },
+              {
+                "id": "B",
+                "label": "Menunjukkan langkah awal"
+              },
+              {
+                "id": "C",
+                "label": "Menunjukkan peristiwa setelahnya"
+              }
+            ],
+            "correct_pairs": {
+              "1": "B",
+              "2": "C",
+              "3": "A"
+            },
+            "ask_reason": false,
+            "indicator_id": "I1",
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct_pairs": {
+              "1": "B",
+              "2": "C",
+              "3": "A"
+            }
+          }
+        },
+        {
+          "id": "prac_bi_sequence_transfer",
+          "type": "transfer",
+          "indicator_id": "I3",
+          "prompt": "Bacalah teks: \"Alya lupa membawa botol minum. Saat olahraga, ia merasa haus. Setelah itu, ia meminta izin kepada guru untuk mengambil air minum.\" Mengapa Alya meminta izin mengambil air minum? Jawablah berdasarkan teks.",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Mengapa Alya meminta izin mengambil air minum?",
+            "options": [
+              {
+                "id": "A",
+                "label": "Karena ia merasa haus saat olahraga"
+              },
+              {
+                "id": "B",
+                "label": "Karena ia ingin pulang"
+              },
+              {
+                "id": "C",
+                "label": "Karena botolnya penuh"
+              }
+            ],
+            "correct_option": "A",
+            "ask_reason": true,
+            "reason_prompt": "Kutip satu bagian teks yang mendukung jawabanmu.",
+            "misconception_map": {
+              "B": "invented_cause",
+              "C": "contradicted_by_text"
+            },
+            "indicator_id": "I3",
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "A",
+            "requires_reason": true,
+            "requires_text_evidence": true
+          }
+        }
+      ],
+      "tutor_guardrails": {
+        "one_question_only": true,
+        "no_direct_answer_when_assessing": true,
+        "require_textual_evidence": true,
+        "use_fixed_mindset_rule": true
+      },
+      "content_version": "2026-12-22.v1",
+      "rubric_version": "2026-12-22.v1",
+      "learn_flow": {
+        "mode": "learn",
+        "objective": "Menyusun urutan peristiwa dengan memperhatikan penanda waktu dan bukti dalam teks.",
+        "steps": [
+          {
+            "id": "stimulus",
+            "type": "stimulus",
+            "text": "Baca cerita: \"Pagi hari, Nisa menyiapkan adonan. Setelah itu, ia menuang adonan ke cetakan. Kemudian, kue dipanggang oleh orang dewasa. Sore hari, kue siap disajikan.\""
+          },
+          {
+            "id": "modeling",
+            "type": "modeling",
+            "text": "Urutan peristiwa dapat dikenali dari isi kalimat dan penanda waktu seperti pagi hari, setelah itu, kemudian, dan sore hari. Jangan hanya menebak dari pengalaman; periksa urutan yang benar-benar tertulis."
+          },
+          {
+            "id": "guided",
+            "type": "guided_question",
+            "prompt": "Dalam cerita Nisa, kegiatan apa yang tertulis setelah adonan dituangkan ke cetakan?",
+            "expected": "Kue dipanggang oleh orang dewasa."
+          },
+          {
+            "id": "check",
+            "type": "check_understanding",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Apa kegiatan terakhir dalam cerita Nisa?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Menyiapkan adonan"
+                },
+                {
+                  "id": "B",
+                  "label": "Menuang adonan ke cetakan"
+                },
+                {
+                  "id": "C",
+                  "label": "Kue siap disajikan"
+                }
+              ],
+              "correct_option": "C",
+              "ask_reason": true,
+              "reason_prompt": "Tunjukkan penanda waktu atau kalimat yang mendukung pilihanmu.",
+              "misconception_map": {
+                "A": "choosing_first_event",
+                "B": "choosing_middle_event"
+              },
+              "indicator_id": "I1",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            }
+          }
+        ]
+      },
+      "practice_flow": {
+        "mode": "practice",
+        "items": [
+          {
+            "id": "prac_bi_sequence_1",
+            "type": "practice",
+            "indicator_id": "I1",
+            "prompt": "Bacalah teks: \"Mira mengambil kertas warna. Ia melipat kertas menjadi dua. Kemudian, Mira menggambar pola sayap dan mengguntingnya. Terakhir, ia membuka lipatan dan menghias kupu-kupu kertas itu.\" Apa yang dilakukan Mira setelah melipat kertas?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Apa yang dilakukan Mira setelah melipat kertas?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Menghias kupu-kupu kertas"
+                },
+                {
+                  "id": "B",
+                  "label": "Menggambar pola sayap dan mengguntingnya"
+                },
+                {
+                  "id": "C",
+                  "label": "Mengambil kertas warna"
+                }
+              ],
+              "correct_option": "B",
+              "ask_reason": true,
+              "reason_prompt": "Tunjukkan satu kalimat dari teks yang mendukung pilihanmu.",
+              "misconception_map": {
+                "A": "sequence_reversal",
+                "C": "choosing_previous_event"
+              },
+              "indicator_id": "I1",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "B",
+              "requires_reason": true,
+              "requires_text_evidence": true
+            }
+          },
+          {
+            "id": "prac_bi_sequence_fill",
+            "type": "practice",
+            "indicator_id": "I2",
+            "prompt": "Lengkapi kalimat berdasarkan teks: \"Mira mengambil kertas. ____ ia melipat kertas menjadi dua.\" Teks menggunakan kata penanda urutan yang tepat.",
+            "activity": {
+              "type": "fill_blank",
+              "prompt": "Mira mengambil kertas. ____ ia melipat kertas menjadi dua.",
+              "blank_sentence": "Mira mengambil kertas. ____ ia melipat kertas menjadi dua.",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Kemudian"
+                },
+                {
+                  "id": "B",
+                  "label": "Tetapi"
+                },
+                {
+                  "id": "C",
+                  "label": "Karena"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Mengapa kata itu cocok untuk menunjukkan urutan?",
+              "misconception_map": {
+                "B": "contrast_marker_confusion",
+                "C": "cause_marker_confusion"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "A",
+              "requires_reason": true
+            }
+          },
+          {
+            "id": "prac_bi_sequence_match",
+            "type": "practice",
+            "indicator_id": "I1",
+            "prompt": "Jodohkan penanda urutan dengan fungsinya.",
+            "activity": {
+              "type": "matching",
+              "prompt": "Jodohkan penanda urutan dengan fungsinya.",
+              "left": [
+                {
+                  "id": "1",
+                  "label": "Pertama"
+                },
+                {
+                  "id": "2",
+                  "label": "Kemudian"
+                },
+                {
+                  "id": "3",
+                  "label": "Terakhir"
+                }
+              ],
+              "right": [
+                {
+                  "id": "A",
+                  "label": "Menunjukkan peristiwa penutup"
+                },
+                {
+                  "id": "B",
+                  "label": "Menunjukkan langkah awal"
+                },
+                {
+                  "id": "C",
+                  "label": "Menunjukkan peristiwa setelahnya"
+                }
+              ],
+              "correct_pairs": {
+                "1": "B",
+                "2": "C",
+                "3": "A"
+              },
+              "ask_reason": false,
+              "indicator_id": "I1",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct_pairs": {
+                "1": "B",
+                "2": "C",
+                "3": "A"
+              }
+            }
+          },
+          {
+            "id": "prac_bi_sequence_transfer",
+            "type": "transfer",
+            "indicator_id": "I3",
+            "prompt": "Bacalah teks: \"Alya lupa membawa botol minum. Saat olahraga, ia merasa haus. Setelah itu, ia meminta izin kepada guru untuk mengambil air minum.\" Mengapa Alya meminta izin mengambil air minum? Jawablah berdasarkan teks.",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Mengapa Alya meminta izin mengambil air minum?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Karena ia merasa haus saat olahraga"
+                },
+                {
+                  "id": "B",
+                  "label": "Karena ia ingin pulang"
+                },
+                {
+                  "id": "C",
+                  "label": "Karena botolnya penuh"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Kutip satu bagian teks yang mendukung jawabanmu.",
+              "misconception_map": {
+                "B": "invented_cause",
+                "C": "contradicted_by_text"
+              },
+              "indicator_id": "I3",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "A",
+              "requires_reason": true,
+              "requires_text_evidence": true
+            }
+          }
+        ]
+      },
+      "support_material": {
+        "trigger": [
+          "bingung",
+          "sulit",
+          "belum paham",
+          "tidak paham",
+          "gak paham",
+          "nggak paham"
+        ],
+        "explanation": "Cari kata penanda waktu, lalu periksa kalimat sebelum dan sesudahnya. Urutan harus sesuai informasi yang tertulis.",
+        "example": "Kata 'pertama' menunjukkan awal, 'kemudian' menunjukkan langkah berikutnya, dan 'terakhir' menunjukkan penutup.",
+        "prompt_hint": "Coba cari kata yang menunjukkan kapan peristiwa terjadi."
+      },
+      "knowledge_base": {
+        "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah.",
+        "cp_summary": "Peserta didik memahami informasi dan teks narasi serta menggunakan petunjuk dalam teks untuk menemukan dan menghubungkan informasi.",
+        "learning_goal": "Menentukan urutan peristiwa dan menjelaskan hubungan sederhana dengan bukti tekstual.",
+        "key_concepts": [
+          "Urutan peristiwa menunjukkan apa yang terjadi lebih dahulu dan sesudahnya.",
+          "Penanda waktu membantu mengenali urutan.",
+          "Hubungan sebab-akibat harus didukung informasi yang tertulis, bukan dugaan."
+        ],
+        "examples": [
+          "Pertama menyiapkan bahan, kemudian mengolahnya, terakhir menyajikan hasil.",
+          "Jika teks menyebut tokoh merasa haus lalu mengambil air, alasan harus dirujuk pada kalimat tersebut."
+        ],
+        "common_misconceptions": [
+          "Membalik urutan peristiwa.",
+          "Menambahkan sebab yang tidak disebutkan dalam teks."
+        ]
+      }
     }
   ],
   "content_version": "2026-12-21.v1",
