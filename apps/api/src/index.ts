@@ -230,11 +230,21 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   await cleanupConversationTurns(env.DB, session.id);
   await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
 
+  let nextActivity: any = null;
+  const diag: any = (competency as any).diagnosis;
+  if (session.stage === "diagnose" && diag?.follow_up_prompts?.[0]?.activity) {
+    const childTurns = recentTurns.filter((t: any) => t.role === "child").length;
+    if (childTurns === 0) nextActivity = diag.follow_up_prompts[0].activity;
+  } else if ((session.stage === "practice" || session.stage === "focus") && Array.isArray((competency as any).practice_items)) {
+    const next = ((competency as any).practice_items as any[]).find((it: any) => it.activity && it.id !== activity_id);
+    if (next?.activity) nextActivity = next.activity;
+  }
   return json({
     session_id: session.id,
     stage: session.stage,
     reply: finalResponse,
     ai_suggestion_review_required: true,
+    current_activity: nextActivity,
     activity_validation: activity_id ? { valid_transfer: !!transfer?.valid } : null,
     guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },
   }, 200, cors);

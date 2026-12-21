@@ -78,7 +78,35 @@
           {
             "id": "diag_math_fractions_2",
             "when": "after_first_answer",
-            "prompt": "Sekarang coba satu lagi: mana yang lebih besar, 1/3 atau 1/6?"
+            "prompt": "Sekarang coba satu lagi: mana yang lebih besar, 1/3 atau 1/6?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Mana yang lebih besar?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "1/3"
+                },
+                {
+                  "id": "B",
+                  "label": "1/6"
+                },
+                {
+                  "id": "C",
+                  "label": "Sama besar"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
+              "misconception_map": {
+                "B": "denominator_bigger_means_bigger",
+                "C": "equal_fraction_misconception"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+              "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+            }
           }
         ],
         "evidence_focus": [
@@ -132,7 +160,35 @@
           "id": "prac_math_frac_1",
           "type": "practice",
           "indicator_id": "I2",
-          "prompt": "Ada dua cokelat yang sama besar. Cokelat A dipotong 3 bagian sama, kamu dapat 1/3. Cokelat B dipotong 6 bagian sama, kamu dapat 1/6. Mana yang lebih besar, dan kenapa?"
+          "prompt": "Ada dua cokelat yang sama besar. Cokelat A dipotong 3 bagian sama, kamu dapat 1/3. Cokelat B dipotong 6 bagian sama, kamu dapat 1/6. Mana yang lebih besar, dan kenapa?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Mana yang lebih besar, 1/3 atau 1/6?",
+            "options": [
+              {
+                "id": "A",
+                "label": "1/3 (cokelat A)"
+              },
+              {
+                "id": "B",
+                "label": "1/6 (cokelat B)"
+              },
+              {
+                "id": "C",
+                "label": "Sama besar"
+              }
+            ],
+            "correct_option": "A",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa? (singkat saja)",
+            "misconception_map": {
+              "B": "denominator_bigger_means_bigger",
+              "C": "equal_fraction_misconception"
+            },
+            "indicator_id": "I2",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+            "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+          }
         },
         {
           "id": "prac_math_frac_2",
