@@ -163,9 +163,7 @@ export function extractEvidence(subject: Subject, message: string, base: TutorRe
       /1\s*\/\s*2.*lebih besar.*1\s*\/\s*8|1\s*\/\s*8.*lebih kecil.*1\s*\/\s*2/,
       /1\s*\/\s*4.*lebih besar.*1\s*\/\s*8|1\s*\/\s*8.*lebih kecil.*1\s*\/\s*4/,
     ];
-    const correct = correctPairs.some((p) => p.test(t))
-      || ((/lebih besar.*1\s*\/\s*2|1\s*\/\s*2.*lebih besar/.test(t)) && !(/1\s*\/\s*4.*lebih besar/.test(t)))
-      || /lebih kecil.*1\s*\/\s*8|1\s*\/\s*8.*lebih kecil/.test(t);
+    const correct = correctPairs.some((p) => p.test(t));
     const hasReason = hasAny(t, ["karena","soalnya","sebab","potongan","dibagi","bagian sama"]);
     const reasoning = hasReason ? (hasAny(t, ["potongan","dibagi","bagian sama","lebih banyak potongan","sama besar"]) ? "adequate" : "weak") : "none";
     if (misconception) return { ...out, answer_result: "incorrect", reasoning_quality: reasoning === "none" ? "weak" : reasoning as any, evidence_quality: "none", misconception_tag: "denominator_bigger_means_bigger", confidence_signal: "medium" };
