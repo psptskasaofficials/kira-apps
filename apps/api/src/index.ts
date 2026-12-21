@@ -191,7 +191,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.indicator_id = transfer.indicator_id;
     evidenceSignal.answer_result = "correct";
     evidenceSignal.reasoning_quality = "adequate";
-    evidenceSignal.evidence_quality = session.subject === "bahasa_indonesia" ? "adequate" : evidenceSignal.evidence_quality;
+    evidenceSignal.evidence_quality = "adequate";
     evidenceSignal.confidence_signal = "high";
   }
   const finalResponse = { ...enforced.value, evidence_signal: evidenceSignal };
