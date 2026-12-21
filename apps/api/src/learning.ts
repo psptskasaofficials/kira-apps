@@ -246,25 +246,56 @@ export function buildSessionStartReply(competency: Competency) {
   return { stage: "diagnose", reply_text: (competency as any).diagnosis.opening_prompt, mode: "guide", question_count: 1 };
 }
 
-export async function createSession(db: D1Database, child_id: string, subject: string, competency_id: string) {
+﻿export async function createSession(db: D1Database, child_id: string, subject: string, competency_id: string, mode: 'learn'|'practice' = 'learn') {
   const comp = getCompetency(competency_id);
   if (!comp) return { error: "competency_id tidak ditemukan", status: 404 as const };
   if (subject && subject !== (comp as any).subject) return { error: "subject tidak sesuai competency", status: 400 as const };
   const token = crypto.randomUUID() + crypto.randomUUID();
+  const stage = mode === 'practice' ? 'practice' : 'learn';
   const session: SessionRow = {
     id: uid("ses"), child_id, subject: (comp as any).subject, competency_id: (comp as any).competency_id,
-    stage: "diagnose", status: "active", subcompetency_id: null,
+    stage: stage as any, status: "active", subcompetency_id: null,
     session_token_hash: await sha256Hex(token), created_at: nowIso(), completed_at: null, summary_text: null,
   };
   await db.prepare(`INSERT INTO learning_sessions (id,child_id,subject,competency_id,stage,status,subcompetency_id,session_token_hash,created_at,completed_at,summary_text)
     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)`)
     .bind(session.id,session.child_id,session.subject,session.competency_id,session.stage,session.status,session.subcompetency_id,session.session_token_hash,session.created_at,session.completed_at,session.summary_text)
     .run();
+  const c:any = comp;
+  const learnFlow:any = c.learn_flow || null;
+  const diag:any = c.diagnosis;
+  let tutor_opening = '';
+  let current_activity:any = null;
+  let learn_content:any = null;
+  if (mode === 'practice') {
+    const first = c.practice_flow?.items?.[0] || c.practice_items?.[0] || null;
+    tutor_opening = "Mode Latihan. Coba kerjakan soal ini dulu sendiri ya. Kalau butuh bantuan, bilang saja.";
+    current_activity = first?.activity || diag?.activity || null;
+  } else {
+    const steps = learnFlow?.steps || [];
+    const stimulus = steps.find((s:any)=>s.type==='stimulus');
+    const modeling = steps.find((s:any)=>s.type==='modeling');
+    const guided = steps.find((s:any)=>s.type==='guided_question');
+    const check = steps.find((s:any)=>s.type==='check_understanding');
+    tutor_opening = "Mode Belajar. " + (learnFlow?.objective || ("Ayo pahami " + (c.title||"topik ini").toLowerCase() + " pelan-pelan."));
+    learn_content = {
+      objective: learnFlow?.objective || c.title,
+      stimulus: stimulus?.text || null,
+      visual: stimulus?.visual || null,
+      modeling: modeling?.text || null,
+      guided_prompt: guided?.prompt || diag?.opening_prompt || "Apa yang kamu pikirkan?",
+      guided_expected: guided?.expected || null,
+      check_activity: check?.activity || diag?.activity || null,
+    };
+    current_activity = guided ? { type:'guided_prompt', prompt: guided.prompt, indicator_id: (guided as any).indicator_id || "I1", ask_reason:false } : (diag?.activity || null);
+  }
   return { status: 201 as const, body: {
     session: { ...session, session_token_hash: undefined },
     session_token: token,
-    tutor_opening: buildSessionStartReply(comp),
-    current_activity: (comp as any).diagnosis?.activity || null,
+    tutor_opening: { reply_text: tutor_opening, mode: "guide", question_count: 1, evidence_signal: null, next_stage_suggestion: stage, safety_flags: [] },
+    current_activity,
+    learn_content,
+    mode,
     activities: ((comp as any).practice_items || []).map((item: any) => ({
       activity_id: item.id, activity_type: item.type, indicator_id: item.indicator_id, prompt: item.prompt,
     })),

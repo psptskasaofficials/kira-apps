@@ -131,10 +131,11 @@ async function handleStartSession(request: Request, env: Env, cors: Headers): Pr
   const child_id = typeof body?.child_id === "string" ? body.child_id.trim() : "";
   const subject = typeof body?.subject === "string" ? body.subject.trim() : "";
   const competency_id = typeof body?.competency_id === "string" ? body.competency_id.trim() : "";
+  const mode = body?.mode === "practice" ? "practice" : "learn";
   if (!child_id || child_id.length > 80) return json({ error: "child_id wajib." }, 400, cors);
   if (!competency_id) return json({ error: "competency_id wajib." }, 400, cors);
   await cleanupConversationTurns(env.DB);
-  const result = await createSession(env.DB, child_id, subject, competency_id);
+  const result = await createSession(env.DB, child_id, subject, competency_id, mode);
   if ("error" in result) return json({ error: result.error }, result.status, cors);
   return json(result.body, 201, cors);
 }
@@ -267,6 +268,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
 
   const childTurnsCount = recentTurns.filter((t: any) => t.role === "child").length;
+  const prevStage = session.stage as any;
   const nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount);
   if (nextStage !== session.stage && nextStage !== "progress") {
     try {
@@ -275,15 +277,45 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     } catch (e) { console.error("[kira-api] stage transition skipped", (e as any)?.message || e); }
   }
 
+  // Mode-aware activity selection (Belajar vs Latihan)
+  const learnFlow: any = (competency as any).learn_flow;
+  const practiceItems: any[] = (((competency as any).practice_flow?.items) || ((competency as any).practice_items) || []) as any[];
+  const diagAct: any = (competency as any).diagnosis;
+  if ((session.stage as any) === 'learn' || (session.stage as any) === 'diagnose') {
+    const check = (learnFlow?.steps || []).find((s:any)=>s.type==='check_understanding');
+    if (childTurnsCount === 0) {
+      nextActivity = check?.activity || diagAct?.follow_up_prompts?.[0]?.activity || nextActivity;
+    }
+  } else if ((session.stage as any) === 'practice') {
+    if (prevStage !== 'practice') {
+      nextActivity = practiceItems[0]?.activity || nextActivity;
+    } else if (!nextActivity) {
+      const next = practiceItems.find((it: any) => it.activity && it.id !== activity_id);
+      nextActivity = next?.activity || practiceItems[0]?.activity || null;
+    }
+  }
+  let learnContentOut: any = null;
+  if ((session.stage as any) === 'learn') {
+    const steps = learnFlow?.steps || [];
+    const stimulus = steps.find((s:any)=>s.type==='stimulus');
+    const modeling = steps.find((s:any)=>s.type==='modeling');
+    learnContentOut = { objective: learnFlow?.objective || (competency as any).title, stimulus: stimulus?.text || null, visual: stimulus?.visual || null, modeling: modeling?.text || null };
+  }
+  if (prevStage !== (session.stage as any) && (session.stage as any) === 'practice' && nextActivity?.options) {
+    finalOut.reply_text = (finalOut.reply_text && finalOut.reply_text.includes('?'))
+      ? finalOut.reply_text
+      : ("Sekarang masuk mode Latihan. " + ((nextActivity as any).prompt || "Coba soal ini ya."));
+  }
+
   return json({
     session_id: session.id,
     stage: session.stage,
     mode: (session.stage === 'practice' ? 'practice' : 'learn'),
     reply: finalOut,
     current_activity: nextActivity,
+    learn_content: learnContentOut,
     activity_validation: activity_id ? { valid_transfer: !!transfer?.valid } : null,
-    guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },
-  }, 200, cors);
+    guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },  }, 200, cors);
 }
 
 async function handleCompleteSession(request: Request, env: Env, cors: Headers, sessionId: string): Promise<Response> {

@@ -14,7 +14,8 @@ const COMPETENCIES = [
   { id: "bi_sd4_main_idea", subject: "bahasa_indonesia", label: "Bahasa Indonesia", title: "Ide pokok paragraf", desc: "Menemukan ide pokok dengan bukti kalimat dalam teks." },
 ];
 
-const STAGE_LABEL: Record<Stage, string> = { diagnose: "Belajar (Diagnosa)", focus: "Belajar (Fokus)", learn: "Belajar", practice: "Latihan", progress: "Progress" };
+const STAGE_LABEL: Record<Stage, string> = { diagnose: "Belajar", focus: "Belajar", learn: "Belajar", practice: "Latihan", progress: "Selesai" };
+const MODE_DESC: Record<string, string> = { learn: "Bangun pemahaman konsep baru", practice: "Uji dan terapkan pemahamanmu" };
 
 export default function LearningSession() {
   const [childId] = useState(() => "demo_child_sd4");
@@ -37,21 +38,23 @@ export default function LearningSession() {
     return !!input.trim();
   }, [sessionId, sessionToken, input, loading, summary, activity, selectedOption]);
 
-  async function startSession(comp: typeof COMPETENCIES[number]) {
-    setError(null); setLoading(true); setSummary(null); setMessages([]); setSelected(comp);
+  async function startSession(comp: typeof COMPETENCIES[number], chosenMode: 'learn'|'practice' = 'learn') {
+    setError(null); setLoading(true); setSummary(null); setMessages([]); setSelected(comp); setMode(chosenMode);
     try {
       const r = await fetch(`${API_URL}/v1/learning/sessions/start`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ child_id: childId, subject: comp.subject, competency_id: comp.id }),
+        body: JSON.stringify({ child_id: childId, subject: comp.subject, competency_id: comp.id, mode: chosenMode }),
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data?.error || "Gagal memulai sesi.");
       setSessionId(data.session.id); setSessionToken(data.session_token);
       window.localStorage.setItem("kira:session-token:" + childId, data.session_token);
-      setStage(data.session.stage || "diagnose");
+      setStage(data.session.stage || (chosenMode==='practice' ? 'practice' : 'learn'));
+      setMode((data.mode as any) || chosenMode);
       setMessages([{ role: "kira", text: data.tutor_opening.reply_text }]);
       try { localStorage.setItem("kira:session-token:" + childId, data.session_token); localStorage.setItem("kira_demo_child_id", childId); } catch {}
       setActivity(data.current_activity || null);
+      setLearnContent(data.learn_content || null);
       setSelectedOption(""); setReason("");
     } catch (e: any) { setError(e.message || "Gagal memulai sesi."); }
     finally { setLoading(false); }
@@ -100,7 +103,7 @@ export default function LearningSession() {
     finally { setLoading(false); }
   }
 
-  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); }
+  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setActivity(null); setMode("learn"); setSelectedOption(""); setReason(""); }
 
   return (
     <section className="session-page" aria-labelledby="session-title">
@@ -113,12 +116,20 @@ export default function LearningSession() {
       {!sessionId && (
         <div className="session-cards">
           {COMPETENCIES.map((c) => (
-            <button key={c.id} className="session-card" onClick={() => startSession(c)} disabled={loading}>
+            <div key={c.id} className="session-card" style={{cursor:'default'}}>
               <span className="session-card-subject">{c.label} - SD Kelas 4</span>
               <strong>{c.title}</strong>
               <p>{c.desc}</p>
-              <span className="session-card-cta">{loading && selected?.id===c.id ? "Memulai..." : "Mulai sesi"}</span>
-            </button>
+              <div style={{display:'flex', gap:8, marginTop:10, flexWrap:'wrap'}}>
+                <button className="session-card-cta" style={{border:'1px solid #bfdbfe', background:'#eff6ff', color:'#1d4ed8', borderRadius:10, padding:'8px 12px', cursor:'pointer'}} onClick={() => startSession(c,'learn')} disabled={loading}>
+                  {loading && selected?.id===c.id && mode==='learn' ? 'Memulai...' : '📘 Belajar'}
+                </button>
+                <button className="session-card-cta" style={{border:'1px solid #bbf7d0', background:'#f0fdf4', color:'#166534', borderRadius:10, padding:'8px 12px', cursor:'pointer'}} onClick={() => startSession(c,'practice')} disabled={loading}>
+                  {loading && selected?.id===c.id && mode==='practice' ? 'Memulai...' : '✏️ Latihan'}
+                </button>
+              </div>
+              <p style={{marginTop:8, fontSize:12, color:'#6b7280'}}>Belajar: pahami konsep dulu. Latihan: coba terapkan sendiri.</p>
+            </div>
           ))}
         </div>
       )}
@@ -126,12 +137,26 @@ export default function LearningSession() {
       {sessionId && (
         <div className="session-workspace">
           <div className="session-meta">
-            <div><span className="session-pill">{selected?.label}</span><span className="session-pill stage">{STAGE_LABEL[stage]}</span></div>
+            <div><span className="session-pill">{selected?.label}</span><span className="session-pill stage">{STAGE_LABEL[stage]}</span><span style={{marginLeft:8,fontSize:12,color:'#4b5563'}}>{MODE_DESC[mode] || ''}</span></div>
             <div className="session-meta-actions">
               <button className="session-link" onClick={reset}>Ganti topik</button>
               {!summary && <button className="session-link" onClick={completeSession} disabled={loading}>Selesaikan sesi</button>}
             </div>
           </div>
+
+          {mode === 'learn' && learnContent && (
+            <div style={{background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:14, padding:14, marginBottom:12}}>
+              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>📘 Mode Belajar — pahami konsepnya dulu</div>
+              {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:8}}><strong>Tujuan:</strong> {learnContent.objective}</div>}
+              {learnContent.stimulus && <div style={{fontSize:14, color:'#111827', marginBottom:8, lineHeight:1.6}}>{learnContent.stimulus}</div>}
+              {learnContent.modeling && <div style={{fontSize:13, color:'#374151', background:'#fff', borderRadius:10, padding:10, lineHeight:1.6}}><strong>Contoh/konsep:</strong> {learnContent.modeling}</div>}
+            </div>
+          )}
+          {mode === 'practice' && !summary && (
+            <div style={{background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:14, padding:'10px 14px', marginBottom:12, fontSize:13, color:'#166534'}}>
+              <strong>✏️ Mode Latihan</strong> — coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
+            </div>
+          )}
 
           <FractionVisual competencyId={selected?.id ?? null} />
 
@@ -156,6 +181,11 @@ export default function LearningSession() {
 
           {!summary && (
             <div className="session-answer">
+              {activity?.prompt && !activity?.options?.length && (
+                <div style={{background:'#fff', border:'1px solid #e5e7eb', borderRadius:12, padding:'10px 12px', marginBottom:8, fontSize:14, color:'#111827'}}>
+                  <strong>Pertanyaan:</strong> {activity.prompt}
+                </div>
+              )}
               {activity?.options?.length > 0 && (
                 <div className="session-options" role="radiogroup" aria-label="Pilih jawaban">
                   {activity.options.map((opt: any) => (
