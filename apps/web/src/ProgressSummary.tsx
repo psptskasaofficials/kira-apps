@@ -3,8 +3,9 @@
 const RAW_API = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "";
 const API_URL = RAW_API && !RAW_API.includes("feat-kira-response-playground-kira-api-preview")
   ? RAW_API
-  : "https://kira-api-preview.psptskasa-officials.workers.dev";
+  : "https://feat-kira-response-playground-kira-api-preview.psptskasa-officials.workers.dev";
 const CHILD_ID = "demo_child_sd4"; // TIKET-09
+const SESSION_TOKEN_KEY = "kira:session-token:demo_child_sd4";
 
 const LEVEL_LABEL: Record<string,string> = {
   belum_cukup_bukti: "Belum cukup bukti",
@@ -34,7 +35,12 @@ export default function ProgressSummary() {
   useEffect(() => {
     (async () => {
       try {
-        const r = await fetch(`${API_URL}/v1/children/${encodeURIComponent(CHILD_ID)}/progress/summary`);
+        const token = window.localStorage.getItem(SESSION_TOKEN_KEY);
+        if (!token) throw new Error("Selesaikan atau mulai sesi belajar terlebih dahulu agar progres dapat diverifikasi.");
+        const r = await fetch(`${API_URL}/v1/children/${encodeURIComponent(CHILD_ID)}/progress/summary`, {
+          headers: { "x-session-token": token },
+          cache: "no-store",
+        });
         const j = await r.json();
         if (!r.ok) throw new Error(j?.error || "Gagal memuat progres.");
         setData(j);
