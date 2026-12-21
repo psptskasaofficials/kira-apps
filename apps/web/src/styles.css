@@ -1272,10 +1272,11 @@ h2 { color: var(--kitapandu-navy); }
 @media (max-width: 650px) {
   .welcome-shell { margin-left: 0; }
   .welcome-shell .welcome {
-    min-height: 0;
-    padding: 25px 20px 18px 88px;
+    position: relative;
+    min-height: 226px;
+    padding: 25px 112px 25px 88px;
     gap: 4px;
-    align-items: flex-end;
+    align-items: center;
   }
   .welcome-fullbody-avatar {
     left: -12px;
@@ -1283,23 +1284,31 @@ h2 { color: var(--kitapandu-navy); }
     width: 112px;
     height: 175px;
   }
-  .welcome-shell .welcome-copy-block { max-width: 100%; }
+  .welcome-shell .welcome-copy-block {
+    width: 100%;
+    max-width: 100%;
+  }
   .welcome-shell .welcome h1 {
     font-size: clamp(22px, 6vw, 29px);
     letter-spacing: -.7px;
   }
   .welcome-shell .welcome-copy { font-size: 12px; }
   .welcome-shell .welcome-art {
-    flex: 0 0 82px;
-    width: 82px;
-    height: 112px;
-    margin: 0 -8px 0 0;
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    flex: none;
+    width: 104px;
+    height: 138px;
+    margin: 0;
   }
-  .welcome-shell .welcome-kira-avatar { width: 92px; height: 108px; }
+  .welcome-shell .welcome-kira-avatar { width: 104px; height: 128px; }
   .welcome-shell .welcome-orbit {
-    left: 0;
-    top: 16px;
-    width: 82px;
-    height: 76px;
+    left: 4px;
+    top: 18px;
+    width: 96px;
+    height: 88px;
   }
 }
