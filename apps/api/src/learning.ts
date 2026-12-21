@@ -267,7 +267,7 @@ export async function cleanupConversationTurns(db: D1Database, session_id?: stri
   // Conversation text is retained for at most 7 days after completion.
   await db.prepare(`DELETE FROM learning_turns WHERE session_id IN (
     SELECT id FROM learning_sessions WHERE status='completed'
-    AND completed_at IS NOT NULL AND completed_at < datetime('now','-7 days')
+    AND completed_at IS NOT NULL AND datetime(completed_at) < datetime('now','-7 days')
   )`).run();
   // Bound storage and prompt history even for long-running active sessions.
   if (session_id) {
