@@ -51,6 +51,9 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data?.error || "Gagal memulai sesi.");
+      if (!data?.session?.id || !data?.session_token || !data?.tutor_opening?.reply_text) {
+        throw new Error(data?.error || "Respons awal sesi tidak lengkap. Coba mulai lagi.");
+      }
       setSessionId(data.session.id); setSessionToken(data.session_token);
       window.localStorage.setItem("kira:session-token:" + childId, data.session_token);
       setStage(data.session.stage || (chosenMode==='practice' ? 'practice' : 'learn'));
@@ -75,15 +78,15 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : ""}${text ? `\nCatatan: ${text}` : ""}` : text;
     setInput(""); setError(null); setLoading(true);
     setMessages((m) => [...m, { role: "child", text: display }]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 25000);
+      timer = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text || display, ...(activity?.activity_id ? { activity_id: activity.activity_id } : {}), ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}) }),
       signal: ctrl.signal,
       });
-      clearTimeout(timer);
       const data = await r.json();
       if (!r.ok) throw new Error(data?.error || "Gagal mengirim pesan.");
       setStage(data.stage || stage);
@@ -99,7 +102,10 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       setInput(text);
       setError(e?.name === "AbortError" ? "Respons KIRA terlalu lama. Jawabanmu tetap tersedia untuk dikirim ulang." : (e.message || "Gagal mengirim pesan. Jawabanmu tetap tersedia untuk dikirim ulang."));
     }
-    finally { setLoading(false); }
+    finally {
+      if (timer) clearTimeout(timer);
+      setLoading(false);
+    }
   }
 
   async function completeSession() {
