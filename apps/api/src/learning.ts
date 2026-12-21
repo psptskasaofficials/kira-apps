@@ -281,7 +281,7 @@ export function buildSessionStartReply(competency: Competency) {
       stimulus: stimulus?.text || null,
       visual: stimulus?.visual || null,
       media: stimulus?.media || null,
-      modeling: null,
+      modeling: modeling?.text || null,
       guided_prompt: guided?.prompt || diag?.opening_prompt || "Apa yang kamu pikirkan?",
       guided_expected: guided?.expected || null,
       check_activity: check?.activity || diag?.activity || null,
@@ -398,7 +398,7 @@ export async function saveMemory(db: D1Database, child_id: string, competency_id
 
 const LEVEL_LABEL: Record<string,string> = { belum_cukup_bukti:"belum cukup bukti", pengenalan:"mulai mengenal", berkembang:"sedang berkembang", cakap:"cenderung cakap", mahir:"mahir" };
 
-export function decideNextStage(current: Stage, evidence: any, childTurns: number, childMessage?: string): Stage {
+export function decideNextStage(current: Stage, evidence: any, childTurns: number, childMessage?: string, hasMorePractice = false): Stage {
   const ar = evidence?.answer_result;
   const mis = evidence?.misconception_tag;
   const msg = (childMessage || "").toLowerCase();
@@ -409,9 +409,8 @@ export function decideNextStage(current: Stage, evidence: any, childTurns: numbe
     return ((ar === 'correct' || ar === 'partial') && !mis && childTurns >= 1) ? 'practice' : 'learn';
   }
   if (current === 'practice') {
-    if (ar === 'correct' && !mis) return 'progress';
-    // Keep the learner in practice for a retry; curated support can be shown without
-    // replacing the active item or swapping in an unrelated Learn activity.
+    if (ar === 'correct' && !mis) return hasMorePractice ? 'practice' : 'progress';
+    // Keep the learner on the current item for a guided retry.
     return 'practice';
   }
   return current;
