@@ -283,9 +283,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
   const learnStimulusText = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "stimulus")?.text || "";
   const evidenceSourceText = [activePracticeItem?.prompt || "", learnStimulusText].filter(Boolean).join(" ");
-  const evidenceRequired = session.subject === "bahasa_indonesia"
-    && !!diagActivity?.ask_reason
-    && /bukti|kalimat|teks/i.test(String(diagActivity.reason_prompt || ""));
+  const evidenceRequired = session.subject === "bahasa_indonesia" && (
+    activePracticeItem?.rubric?.requires_text_evidence === true
+    || (diagActivity?.ask_reason === true && /bukti|kalimat|teks/i.test(String(diagActivity.reason_prompt || "")))
+  );
   const evidenceText = [reason, rawMessage].filter(Boolean).join(" ");
   const evidenceProvided = evidenceRequired && hasTextualEvidence(evidenceText, evidenceSourceText, diagActivity);
   const selectedAnswerIsCorrect = !!selected_option && !!diagActivity?.correct_option && selected_option === diagActivity.correct_option;
@@ -399,7 +400,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
 
   const childTurnsCount = recentTurns.filter((t: any) => t.role === "child").length;
   const prevStage = session.stage as any;
-  const nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount, message);
+  const activePracticeIndexForStage = practiceItemsForValidation.findIndex((item: any) => item.id === activity_id);\n  const hasMorePractice = session.stage === "practice" && activePracticeIndexForStage >= 0 && activePracticeIndexForStage < practiceItemsForValidation.length - 1;\n  const nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount, message, hasMorePractice);
   if (nextStage !== session.stage && nextStage !== "progress") {
     try {
       await env.DB.prepare(`UPDATE learning_sessions SET stage=?1 WHERE id=?2`).bind(nextStage, session.id).run();
@@ -445,7 +446,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const steps = learnFlow?.steps || [];
     const stimulus = steps.find((s:any)=>s.type==='stimulus');
     const modeling = steps.find((s:any)=>s.type==='modeling');
-    learnContentOut = { objective: learnFlow?.objective || (competency as any).title, stimulus: stimulus?.text || null, visual: stimulus?.visual || null, media: stimulus?.media || null, modeling: null };
+    learnContentOut = { objective: learnFlow?.objective || (competency as any).title, stimulus: stimulus?.text || null, visual: stimulus?.visual || null, media: stimulus?.media || null, modeling: modeling?.text || null };
   }
   if (prevStage !== (session.stage as any) && (session.stage as any) === 'practice' && nextActivity?.options) {
     finalOut.reply_text = (finalOut.reply_text && finalOut.reply_text.includes('?'))
