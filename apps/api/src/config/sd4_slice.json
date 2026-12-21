@@ -202,6 +202,128 @@
         "start_concrete_before_symbol": true,
         "no_direct_answer_when_assessing": true,
         "use_fixed_mindset_rule": true
+      },
+      "content_version": "2026-12-21.v1",
+      "rubric_version": "2026-12-21.v1",
+      "learn_flow": {
+        "mode": "learn",
+        "objective": "Memahami pecahan sebagai bagian dari keseluruhan yang dibagi sama besar.",
+        "steps": [
+          {
+            "id": "stimulus",
+            "type": "stimulus",
+            "text": "Lihat 1 pizza utuh dipotong sama besar. 1 dari 2 potong = 1/2. 1 dari 4 potong = 1/4.",
+            "visual": "fraction_pizza_1_2_1_4"
+          },
+          {
+            "id": "modeling",
+            "type": "modeling",
+            "text": "Angka bawah (penyebut) menunjukkan banyak potongan sama besar. Angka atas (pembilang) menunjukkan berapa potong yang diambil."
+          },
+          {
+            "id": "guided",
+            "type": "guided_question",
+            "prompt": "Kalau pizza dipotong jadi 4 bagian sama besar lalu kamu ambil 1, pecahannya berapa?",
+            "expected": "1/4"
+          },
+          {
+            "id": "check",
+            "type": "check_understanding",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Mana yang lebih besar?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "1/2"
+                },
+                {
+                  "id": "B",
+                  "label": "1/4"
+                },
+                {
+                  "id": "C",
+                  "label": "Sama besar"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
+              "misconception_map": {
+                "B": "denominator_bigger_means_bigger",
+                "C": "equal_fraction_misconception"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+              "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+            }
+          }
+        ]
+      },
+      "practice_flow": {
+        "mode": "practice",
+        "items": [
+          {
+            "id": "prac_math_frac_1",
+            "type": "practice",
+            "indicator_id": "I2",
+            "prompt": "Ada dua cokelat yang sama besar. Cokelat A dipotong 3 bagian sama, kamu dapat 1/3. Cokelat B dipotong 6 bagian sama, kamu dapat 1/6. Mana yang lebih besar, dan kenapa?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Mana yang lebih besar, 1/3 atau 1/6?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "1/3 (cokelat A)"
+                },
+                {
+                  "id": "B",
+                  "label": "1/6 (cokelat B)"
+                },
+                {
+                  "id": "C",
+                  "label": "Sama besar"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Kenapa? (singkat saja)",
+              "misconception_map": {
+                "B": "denominator_bigger_means_bigger",
+                "C": "equal_fraction_misconception"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+              "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+            },
+            "mode": "practice",
+            "hints": [
+              "Lihat ukuran potongannya, bukan angkanya saja.",
+              "Lebih banyak potongan berarti tiap potongan lebih kecil."
+            ],
+            "rubric": {
+              "correct": "A",
+              "requires_reason": true,
+              "misconception_map": {
+                "B": "denominator_bigger_means_bigger"
+              }
+            }
+          },
+          {
+            "id": "prac_math_frac_2",
+            "type": "transfer",
+            "indicator_id": "I4",
+            "prompt": "Satu lagi: mana yang lebih kecil, 1/2 atau 1/8?",
+            "mode": "transfer",
+            "hints": [
+              "Bandingkan ukuran potongan dari benda utuh yang sama."
+            ],
+            "rubric": {
+              "correct": "1/8 lebih kecil",
+              "requires_reason": true
+            }
+          }
+        ]
       }
     },
     {
@@ -373,7 +495,150 @@
         "ask_for_text_evidence_before_verdict": true,
         "no_direct_answer_when_assessing": true,
         "use_fixed_mindset_rule": true
+      },
+      "content_version": "2026-12-21.v1",
+      "rubric_version": "2026-12-21.v1",
+      "learn_flow": {
+        "mode": "learn",
+        "objective": "Memahami ide pokok sebagai inti yang dibahas di seluruh paragraf.",
+        "steps": [
+          {
+            "id": "stimulus",
+            "type": "stimulus",
+            "text": "Baca paragraf: \"Setiap pagi Rina menyapu kamar. Setelah itu, ia merapikan tempat tidur. Rina juga menata buku-bukunya agar rapi.\""
+          },
+          {
+            "id": "modeling",
+            "type": "modeling",
+            "text": "Ide pokok adalah inti pembahasan seluruh paragraf. Kalimat pendukung memberi contoh/bukti. Contoh: semua kalimat menunjukkan Rina merapikan kamar."
+          },
+          {
+            "id": "guided",
+            "type": "guided_question",
+            "prompt": "Kalau semua kalimat bercerita tentang kebiasaan Rina merapikan kamar, ide pokoknya tentang apa?"
+          },
+          {
+            "id": "check",
+            "type": "check_understanding",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Apa ide pokok paragraf itu?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rina menyapu kamar setiap pagi."
+                },
+                {
+                  "id": "B",
+                  "label": "Rina rajin merapikan kamarnya."
+                },
+                {
+                  "id": "C",
+                  "label": "Rina menata buku-bukunya agar rapi."
+                }
+              ],
+              "correct_option": "B",
+              "ask_reason": true,
+              "reason_prompt": "Kalimat mana yang jadi bukti jawabanmu? (singkat saja)",
+              "misconception_map": {
+                "A": "memilih_detail_sebagai_ide_pokok",
+                "C": "memilih_detail_sebagai_ide_pokok"
+              },
+              "indicator_id": "I1",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+              "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+            }
+          }
+        ]
+      },
+      "practice_flow": {
+        "mode": "practice",
+        "items": [
+          {
+            "id": "prac_bi_mainidea_1",
+            "type": "practice",
+            "indicator_id": "I1",
+            "prompt": "Baca paragraf ini: \"Pagi hari Siti menyiram tanaman di halaman. Ia juga membersihkan daun kering yang jatuh. Setelah itu, Siti memberi pupuk agar tanamannya tumbuh subur.\" Menurutmu, apa ide pokok paragraf itu?",
+            "mode": "practice",
+            "hints": [
+              "Cari yang mencakup seluruh isi paragraf.",
+              "Detail hanya satu bagian, bukan inti."
+            ],
+            "rubric": {
+              "correct": "Siti merawat tanaman di halaman.",
+              "requires_reason": true,
+              "requires_text_evidence": true,
+              "misconception_map": {
+                "detail": "memilih_detail_sebagai_ide_pokok"
+              }
+            }
+          },
+          {
+            "id": "prac_bi_mainidea_2",
+            "type": "transfer",
+            "indicator_id": "I3",
+            "prompt": "Kalimat mana yang paling membantu jadi bukti ide pokok paragraf tentang Siti tadi?",
+            "mode": "transfer",
+            "hints": [
+              "Bukti harus mendukung inti paragraf."
+            ],
+            "rubric": {
+              "requires_text_evidence": true
+            }
+          }
+        ]
       }
+    }
+  ],
+  "content_version": "2026-12-21.v1",
+  "rubric_version": "2026-12-21.v1",
+  "mode_contract": {
+    "learn": {
+      "label": "Belajar",
+      "goal": "Membangun pemahaman konsep baru",
+      "tutor_role": "tutor_aktif",
+      "answer_policy": "boleh_contoh_terbimbing",
+      "evidence_context": "learn"
+    },
+    "practice": {
+      "label": "Latihan",
+      "goal": "Menguji penerapan pemahaman",
+      "tutor_role": "pemberi_umpan_balik",
+      "answer_policy": "jangan_bocor_jawaban_sebelum_usaha",
+      "evidence_context": "practice"
+    },
+    "transfer": {
+      "label": "Tantangan Transfer",
+      "goal": "Menerapkan pada konteks baru",
+      "tutor_role": "pemberi_umpan_balik",
+      "answer_policy": "jangan_bocor_jawaban_sebelum_usaha",
+      "evidence_context": "transfer"
+    }
+  },
+  "transition_rules": [
+    {
+      "when": "diagnose_mastery_low",
+      "to": "learn"
+    },
+    {
+      "when": "learn_check_pass",
+      "to": "practice"
+    },
+    {
+      "when": "learn_check_fail",
+      "to": "learn"
+    },
+    {
+      "when": "practice_pass_independent",
+      "to": "transfer"
+    },
+    {
+      "when": "practice_fail_needs_help",
+      "to": "learn_remedial"
+    },
+    {
+      "when": "transfer_pass",
+      "to": "progress"
     }
   ]
 }
