@@ -347,7 +347,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       conceptValid = /(nilai tempat|ribuan|ratusan|puluhan|satuan|digit)/i.test(transferReason);
     }
     const transferValid = selectedCorrectly && reasonValid && evidenceValid && conceptValid;
-    transfer = { activity_id, indicator_id: activePracticeItem.indicator_id || transferActivity.indicator_id || null, valid: transferValid };
+    transfer = { activity_id: activePracticeItem.id, indicator_id: String(activePracticeItem.indicator_id || transferActivity.indicator_id || "unknown"), valid: transferValid };
     if (!selectedCorrectly) {
       evidenceSignal.answer_result = "incorrect";
       evidenceSignal.misconception_tag = transferActivity.misconception_map?.[selected_option] || evidenceSignal.misconception_tag;
