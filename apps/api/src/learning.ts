@@ -244,6 +244,7 @@ export async function createSession(db: D1Database, child_id: string, subject: s
     session: { ...session, session_token_hash: undefined },
     session_token: token,
     tutor_opening: buildSessionStartReply(comp),
+    current_activity: (comp as any).diagnosis?.activity || null,
     activities: ((comp as any).practice_items || []).map((item: any) => ({
       activity_id: item.id, activity_type: item.type, indicator_id: item.indicator_id, prompt: item.prompt,
     })),

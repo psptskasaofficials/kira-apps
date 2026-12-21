@@ -1097,3 +1097,13 @@ h2 { color: var(--kitapandu-navy); }
 .session-error { color:#b33; margin-top:10px; }
 .session-loading { color:#667; font-style:italic; }
 @media (max-width: 700px) { .session-msg { max-width: 100%; } .session-input-row { flex-direction: column; } }
+/* TIKET-11 interactive options */
+.session-answer { display: grid; gap: 10px; }
+.session-options { display: grid; gap: 8px; }
+.session-option { display:flex; align-items:center; gap:10px; text-align:left; padding:10px 12px; border:1px solid #d7dde5; border-radius:12px; background:#fff; cursor:pointer; }
+.session-option.selected { border-color:#2f7dd6; background:#eef6ff; }
+.session-option:disabled { opacity:.7; cursor:default; }
+.session-option-id { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:999px; background:#f3f6fa; font-weight:700; color:#334; flex:0 0 28px; }
+.session-option.selected .session-option-id { background:#2f7dd6; color:#fff; }
+.session-reason { display:grid; gap:6px; font-size:13px; color:#445; }
+.session-reason > span { font-weight:600; }

@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import FractionVisual from "./FractionVisual";
 
 type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
@@ -27,8 +27,15 @@ export default function LearningSession() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<{summary_text:string; next_step:string; level?:string} | null>(null);
+  const [activity, setActivity] = useState<any>(null);
+  const [selectedOption, setSelectedOption] = useState<string>("");
+  const [reason, setReason] = useState("");
 
-  const canSend = useMemo(() => !!sessionId && !!sessionToken && !!input.trim() && !loading && !summary, [sessionId, sessionToken, input, loading, summary]);
+  const canSend = useMemo(() => {
+    if (!sessionId || !sessionToken || loading || !!summary) return false;
+    if (activity?.options?.length) return !!selectedOption;
+    return !!input.trim();
+  }, [sessionId, sessionToken, input, loading, summary, activity, selectedOption]);
 
   async function startSession(comp: typeof COMPETENCIES[number]) {
     setError(null); setLoading(true); setSummary(null); setMessages([]); setSelected(comp);
@@ -43,23 +50,32 @@ export default function LearningSession() {
       window.localStorage.setItem("kira:session-token:" + childId, data.session_token);
       setStage(data.session.stage || "diagnose");
       setMessages([{ role: "kira", text: data.tutor_opening.reply_text }]);
+      try { localStorage.setItem("kira:session-token:" + childId, data.session_token); localStorage.setItem("kira_demo_child_id", childId); } catch {}
+      setActivity(data.current_activity || null);
+      setSelectedOption(""); setReason("");
     } catch (e: any) { setError(e.message || "Gagal memulai sesi."); }
     finally { setLoading(false); }
   }
 
   async function sendMessage() {
     if (!canSend || !sessionId || !sessionToken) return;
-    const text = input.trim(); setInput(""); setError(null); setLoading(true);
-    setMessages((m) => [...m, { role: "child", text }]);
+    const text = input.trim();
+    const chosen = activity?.options?.find((o:any)=>o.id===selectedOption);
+    const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : ""}${text ? `\nCatatan: ${text}` : ""}` : text;
+    setInput(""); setError(null); setLoading(true);
+    setMessages((m) => [...m, { role: "child", text: display }]);
     try {
       const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text }),
+        body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}) }),
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data?.error || "Gagal mengirim pesan.");
       setStage(data.stage || stage);
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
+      setSelectedOption(""); setReason("");
+      if (data.current_activity) setActivity(data.current_activity);
+      else if (chosen) setActivity(null);
     } catch (e: any) { setError(e.message || "Gagal mengirim pesan."); }
     finally { setLoading(false); }
   }
@@ -135,9 +151,39 @@ export default function LearningSession() {
           )}
 
           {!summary && (
-            <div className="session-input-row">
-              <input className="session-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="Tulis jawabanmu..." onKeyDown={(e)=>{ if(e.key==='Enter') sendMessage(); }} maxLength={1200} />
-              <button className="coach-primary" onClick={sendMessage} disabled={!canSend}>Kirim</button>
+            <div className="session-answer">
+              {activity?.options?.length > 0 && (
+                <div className="session-options" role="radiogroup" aria-label="Pilih jawaban">
+                  {activity.options.map((opt: any) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`session-option${selectedOption===opt.id ? " selected" : ""}`}
+                      aria-pressed={selectedOption===opt.id}
+                      onClick={()=>setSelectedOption(opt.id)}
+                      disabled={loading}
+                    >
+                      <span className="session-option-id">{opt.id}</span>
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {activity?.ask_reason && activity?.options?.length > 0 && (
+                <label className="session-reason">
+                  <span>{activity.reason_prompt || "Kenapa kamu memilih itu?"}</span>
+                  <input className="session-input" value={reason} onChange={(e)=>setReason(e.target.value)} placeholder="Tulis alasan singkatmu..." maxLength={400} disabled={loading} />
+                </label>
+              )}
+              <div className="session-input-row">
+                {!activity?.options?.length && (
+                  <input className="session-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="Tulis jawabanmu..." onKeyDown={(e)=>{ if(e.key==='Enter') sendMessage(); }} maxLength={1200} />
+                )}
+                {activity?.options?.length > 0 && !activity?.ask_reason && (
+                  <input className="session-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="Catatan (opsional)..." onKeyDown={(e)=>{ if(e.key==='Enter') sendMessage(); }} maxLength={400} />
+                )}
+                <button className="coach-primary" onClick={sendMessage} disabled={!canSend}>Kirim</button>
+              </div>
             </div>
           )}
           {error && <p className="session-error">{error}</p>}

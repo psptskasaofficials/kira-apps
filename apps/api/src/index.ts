@@ -146,7 +146,12 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   try { body = await readJson(request); } catch { return json({ error: "Format permintaan tidak valid." }, 400, cors); }
   const child_id = typeof body?.child_id === "string" ? body.child_id.trim() : "";
   const session_token = typeof body?.session_token === "string" ? body.session_token : (request.headers.get("x-session-token") ?? "");
-  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  const rawMessage = typeof body?.message === "string" ? body.message.trim() : "";
+  const selected_option = typeof body?.selected_option === "string" ? body.selected_option.trim().toUpperCase() : "";
+  const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+  const message = selected_option
+    ? `Pilihan saya: ${selected_option}${reason ? `. Alasan: ${reason}` : ""}${rawMessage ? `. Catatan: ${rawMessage}` : ""}`
+    : rawMessage;
   const activity_id = typeof body?.activity_id === "string" ? body.activity_id.trim() : undefined;
   if (!child_id) return json({ error: "child_id wajib." }, 400, cors);
   if (!session_token) return json({ error: "session_token wajib." }, 400, cors);
@@ -194,6 +199,24 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
   const transfer = validateTransferActivity(competency as any, activity_id, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
+  const diagActivity = (competency as any)?.diagnosis?.activity;
+  if (selected_option && diagActivity?.options) {
+    const opt = (diagActivity.options || []).find((o: any) => o.id === selected_option);
+    if (opt) {
+      evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
+      if (selected_option === diagActivity.correct_option) {
+        evidenceSignal.answer_result = reason && reason.length > 10 ? "correct" : "partial";
+        evidenceSignal.reasoning_quality = reason && reason.length > 15 ? "adequate" : "weak";
+        evidenceSignal.evidence_quality = reason ? "weak" : "none";
+        evidenceSignal.misconception_tag = null;
+      } else {
+        evidenceSignal.answer_result = "incorrect";
+        evidenceSignal.misconception_tag = (diagActivity.misconception_map || {})[selected_option] || evidenceSignal.misconception_tag;
+        evidenceSignal.reasoning_quality = reason ? "weak" : "none";
+        evidenceSignal.evidence_quality = reason ? "weak" : "none";
+      }
+    }
+  }
   if (transfer?.valid) {
     evidenceSignal.indicator_id = transfer.indicator_id;
     evidenceSignal.answer_result = "correct";
