@@ -42,19 +42,19 @@ function isSafeImageUrl(value: string): boolean {
 }
 
 function isApprovedMedia(value: StimulusMediaAsset | null | undefined): value is StimulusMediaAsset {
-  if (!value || value.kind !== "image" || value.review_status !== "approved") return false;
-  if (!value.alt?.trim() || !isSafeImageUrl(value.url)) return false;
+  if (!value || typeof value !== "object" || value.kind !== "image" || value.review_status !== "approved") return false;
+  if (typeof value.url !== "string" || typeof value.alt !== "string" || !value.alt.trim() || !isSafeImageUrl(value.url)) return false;
   if (value.origin === "curated_source") {
-    return !!value.source?.title?.trim()
-      && !!value.source.url?.startsWith("https://")
-      && !!value.source.license?.trim()
-      && !!value.source.attribution?.trim();
+    return typeof value.source?.title === "string" && !!value.source.title.trim()
+      && typeof value.source.url === "string" && value.source.url.startsWith("https://")
+      && typeof value.source.license === "string" && !!value.source.license.trim()
+      && typeof value.source.attribution === "string" && !!value.source.attribution.trim();
   }
   if (value.origin === "ai_generated") {
-    return !!value.generation?.prompt?.trim()
-      && !!value.generation.model?.trim()
-      && !!value.generation.reviewed_by?.trim()
-      && !!value.generation.reviewed_at?.trim();
+    return typeof value.generation?.prompt === "string" && !!value.generation.prompt.trim()
+      && typeof value.generation.model === "string" && !!value.generation.model.trim()
+      && typeof value.generation.reviewed_by === "string" && !!value.generation.reviewed_by.trim()
+      && typeof value.generation.reviewed_at === "string" && !!value.generation.reviewed_at.trim();
   }
   return false;
 }
