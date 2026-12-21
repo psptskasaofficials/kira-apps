@@ -297,7 +297,7 @@ export default function App() {
                 <div><span className="coach-mini-icon"><Compass size={18} /></span><strong>Menemukan arah</strong><p>Kita mengenali tujuan dan kebutuhanmu.</p></div>
                 <div><span className="coach-mini-icon"><Sparkles size={18} /></span><strong>Melangkah bersama</strong><p>Kita pilih langkah kecil yang bisa dicoba.</p></div>
               </div>
-              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); setCoachStep(0); setCoachAnswer(""); setCoachNextStep(""); }}>Ã¢â€ Â Kembali ke Beranda</button>
+              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); setCoachStep(0); setCoachAnswer(""); setCoachNextStep(""); setCoachChatMessages([]); setCoachChatInput(""); setCoachChatError(""); setCoachChatReady(false); }}>Ã¢â€ Â Kembali ke Beranda</button>
             </section>
           ) : active === "Beranda" ? (
           <>
