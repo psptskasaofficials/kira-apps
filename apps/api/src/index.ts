@@ -70,6 +70,30 @@ function containsContactDetails(value: string): boolean {
   return hasPiiRisk(value);
 }
 
+function hasTextualEvidence(evidence: string, sourceText: string, activity: any): boolean {
+  const stopWords = new Set(["yang", "dan", "di", "ke", "dari", "itu", "ini", "atau", "agar", "untuk", "pada", "dengan", "setelah", "setiap", "juga", "adalah", "sebagai", "tentang", "paragraf", "kalimat", "bukti", "jawaban", "saya", "aku", "menurut"]);
+  const tokens = (value: string) => value.toLowerCase().normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim().split(/\\s+/)
+    .filter((word) => word.length > 2 && !stopWords.has(word));
+  const evidenceTokens = tokens(evidence);
+  if (evidenceTokens.length < 3) return false;
+  const evidenceSet = new Set(evidenceTokens.join(" "));
+  const sourceParts = [
+    ...sourceText.split(/[.!?;]+/),
+    ...((activity?.options || []).filter((option: any) => option.id !== activity.correct_option).map((option: any) => option.label || "")),
+  ];
+  return sourceParts.some((part) => {
+    const sourceTokens = tokens(part);
+    for (let i = 0; i <= sourceTokens.length - 3; i++) {
+      const phrase = sourceTokens.slice(i, i + 3).join(" ");
+      if (evidenceSet.has(phrase)) return true;
+    }
+    return false;
+  });
+}
+
 async function readJson(request: Request): Promise<any> {
   const raw = await request.text();
   if (raw.length > 12_000) throw new Error("too_large");
@@ -257,7 +281,22 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
   const transfer = validateTransferActivity(competency as any, activity_id, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
-  if (selected_option && diagActivity?.options) {
+  const learnStimulusText = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "stimulus")?.text || "";
+  const evidenceSourceText = [activePracticeItem?.prompt || "", learnStimulusText].filter(Boolean).join(" ");
+  const evidenceRequired = session.subject === "bahasa_indonesia"
+    && !!diagActivity?.ask_reason
+    && /bukti|kalimat|teks/i.test(String(diagActivity.reason_prompt || ""));
+  const evidenceText = [reason, rawMessage].filter(Boolean).join(" ");
+  const evidenceProvided = evidenceRequired && hasTextualEvidence(evidenceText, evidenceSourceText, diagActivity);
+  const selectedAnswerIsCorrect = !!selected_option && !!diagActivity?.correct_option && selected_option === diagActivity.correct_option;
+  const needsTextEvidence = evidenceRequired && (selectedAnswerIsCorrect || (!selected_option && !matching_answer));
+  if (needsTextEvidence && !evidenceProvided) {
+    evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
+    evidenceSignal.answer_result = "partial";
+    evidenceSignal.reasoning_quality = evidenceText ? "weak" : "none";
+    evidenceSignal.evidence_quality = "none";
+    evidenceSignal.misconception_tag = "jawaban_tanpa_bukti";
+  } else if (selected_option && diagActivity?.options) {
     const opt = (diagActivity.options || []).find((o: any) => o.id === selected_option);
     if (opt) {
       evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
@@ -336,6 +375,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     replyText = ar === "correct"
       ? `${ack} Sekarang coba ini: ${nextPrompt}`
       : `${ack} ${nextPrompt}`;
+  }
+
+  if (needsTextEvidence && !evidenceProvided) {
+    replyText = "Sebelum kita memastikan jawabanmu, tunjukkan satu kalimat dari paragraf yang mendukung pilihanmu. Kalimat mana yang kamu pilih?";
   }
 
   // Detect difficulty and attach curated support material (no AI-generated content)
