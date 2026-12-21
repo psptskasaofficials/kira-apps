@@ -62,7 +62,7 @@ export function hasPiiRisk(text = "") {
 
 export function enforceTutorResponse(input: any, stage: Stage, childMessage = "", competencyTitle = ""): { value: TutorResponse; usedFallback: boolean; softFixed: boolean } {
   const fallback = (): TutorResponse => {
-    const fixedMindset = /\\b(aku|saya)\\s+(bodoh|gagal|nggak bisa|enggak bisa|tidak bisa|memang tidak mampu|memang nggak mampu)\\b|\\b(aku|saya)\\s+(payah|nggak pintar|tidak pintar)\\b/i.test(childMessage);
+    const fixedMindset = /\b(aku|saya)\s+(bodoh|gagal|nggak bisa|enggak bisa|tidak bisa|memang tidak mampu|memang nggak mampu)\b|\b(aku|saya)\s+(payah|nggak pintar|tidak pintar)\b/i.test(childMessage);
     if (fixedMindset) {
       const topic = competencyTitle ? ` pada ${competencyTitle.toLowerCase()}` : "";
       return {
