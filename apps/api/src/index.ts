@@ -340,16 +340,16 @@ export default {
       if (request.method === "POST" && url.pathname === "/v1/learning/sessions/start") {
         return await handleStartSession(request, env, cors);
       }
-      const mMsg = url.pathname.match(/^\\/v1\\/learning\\/sessions\\/([^/]+)\\/message$/);
+      const mMsg = url.pathname.match(/^\/v1\/learning\/sessions\/([^/]+)\/message$/);
       if (request.method === "POST" && mMsg) {
         return await handleSessionMessage(request, env, cors, decodeURIComponent(mMsg[1]));
       }
-      const mDone = url.pathname.match(/^\\/v1\\/learning\\/sessions\\/([^/]+)\\/complete$/);
+      const mDone = url.pathname.match(/^\/v1\/learning\/sessions\/([^/]+)\/complete$/);
       if (request.method === "POST" && mDone) {
         return await handleCompleteSession(request, env, cors, decodeURIComponent(mDone[1]));
       }
 
-      const mProg = url.pathname.match(/^\\/v1\\/children\\/([^/]+)\\/progress\\/summary$/);
+      const mProg = url.pathname.match(/^\/v1\/children\/([^/]+)\/progress\/summary$/);
       if (request.method === "GET" && mProg) {
         if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
         if (isRateLimited(`progress:${getIp(request)}`)) return json({ error: "Terlalu banyak permintaan progres. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
