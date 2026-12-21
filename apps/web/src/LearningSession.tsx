@@ -195,7 +195,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           )}
 
           {!summary && (
-            <div className="session-answer">
+            <div className="session-answer" key={activity?.activity_id || "no-activity"}>
               {activity?.context && (
                 <div style={{background:'#fff', border:'1px solid #d1fae5', borderRadius:12, padding:'12px 14px', marginBottom:8, fontSize:14, color:'#111827', lineHeight:1.7}}>
                   <strong style={{display:'block', marginBottom:5}}>Bacaan / situasi soal</strong>
