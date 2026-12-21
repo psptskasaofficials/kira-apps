@@ -277,7 +277,8 @@ export function validateTransferActivity(competency: Competency, activityId: str
   let correct = false;
   if ((competency as any).subject === "math") {
     correct = /1\s*\/\s*8/.test(t) && hasAny(t, ["lebih kecil","lebih sedikit","lebih kecil daripada"]) &&
-      (hasAny(t, ["1/2","setengah"]) || /1\s*\/\s*2/.test(t));
+      (hasAny(t, ["1/2","setengah"]) || /1\s*\/\s*2/.test(t)) &&
+      hasAny(t, ["karena","sebab","potongan","dibagi","bagian"]);
   } else {
     correct = hasAny(t, ["menyiram tanaman","membersihkan daun","memberi pupuk","merapikan tempat tidur","menata buku"]) &&
       hasAny(t, ["kalimat","bukti","karena","menunjukkan"]);
