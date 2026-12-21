@@ -196,7 +196,13 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
 
           {!summary && (
             <div className="session-answer">
-              {activity?.prompt && !activity?.options?.length && (
+              {activity?.context && (
+                <div style={{background:'#fff', border:'1px solid #d1fae5', borderRadius:12, padding:'12px 14px', marginBottom:8, fontSize:14, color:'#111827', lineHeight:1.7}}>
+                  <strong style={{display:'block', marginBottom:5}}>Bacaan / situasi soal</strong>
+                  {activity.context}
+                </div>
+              )}
+              {activity?.prompt && (
                 <div style={{background:'#fff', border:'1px solid #e5e7eb', borderRadius:12, padding:'10px 12px', marginBottom:8, fontSize:14, color:'#111827'}}>
                   <strong>Pertanyaan:</strong> {activity.prompt}
                 </div>
