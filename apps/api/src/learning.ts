@@ -92,7 +92,7 @@ export function enforceTutorResponse(input: any, stage: Stage, childMessage = ""
 
   let softFixed = false;
   // Deterministic fixed-mindset safeguard: do not rely on prompt compliance alone.
-  const fixedMindset = /\\b(aku|saya)\\s+(bodoh|gagal|nggak bisa|enggak bisa|tidak bisa|memang tidak mampu|memang nggak mampu)\\b|\\b(aku|saya)\\s+(payah|nggak pintar|tidak pintar)\\b/i.test(childMessage);
+  const fixedMindset = /\b(aku|saya)\s+(bodoh|gagal|nggak bisa|enggak bisa|tidak bisa|memang tidak mampu|memang nggak mampu)\b|\b(aku|saya)\s+(payah|nggak pintar|tidak pintar)\b/i.test(childMessage);
   if (fixedMindset) {
     const topic = competencyTitle ? ` pada ${competencyTitle.toLowerCase()}` : "";
     reply = `Kamu tidak bodoh atau gagal. Kamu sedang menemui bagian yang belum kamu pahami, dan itu bisa dipelajari sedikit demi sedikit${topic}. Kita mulai dari satu langkah kecil: A) melihat contoh, B) mencoba satu bagian dulu, atau C) meminta petunjuk kecil. Mana yang ingin kamu coba dulu?`;
