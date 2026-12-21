@@ -2,7 +2,7 @@ import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
-  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns,
 } from "./learning";
 
 interface Env {
@@ -133,6 +133,7 @@ async function handleStartSession(request: Request, env: Env, cors: Headers): Pr
   const competency_id = typeof body?.competency_id === "string" ? body.competency_id.trim() : "";
   if (!child_id || child_id.length > 80) return json({ error: "child_id wajib." }, 400, cors);
   if (!competency_id) return json({ error: "competency_id wajib." }, 400, cors);
+  await cleanupConversationTurns(env.DB);
   const result = await createSession(env.DB, child_id, subject, competency_id);
   if ("error" in result) return json({ error: result.error }, result.status, cors);
   return json(result.body, 201, cors);
@@ -203,12 +204,14 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const finalResponse = { ...enforced.value, evidence_signal: evidenceSignal };
 
   await saveTurn(env.DB, session.id, child_id, "kira", finalResponse.reply_text);
+  await cleanupConversationTurns(env.DB, session.id);
   await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
 
   return json({
     session_id: session.id,
     stage: session.stage,
     reply: finalResponse,
+    ai_suggestion_review_required: true,
     activity_validation: activity_id ? { valid_transfer: !!transfer?.valid } : null,
     guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },
   }, 200, cors);
@@ -244,6 +247,7 @@ async function handleCompleteSession(request: Request, env: Env, cors: Headers, 
   await saveMemory(env.DB, child_id, session.competency_id, next_step, { last_summary: summary_text, level: mastery.level });
   await env.DB.prepare(`UPDATE learning_sessions SET status='completed', stage='progress', completed_at=?1, summary_text=?2 WHERE id=?3 AND child_id=?4`)
     .bind(ended_at, summary_text, session.id, child_id).run();
+  await cleanupConversationTurns(env.DB);
 
   return json({ session_id: session.id, status: "completed", stage: "progress", summary_text, next_step, mastery }, 200, cors);
 }
@@ -279,8 +283,14 @@ export default {
     const mProg = url.pathname.match(/^\/v1\/children\/([^/]+)\/progress\/summary$/);
     if (request.method === "GET" && mProg) {
       if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
+      if (isRateLimited(`progress:${getIp(request)}`)) return json({ error: "Terlalu banyak permintaan progres. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
       const childId = decodeURIComponent(mProg[1]);
-      if (!childId) return json({ error: "child_id wajib" }, 400, cors);
+      if (!childId || childId.length > 80) return json({ error: "child_id wajib" }, 400, cors);
+      const sessionToken = request.headers.get("x-session-token") || url.searchParams.get("token") || "";
+      if (!sessionToken || sessionToken.length > 200) return json({ error: "Token sesi wajib untuk melihat progres." }, 401, cors);
+      const tokenHash = await sha256Hex(sessionToken);
+      const ownedSession = await env.DB.prepare(`SELECT id FROM learning_sessions WHERE child_id=?1 AND session_token_hash=?2 LIMIT 1`).bind(childId, tokenHash).first<{id:string}>();
+      if (!ownedSession) return json({ error: "Token sesi tidak valid untuk profil anak ini." }, 403, cors);
       const data = await getProgressSummary(env.DB, childId);
       return json(data, 200, cors);
     }
