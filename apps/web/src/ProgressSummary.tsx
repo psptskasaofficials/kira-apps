@@ -1,6 +1,9 @@
 ﻿import { useEffect, useState } from "react";
 
-const API_URL = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "https://kira-api-preview.psptskasa-officials.workers.dev";
+const RAW_API = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "";
+const API_URL = RAW_API && !RAW_API.includes("feat-kira-response-playground-kira-api-preview")
+  ? RAW_API
+  : "https://kira-api-preview.psptskasa-officials.workers.dev";
 const CHILD_ID = "demo_child_sd4"; // TIKET-09
 
 const LEVEL_LABEL: Record<string,string> = {
@@ -124,5 +127,6 @@ export default function ProgressSummary() {
     </section>
   );
 }
+
 
 
