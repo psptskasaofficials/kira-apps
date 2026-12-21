@@ -1,5 +1,5 @@
 ﻿import { useMemo, useState } from "react";
-import { Search, BookOpen, Brain, GraduationCap, X } from "lucide-react";
+import { Search, BookOpen, Brain, GraduationCap, X, ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import MathText from "./MathText";
 import StimulusMedia from "./StimulusMedia";
 import KiraAvatar from "./KiraAvatar";
@@ -218,15 +218,15 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           <div className="session-meta">
             <div><span className="session-pill">{selected?.label}</span><span className="session-pill stage">{STAGE_LABEL[stage]}</span><span style={{marginLeft:8,fontSize:12,color:'#4b5563'}}>{MODE_DESC[mode] || ''}</span></div>
             <div className="session-meta-actions">
-              <button className="session-link" onClick={reset}>Ganti topik</button>
-              {!summary && <button className="session-link" onClick={completeSession} disabled={loading}>Selesaikan sesi</button>}
+              <button className="session-link" onClick={reset}><ArrowLeft size={15} /> Ganti topik</button>
+              {!summary && <button className="session-link" onClick={completeSession} disabled={loading}><CheckCircle2 size={15} /> Selesaikan sesi</button>}
             </div>
           </div>
 
           {mode === 'learn' && learnContent && (
             <div style={{background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:14, padding:16, marginBottom:12}}>
               <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>Materi belajar · pahami dulu sebelum menjawab</div>
-              {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:10}}><strong>Tujuan belajar:</strong> {learnContent.objective}</div>}
+              {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:10}}><strong>Tujuan belajar:</strong> <MathText text={String(learnContent.objective)} /></div>}
               <div style={{background:'#fff', borderRadius:10, padding:12, marginBottom:10}}>
                 <div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Cerita / konteks</div>
                 <div style={{fontSize:14, color:'#111827', lineHeight:1.7}}><MathText text={String(learnContent.stimulus || 'Perhatikan materi berikut.')} /></div>
@@ -245,10 +245,10 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           {supportMaterial && (
             <div style={{background:'#fff7ed', border:'1px solid #fed7aa', borderRadius:14, padding:14, marginBottom:12}}>
               <div style={{fontSize:12, fontWeight:700, color:'#c2410c', marginBottom:6}}>Bantuan visual / penjelasan</div>
-              {supportMaterial.explanation && <div style={{fontSize:14, color:'#7c2d12', lineHeight:1.7, marginBottom:8}}>{supportMaterial.explanation}</div>}
-              {supportMaterial.example && <div style={{background:'#fff', borderRadius:10, padding:10, fontSize:13, color:'#374151', lineHeight:1.7, marginBottom:8}}><strong>Contoh:</strong> {String(supportMaterial.example).replace(/^Contoh:\s*/i,'')}</div>}
+              {supportMaterial.explanation && <div style={{fontSize:14, color:'#7c2d12', lineHeight:1.7, marginBottom:8}}><MathText text={String(supportMaterial.explanation)} /></div>}
+              {supportMaterial.example && <div style={{background:'#fff', borderRadius:10, padding:10, fontSize:13, color:'#374151', lineHeight:1.7, marginBottom:8}}><strong>Contoh:</strong> <MathText text={String(supportMaterial.example).replace(/^Contoh:\s*/i,'')} /></div>}
               {supportMaterial.visual && <StimulusMedia visualId={supportMaterial.visual} competencyId={selected?.id ?? null} mode={mode} />}
-              {supportMaterial.prompt_hint && <div style={{fontSize:12, color:'#9a3412', marginTop:8}}>{supportMaterial.prompt_hint}</div>}
+              {supportMaterial.prompt_hint && <div style={{fontSize:12, color:'#9a3412', marginTop:8}}><MathText text={String(supportMaterial.prompt_hint)} /></div>}
             </div>
           )}          <div className="session-chat" aria-live="polite">
             {messages.map((m, i) => (
@@ -263,8 +263,8 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           {summary && (
             <div className="session-summary">
               <strong>Ringkasan belajar</strong>
-              <p>{summary.summary_text}</p>
-              <p><b>Langkah berikutnya:</b> {summary.next_step}</p>
+              <p><MathText text={summary.summary_text} /></p>
+              <p><b>Langkah berikutnya:</b> <MathText text={summary.next_step} /></p>
               <button className="coach-primary" onClick={reset}>Pilih topik lain</button>
             </div>
           )}
@@ -325,7 +325,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                 {activity?.options?.length > 0 && !activity?.ask_reason && activity?.type !== "matching" && (
                   <input className="session-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="Catatan (opsional)..." onKeyDown={(e)=>{ if(e.key==='Enter') sendMessage(); }} maxLength={400} />
                 )}
-                <button className="coach-primary" onClick={sendMessage} disabled={!canSend}>Kirim</button>
+                <button className="coach-primary" onClick={sendMessage} disabled={!canSend}><Send size={16} /> Kirim</button>
               </div>
             </div>
           )}
