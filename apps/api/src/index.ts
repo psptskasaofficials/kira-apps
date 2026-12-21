@@ -177,7 +177,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   try {
     const result = await env.AI.run(MODEL, {
       messages: buildLearningMessages({ competency: competency as any, session, message, recentTurns, mastery, memory }),
-      max_completion_tokens: 320,
+      max_completion_tokens: 420,
       temperature: 0.4,
       chat_template_kwargs: { enable_thinking: false },
     } as any);

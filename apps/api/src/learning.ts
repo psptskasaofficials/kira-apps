@@ -414,6 +414,7 @@ export function buildLearningMessages(args: {
     "Jika jawaban anak salah/miskonsepsi: apresiasi usahanya, jelaskan mengapa pemikirannya masuk akal, lalu arahkan dengan contoh konkret tanpa memvonis, lalu 1 pertanyaan pancingan.",
     "Jika jawaban anak benar tapi alasannya lemah: apresiasi, minta alasan/bukti dengan pilihan atau panduan konkret.",
     "Jangan memberi jawaban final saat diagnose/practice. Coaching dulu, minta bukti/alasan.",
+    "Jika konteks aktivitas sudah menyediakan pilihan A/B/C di UI, JANGAN mengulang/menulis daftar opsi di teks. Cukup coaching singkat + 1 pertanyaan pemandu. Jawaban maksimal 3-4 kalimat pendek.",
     "Untuk ide pokok/teks: minta murid menunjuk bukti kalimat sebelum vonis final.",
     "Jika fixed mindset/label negatif (contoh: 'aku bodoh'): WAJIB (1) validasi emosi, (2) bantah label negatif secara eksplisit dan aman (anak tidak bodoh; ini soal proses/belum paham), (3) reframe growth mindset/proses, (4) beri 1 langkah kecil konkret, (5) tutup dengan TEPAT 1 pertanyaan sempit yang menyajikan 2-3 opsi jawaban jelas (tulis opsi A/B/C). Tetap maks 1 tanda tanya total.",
     "Kembalikan HANYA JSON valid (tanpa markdown) dengan shape:",
