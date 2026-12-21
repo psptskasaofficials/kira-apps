@@ -60,7 +60,11 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       setActivity(data.current_activity || null);
       setLearnContent(data.learn_content || null);
       setSelectedOption(""); setReason("");
-    } catch (e: any) { setError(e.message || "Gagal memulai sesi."); }
+    } catch (e: any) {
+      setSessionId(null);
+      setSessionToken(null);
+      setError(e?.name === "AbortError" ? "Memulai sesi terlalu lama. Periksa koneksi lalu coba lagi." : (e.message || "Gagal memulai sesi."));
+    }
     finally { setLoading(false); }
   }
 
@@ -90,7 +94,11 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       setSelectedOption(""); setReason("");
       if (data.current_activity) setActivity(data.current_activity);
       else if (chosen) setActivity(null);
-    } catch (e: any) { setError(e?.name === "AbortError" ? "Respons KIRA terlalu lama. Coba kirim lagi." : (e.message || "Gagal mengirim pesan.")); }
+    } catch (e: any) {
+      setMessages((m) => m.slice(0, -1));
+      setInput(text);
+      setError(e?.name === "AbortError" ? "Respons KIRA terlalu lama. Jawabanmu tetap tersedia untuk dikirim ulang." : (e.message || "Gagal mengirim pesan. Jawabanmu tetap tersedia untuk dikirim ulang."));
+    }
     finally { setLoading(false); }
   }
 
@@ -249,9 +257,9 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
               </div>
             </div>
           )}
-          {error && <p className="session-error">{error}</p>}
         </div>
       )}
+      {error && <p className="session-error" role="alert">{error}</p>}
     </section>
   );
 }
