@@ -171,7 +171,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
             <div style={{background:'#fff7ed', border:'1px solid #fed7aa', borderRadius:14, padding:14, marginBottom:12}}>
               <div style={{fontSize:12, fontWeight:700, color:'#c2410c', marginBottom:6}}>💡 Bantuan visual / penjelasan</div>
               {supportMaterial.explanation && <div style={{fontSize:14, color:'#7c2d12', lineHeight:1.7, marginBottom:8}}>{supportMaterial.explanation}</div>}
-              {supportMaterial.example && <div style={{background:'#fff', borderRadius:10, padding:10, fontSize:13, color:'#374151', lineHeight:1.7, marginBottom:8}}><strong>Contoh:</strong> {supportMaterial.example}</div>}
+              {supportMaterial.example && <div style={{background:'#fff', borderRadius:10, padding:10, fontSize:13, color:'#374151', lineHeight:1.7, marginBottom:8}}><strong>Contoh:</strong> {String(supportMaterial.example).replace(/^Contoh:\s*/i,'')}</div>}
               {supportMaterial.visual && <StimulusMedia visualId={supportMaterial.visual} competencyId={selected?.id ?? null} />}
               {supportMaterial.prompt_hint && <div style={{fontSize:12, color:'#9a3412', marginTop:8}}>{supportMaterial.prompt_hint}</div>}
             </div>

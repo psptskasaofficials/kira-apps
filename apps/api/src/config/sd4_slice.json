@@ -81,7 +81,7 @@
             "prompt": "Sekarang coba satu lagi: mana yang lebih besar, 1/3 atau 1/6?",
             "activity": {
               "type": "multiple_choice_reason",
-              "prompt": "Mana yang lebih besar?",
+              "prompt": "Mana yang lebih besar, 1/3 atau 1/6?",
               "options": [
                 {
                   "id": "A",
@@ -116,7 +116,7 @@
         ],
         "activity": {
           "type": "multiple_choice_reason",
-          "prompt": "Mana yang lebih besar?",
+          "prompt": "Mana yang lebih besar, 1/2 atau 1/4?",
           "options": [
             {
               "id": "A",
@@ -160,18 +160,18 @@
           "id": "prac_math_frac_1",
           "type": "practice",
           "indicator_id": "I2",
-          "prompt": "Ada dua cokelat yang sama besar. Cokelat A dipotong 3 bagian sama, kamu dapat 1/3. Cokelat B dipotong 6 bagian sama, kamu dapat 1/6. Mana yang lebih besar, dan kenapa?",
+          "prompt": "Ada dua cokelat yang sama besar. Cokelat A dipotong 3 bagian sama, kamu dapat 1/3. Cokelat B dipotong 6 bagian sama, kamu dapat 1/6. Mana yang lebih besar?",
           "activity": {
             "type": "multiple_choice_reason",
             "prompt": "Mana yang lebih besar, 1/3 atau 1/6?",
             "options": [
               {
                 "id": "A",
-                "label": "1/3 (cokelat A)"
+                "label": "1/3"
               },
               {
                 "id": "B",
-                "label": "1/6 (cokelat B)"
+                "label": "1/6"
               },
               {
                 "id": "C",
@@ -180,7 +180,7 @@
             ],
             "correct_option": "A",
             "ask_reason": true,
-            "reason_prompt": "Kenapa? (singkat saja)",
+            "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
             "misconception_map": {
               "B": "denominator_bigger_means_bigger",
               "C": "equal_fraction_misconception"
@@ -195,7 +195,34 @@
           "id": "prac_math_frac_2",
           "type": "transfer",
           "indicator_id": "I4",
-          "prompt": "Satu lagi: mana yang lebih kecil, 1/2 atau 1/8?"
+          "prompt": "Satu pizza dipotong 2 bagian sama besar (kamu dapat 1/2). Pizza yang sama dipotong 8 bagian sama besar (kamu dapat 1/8). Mana yang lebih kecil?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Mana yang lebih kecil, 1/2 atau 1/8?",
+            "options": [
+              {
+                "id": "A",
+                "label": "1/2"
+              },
+              {
+                "id": "B",
+                "label": "1/8"
+              },
+              {
+                "id": "C",
+                "label": "Sama besar"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
+            "misconception_map": {
+              "A": "denominator_bigger_means_bigger"
+            },
+            "indicator_id": "I4",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+            "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+          }
         }
       ],
       "tutor_guardrails": {
@@ -500,13 +527,69 @@
           "id": "prac_bi_mainidea_1",
           "type": "practice",
           "indicator_id": "I1",
-          "prompt": "Baca paragraf ini: \"Pagi hari Siti menyiram tanaman di halaman. Ia juga membersihkan daun kering yang jatuh. Setelah itu, Siti memberi pupuk agar tanamannya tumbuh subur.\" Menurutmu, apa ide pokok paragraf itu?"
+          "prompt": "Baca paragraf ini: \"Pagi hari Siti menyiram tanaman di halaman. Ia juga membersihkan daun kering yang jatuh. Setelah itu, Siti memberi pupuk agar tanamannya tumbuh subur.\" Apa ide pokok paragraf itu?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Apa ide pokok paragraf tentang Siti?",
+            "options": [
+              {
+                "id": "A",
+                "label": "Siti menyiram tanaman di halaman."
+              },
+              {
+                "id": "B",
+                "label": "Siti merawat tanaman di halaman."
+              },
+              {
+                "id": "C",
+                "label": "Siti memberi pupuk agar tanamannya subur."
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Kalimat mana yang jadi bukti jawabanmu? (singkat saja)",
+            "misconception_map": {
+              "A": "memilih_detail_sebagai_ide_pokok",
+              "C": "memilih_detail_sebagai_ide_pokok"
+            },
+            "indicator_id": "I1",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+            "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+          }
         },
         {
           "id": "prac_bi_mainidea_2",
           "type": "transfer",
           "indicator_id": "I3",
-          "prompt": "Kalimat mana yang paling membantu jadi bukti ide pokok paragraf tentang Siti tadi?"
+          "prompt": "Kalimat mana yang paling membantu jadi bukti ide pokok paragraf tentang Siti tadi?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Mana bukti yang paling mendukung ide pokok \"Siti merawat tanaman di halaman\"?",
+            "options": [
+              {
+                "id": "A",
+                "label": "Siti menyiram tanaman."
+              },
+              {
+                "id": "B",
+                "label": "Siti memberi pupuk agar tanaman subur."
+              },
+              {
+                "id": "C",
+                "label": "Semua kalimat menunjukkan Siti merawat tanaman."
+              }
+            ],
+            "correct_option": "C",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa itu jadi bukti? (singkat saja)",
+            "misconception_map": {
+              "A": "memilih_detail_sebagai_ide_pokok",
+              "B": "memilih_detail_sebagai_ide_pokok"
+            },
+            "indicator_id": "I3",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+            "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+          }
         }
       ],
       "tutor_guardrails": {
