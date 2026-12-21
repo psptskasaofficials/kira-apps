@@ -70,7 +70,7 @@ function containsContactDetails(value: string): boolean {
   return hasPiiRisk(value);
 }
 
-function hasTextualEvidence(evidence: string, sourceText: string, activity: any): boolean {
+function hasTextualEvidence(evidence: string, sourceText: string): boolean {
   const stopWords = new Set(["yang", "dan", "di", "ke", "dari", "itu", "ini", "atau", "agar", "untuk", "pada", "dengan", "setelah", "setiap", "juga", "adalah", "sebagai", "tentang", "paragraf", "kalimat", "bukti", "jawaban", "saya", "aku", "menurut"]);
   const tokens = (value: string) => value.toLowerCase().normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -286,8 +286,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     || (diagActivity?.ask_reason === true && /bukti|kalimat|teks/i.test(String(diagActivity.reason_prompt || "")))
   );
   const evidenceText = [reason, rawMessage].filter(Boolean).join(" ");
-  const evidenceProvided = evidenceRequired && hasTextualEvidence(evidenceText, evidenceSourceText, diagActivity);
-  const selectedAnswerIsCorrect = !!selected_option && !!diagActivity?.correct_option && selected_option === diagActivity.correct_option;
+  const evidenceProvided = evidenceRequired && hasTextualEvidence(evidenceText, evidenceSourceText);
   const needsTextEvidence = evidenceRequired && !matching_answer;
   if (needsTextEvidence && !evidenceProvided) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
