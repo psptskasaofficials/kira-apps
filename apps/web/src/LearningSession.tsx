@@ -1,4 +1,6 @@
 ﻿import { useMemo, useState } from "react";
+import { Search, BookOpen, Brain, GraduationCap, X } from "lucide-react";
+import MathText from "./MathText";
 import StimulusMedia from "./StimulusMedia";
 import KiraAvatar from "./KiraAvatar";
 
@@ -10,10 +12,10 @@ const RAW_API = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.repla
 const API_URL = RAW_API || "https://feat-kira-response-playground-kira-api-preview.psptskasa-officials.workers.dev";
 
 const COMPETENCIES = [
-  { id: "math_sd4_fractions_meaning_compare", subject: "math", label: "Matematika", title: "Pecahan: makna dan perbandingan", desc: "Memahami arti pecahan dan membandingkan pecahan sederhana." },
-  { id: "math_sd4_place_value_10000", subject: "math", label: "Matematika", title: "Bilangan sampai 10.000", desc: "Memahami nilai tempat, membandingkan, dan menguraikan bilangan." },
-  { id: "bi_sd4_main_idea", subject: "bahasa_indonesia", label: "Bahasa Indonesia", title: "Ide pokok paragraf", desc: "Menemukan ide pokok dengan bukti kalimat dalam teks." },
-  { id: "bi_sd4_sequence_events", subject: "bahasa_indonesia", label: "Bahasa Indonesia", title: "Urutan peristiwa dalam teks", desc: "Memahami urutan peristiwa dan penanda waktu dengan bukti teks." },
+  { id: "math_sd4_fractions_meaning_compare", grade: "SD Kelas 4", subject: "math", label: "Matematika", title: "Pecahan: makna dan perbandingan", desc: "Memahami arti pecahan dan membandingkan pecahan sederhana." },
+  { id: "math_sd4_place_value_10000", grade: "SD Kelas 4", subject: "math", label: "Matematika", title: "Bilangan sampai 10.000", desc: "Memahami nilai tempat, membandingkan, dan menguraikan bilangan." },
+  { id: "bi_sd4_main_idea", grade: "SD Kelas 4", subject: "bahasa_indonesia", label: "Bahasa Indonesia", title: "Ide pokok paragraf", desc: "Menemukan ide pokok dengan bukti kalimat dalam teks." },
+  { id: "bi_sd4_sequence_events", grade: "SD Kelas 4", subject: "bahasa_indonesia", label: "Bahasa Indonesia", title: "Urutan peristiwa dalam teks", desc: "Memahami urutan peristiwa dan penanda waktu dengan bukti teks." },
 ];
 
 const STAGE_LABEL: Record<Stage, string> = { diagnose: "Belajar", focus: "Belajar", learn: "Belajar", practice: "Latihan", progress: "Selesai" };
@@ -37,6 +39,22 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [reason, setReason] = useState("");
   const [matchingAnswers, setMatchingAnswers] = useState<Record<string,string>>({});
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const visibleCompetencies = useMemo(() => {
+    const q = searchQuery.trim().toLocaleLowerCase("id");
+    return COMPETENCIES.filter((item) => !q || [item.grade, item.label, item.title, item.desc].some((value) => value.toLocaleLowerCase("id").includes(q)));
+  }, [searchQuery]);
+  const groupedCompetencies = useMemo(() => {
+    const groups = new Map<string, Map<string, typeof COMPETENCIES>>();
+    for (const item of visibleCompetencies) {
+      if (!groups.has(item.grade)) groups.set(item.grade, new Map());
+      const subjects = groups.get(item.grade)!;
+      if (!subjects.has(item.label)) subjects.set(item.label, []);
+      subjects.get(item.label)!.push(item);
+    }
+    return [...groups.entries()];
+  }, [visibleCompetencies]);
 
   const canSend = useMemo(() => {
     if (!sessionId || !sessionToken || loading || !!summary) return false;
@@ -154,20 +172,45 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       </div>
 
       {!sessionId && (
-        <div className="session-cards">
-          {COMPETENCIES.map((c) => (
-            <div key={c.id} className="session-card" style={{cursor:'default'}}>
-              <span className="session-card-subject">{c.label} - SD Kelas 4</span>
-              <strong>{c.title}</strong>
-              <p>{c.desc}</p>
-              <div style={{marginTop:10}}>
-                <button className="session-card-cta" style={{border: initialMode==='learn'?'1px solid #bfdbfe':'1px solid #bbf7d0', background: initialMode==='learn'?'#eff6ff':'#f0fdf4', color: initialMode==='learn'?'#1d4ed8':'#166534', borderRadius:10, padding:'10px 14px', cursor:'pointer', fontWeight:700}} onClick={() => startSession(c, initialMode)} disabled={loading}>
-                  {loading && selected?.id===c.id ? 'Memulai...' : (initialMode==='learn' ? 'ðŸ“˜ Mulai Belajar' : 'âœï¸ Mulai Latihan')}
-                </button>
-              </div>
+        <section className="material-browser" aria-label="Pilih materi belajar">
+          <div className="material-browser-heading">
+            <div>
+              <span className="material-browser-kicker"><GraduationCap size={16} /> PUSTAKA BELAJAR</span>
+              <h2>{initialMode === "learn" ? "Temukan materi untuk dipelajari" : "Pilih topik untuk berlatih"}</h2>
+              <p>Materi disusun berdasarkan kelas dan mata pelajaran. Cari topik yang ingin kamu pelajari.</p>
             </div>
-          ))}
-        </div>
+            <span className="material-count">{visibleCompetencies.length} topik</span>
+          </div>
+          <label className="material-search">
+            <Search size={19} aria-hidden="true" />
+            <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari kelas, mata pelajaran, atau topik..." aria-label="Cari materi" />
+            {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="Hapus pencarian"><X size={17} /></button>}
+          </label>
+          {groupedCompetencies.length ? groupedCompetencies.map(([grade, subjects]) => (
+            <section className="material-grade-group" key={grade}>
+              <h3><GraduationCap size={18} /> {grade}</h3>
+              {[...subjects.entries()].map(([subject, items]) => (
+                <div className="material-subject-group" key={subject}>
+                  <h4>{subject === "Matematika" ? <Brain size={17} /> : <BookOpen size={17} />} {subject}</h4>
+                  <div className="session-cards">
+                    {items.map((c) => (
+                      <article key={c.id} className="session-card">
+                        <span className="session-card-subject">{c.grade} · {c.label}</span>
+                        <strong>{c.title}</strong>
+                        <p>{c.desc}</p>
+                        <button className="session-card-cta" onClick={() => startSession(c, initialMode)} disabled={loading}>
+                          {loading && selected?.id === c.id ? "Memulai..." : <>{initialMode === "learn" ? <BookOpen size={17} /> : <Brain size={17} />} {initialMode === "learn" ? "Mulai Belajar" : "Mulai Latihan"}</>}
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )) : (
+            <div className="material-empty"><Search size={24} /><strong>Materi belum ditemukan</strong><p>Coba kata kunci lain, misalnya “pecahan” atau “ide pokok”.</p></div>
+          )}
+        </section>
       )}
 
       {sessionId && (
@@ -182,26 +225,26 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
 
           {mode === 'learn' && learnContent && (
             <div style={{background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:14, padding:16, marginBottom:12}}>
-              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>ðŸ“˜ MATERI â€” pahami dulu sebelum menjawab</div>
+              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>Materi belajar · pahami dulu sebelum menjawab</div>
               {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:10}}><strong>Tujuan belajar:</strong> {learnContent.objective}</div>}
               <div style={{background:'#fff', borderRadius:10, padding:12, marginBottom:10}}>
                 <div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Cerita / konteks</div>
-                <div style={{fontSize:14, color:'#111827', lineHeight:1.7}}>{learnContent.stimulus || 'Perhatikan materi berikut.'}</div>
+                <div style={{fontSize:14, color:'#111827', lineHeight:1.7}}><MathText text={String(learnContent.stimulus || 'Perhatikan materi berikut.')} /></div>
               </div>
-              {learnContent.modeling && <div style={{background:'#fff', borderRadius:10, padding:12, lineHeight:1.7, fontSize:14, color:'#374151'}}><div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Contoh / konsep</div>{learnContent.modeling}</div>}
+              {learnContent.modeling && <div style={{background:'#fff', borderRadius:10, padding:12, lineHeight:1.7, fontSize:14, color:'#374151'}}><div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Contoh / konsep</div><MathText text={String(learnContent.modeling)} /></div>}
               <div style={{marginTop:10, fontSize:12, color:'#1d4ed8'}}>Setelah baca materi, jawab pertanyaan pemandu dari KIRA di bawah.</div>
             </div>
           )}
           {mode === 'practice' && !summary && (
             <div style={{background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:14, padding:'10px 14px', marginBottom:12, fontSize:13, color:'#166534'}}>
-              <strong>âœï¸ Mode Latihan</strong> â€” coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
+              <strong>Mode Latihan</strong> — coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
             </div>
           )}
 
 
           {supportMaterial && (
             <div style={{background:'#fff7ed', border:'1px solid #fed7aa', borderRadius:14, padding:14, marginBottom:12}}>
-              <div style={{fontSize:12, fontWeight:700, color:'#c2410c', marginBottom:6}}>ðŸ’¡ Bantuan visual / penjelasan</div>
+              <div style={{fontSize:12, fontWeight:700, color:'#c2410c', marginBottom:6}}>Bantuan visual / penjelasan</div>
               {supportMaterial.explanation && <div style={{fontSize:14, color:'#7c2d12', lineHeight:1.7, marginBottom:8}}>{supportMaterial.explanation}</div>}
               {supportMaterial.example && <div style={{background:'#fff', borderRadius:10, padding:10, fontSize:13, color:'#374151', lineHeight:1.7, marginBottom:8}}><strong>Contoh:</strong> {String(supportMaterial.example).replace(/^Contoh:\s*/i,'')}</div>}
               {supportMaterial.visual && <StimulusMedia visualId={supportMaterial.visual} competencyId={selected?.id ?? null} mode={mode} />}
@@ -211,7 +254,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
             {messages.map((m, i) => (
               <div key={i} className={`session-msg ${m.role}`}>
                 <span className="session-msg-role">{m.role === "kira" ? "KIRA" : "Kamu"}</span>
-                <p>{m.text}</p>
+                <p><MathText text={m.text} /></p>
               </div>
             ))}
             {loading && <p className="session-loading">KIRA sedang berpikir...</p>}
@@ -231,7 +274,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
               {activity?.context && (
                 <div style={{background:'#fff', border:'1px solid #d1fae5', borderRadius:12, padding:'12px 14px', marginBottom:8, fontSize:14, color:'#111827', lineHeight:1.7}}>
                   <strong style={{display:'block', marginBottom:5}}>Bacaan / situasi soal</strong>
-                  {activity.context}
+                  <MathText text={String(activity.context)} />
                 </div>
               )}
               {activity?.prompt && (
@@ -264,7 +307,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                       disabled={loading}
                     >
                       <span className="session-option-id">{opt.id}</span>
-                      <span>{opt.label}</span>
+                      <span><MathText text={String(opt.label)} /></span>
                     </button>
                   ))}
                 </div>
