@@ -65,10 +65,14 @@ export default function LearningSession() {
     setInput(""); setError(null); setLoading(true);
     setMessages((m) => [...m, { role: "child", text: display }]);
     try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}) }),
+      signal: ctrl.signal,
       });
+      clearTimeout(timer);
       const data = await r.json();
       if (!r.ok) throw new Error(data?.error || "Gagal mengirim pesan.");
       setStage(data.stage || stage);
@@ -76,7 +80,7 @@ export default function LearningSession() {
       setSelectedOption(""); setReason("");
       if (data.current_activity) setActivity(data.current_activity);
       else if (chosen) setActivity(null);
-    } catch (e: any) { setError(e.message || "Gagal mengirim pesan."); }
+    } catch (e: any) { setError(e?.name === "AbortError" ? "Respons KIRA terlalu lama. Coba kirim lagi." : (e.message || "Gagal mengirim pesan.")); }
     finally { setLoading(false); }
   }
 
