@@ -20,12 +20,13 @@ const requestWindows = new Map<string, { count: number; resetAt: number }>();
 function allowedOrigin(origin: string | null, env: Env): string | null {
   if (!origin) return null;
   const configured = (env.ALLOWED_ORIGIN ?? "").split(",").map((v) => v.trim()).filter(Boolean);
-  if (configured.length) return configured.includes(origin) ? origin : null;
   try {
     const url = new URL(origin);
     const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     const isKiraPreview = url.hostname === "kira-web-bd2.pages.dev" || url.hostname.endsWith(".kira-web-bd2.pages.dev");
-    return isLocal || isKiraPreview ? origin : null;
+    // Keep explicitly configured origins, while allowing this project's
+    // immutable Cloudflare Pages preview URLs (commit-hash subdomains).
+    return configured.includes(origin) || isLocal || isKiraPreview ? origin : null;
   } catch { return null; }
 }
 
