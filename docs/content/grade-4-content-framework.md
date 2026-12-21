@@ -66,3 +66,58 @@ Setiap bentuk soal harus memiliki validasi jawaban deterministik di backend, rub
 - Hobri, dkk. (2022), Matematika untuk SD/MI Kelas IV, Pusat Perbukuan, Kemdikbudristek.
 - Eva Yulia Nukman & Cicilia Erni Setyowati (2023), Bahasa Indonesia: Lihat Sekitar untuk SD/MI Kelas IV (Edisi Revisi), Pusat Perbukuan, Kemdikbudristek.
 - CP Fase B Matematika, Kepka BSKAP No. 046/H/KR/2025; gunakan dokumen resmi CP dan ATP sekolah untuk verifikasi pemetaan terakhir.
+
+
+## Verifikasi sumber dan prinsip pemetaan (22 Desember 2026)
+
+### Buku Matematika siswa
+
+Buku *Matematika untuk SD/MI Kelas IV* (Hobri, dkk.; Pusat Perbukuan, 2022; ISBN 978-602-244-908-9) yang diberikan pengguna telah dibaca melalui ekstraksi PDF. Daftar isi mengonfirmasi enam bab dan subbab:
+
+1. Bilangan cacah sampai 10.000: membaca/menulis, nilai tempat, membandingkan/mengurutkan, komposisi/dekomposisi, penjumlahan/pengurangan sampai 1.000, perkalian/pembagian sampai 100, faktor dan kelipatan.
+2. Pecahan: pembilang satu, penyebut sama, pecahan senilai, desimal persepuluhan/perseratusan, dan hubungan perseratusan dengan persen.
+3. Pola gambar dan pola bilangan.
+4. Pengukuran luas dan volume.
+5. Bangun datar: ciri, komposisi, dan dekomposisi.
+6. Piktogram dan diagram batang.
+
+Buku menyatakan bahwa aktivitas belajar tidak hanya latihan tertulis, tetapi juga mengamati, mencoba, berpikir, membaca, bertanya, bercerita, menggambar, menulis, berdiskusi, dan bermain peran. KIRA perlu mengadaptasi ragam aktivitas ini menjadi interaksi digital yang bermakna, bukan mengubah semua materi menjadi pilihan ganda.
+
+### Buku Bahasa Indonesia siswa
+
+Buku *Bahasa Indonesia: Lihat Sekitar untuk SD/MI Kelas IV (Edisi Revisi)* (Eva Yulia Nukman dan Cicilia Erni Setyowati) mengonfirmasi delapan unit:
+
+1. Sudah Besar
+2. Di Bawah Atap
+3. Lihat Sekitar
+4. Meliuk dan Menerjang
+5. Bertukar dan Membayar
+6. Satu Titik
+7. Asal-Usul
+8. Sehatlah Ragaku
+
+Tujuan Bab 1 yang terbaca secara langsung antara lain memaknai teks narasi yang dibacakan, menggunakan kalimat transitif/intransitif dan tanda baca, memaknai kosakata baru dalam konteks, menggunakan kosakata bermakna denotatif, serta menulis tegak bersambung. Ini menjadi contoh bahwa pemetaan harus mengikuti tujuan tiap unit, bukan hanya tema judulnya.
+
+Buku panduan guru Bahasa Indonesia kelas IV menegaskan pengembangan kecakapan menyimak, membaca dan memirsa, berbicara dan berdiskusi, serta menulis. KIRA perlu menyediakan bukti belajar lintas keterampilan tersebut, bukan hanya soal membaca.
+
+### Acuan kurikulum
+
+- Keputusan Kepala BSKAP Nomor 046/H/KR/2025 tentang Capaian Pembelajaran menjadi rujukan formal CP.
+- Panduan Mata Pelajaran Matematika Kemdikdasmen (12 September 2025) menjadi pendamping interpretasi CP dan perancangan pembelajaran.
+- Panduan Mata Pelajaran Bahasa Indonesia Kemdikdasmen (16 September 2025) menjadi pendamping interpretasi CP Bahasa Indonesia.
+- Fase B umumnya mencakup kelas III dan IV. CP ditargetkan pada akhir fase, sehingga KIRA harus menyimpan pemetaan kelas/semester sebagai turunan ATP sekolah, bukan mengklaim bahwa satu urutan kelas IV berlaku nasional untuk semua sekolah.
+
+### Perbaikan tata kelola konten
+
+Sebelum satu unit masuk ke katalog produksi KIRA, wajib ada:
+- sumber dan versi dokumen;
+- elemen CP dan kutipan/parafrasa capaian yang relevan;
+- tujuan pembelajaran kelas/semester (dapat dikonfigurasi sesuai ATP);
+- prasyarat dan miskonsepsi;
+- stimulus orisinal atau aset yang lisensinya jelas;
+- indikator bukti belajar dan rubrik;
+- tipe aktivitas dan validator deterministik;
+- jalur bantuan, remedial, penguatan, dan transfer;
+- reviewer manusia dan status persetujuan.
+
+Rincian materi dalam dokumen ini adalah peta awal untuk kurasi. Setiap indikator dan cakupan kelas/semester harus diverifikasi kembali terhadap CP 2025 dan ATP sekolah sebelum diaktifkan bagi murid.
