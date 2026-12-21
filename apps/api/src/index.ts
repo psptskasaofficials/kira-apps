@@ -326,43 +326,61 @@ export default {
     const cors = corsHeaders(origin);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
+    const requestId = crypto.randomUUID();
     const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "kira-api", playground: "configured" }, 200, cors);
-    }
-    if (request.method === "POST" && url.pathname === "/playground/respond") {
-      return handlePlayground(request, env, cors);
-    }
+    try {
+      if (request.method === "GET" && url.pathname === "/health") {
+        return json({ ok: true, service: "kira-api", playground: "configured" }, 200, cors);
+      }
+      if (request.method === "POST" && url.pathname === "/playground/respond") {
+        return await handlePlayground(request, env, cors);
+      }
 
-    // Learning session endpoints (preview)
-    if (request.method === "POST" && url.pathname === "/v1/learning/sessions/start") {
-      return handleStartSession(request, env, cors);
-    }
-    const mMsg = url.pathname.match(/^\/v1\/learning\/sessions\/([^/]+)\/message$/);
-    if (request.method === "POST" && mMsg) {
-      return handleSessionMessage(request, env, cors, decodeURIComponent(mMsg[1]));
-    }
-    const mDone = url.pathname.match(/^\/v1\/learning\/sessions\/([^/]+)\/complete$/);
-    if (request.method === "POST" && mDone) {
-      return handleCompleteSession(request, env, cors, decodeURIComponent(mDone[1]));
-    }
+      // Learning session endpoints (preview)
+      if (request.method === "POST" && url.pathname === "/v1/learning/sessions/start") {
+        return await handleStartSession(request, env, cors);
+      }
+      const mMsg = url.pathname.match(/^\\/v1\\/learning\\/sessions\\/([^/]+)\\/message$/);
+      if (request.method === "POST" && mMsg) {
+        return await handleSessionMessage(request, env, cors, decodeURIComponent(mMsg[1]));
+      }
+      const mDone = url.pathname.match(/^\\/v1\\/learning\\/sessions\\/([^/]+)\\/complete$/);
+      if (request.method === "POST" && mDone) {
+        return await handleCompleteSession(request, env, cors, decodeURIComponent(mDone[1]));
+      }
 
-    const mProg = url.pathname.match(/^\/v1\/children\/([^/]+)\/progress\/summary$/);
-    if (request.method === "GET" && mProg) {
-      if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
-      if (isRateLimited(`progress:${getIp(request)}`)) return json({ error: "Terlalu banyak permintaan progres. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
-      const childId = decodeURIComponent(mProg[1]);
-      if (!childId || childId.length > 80) return json({ error: "child_id wajib" }, 400, cors);
-      const sessionToken = request.headers.get("x-session-token") || url.searchParams.get("token") || "";
-      if (!sessionToken || sessionToken.length > 200) return json({ error: "Token sesi wajib untuk melihat progres." }, 401, cors);
-      const tokenHash = await sha256Hex(sessionToken);
-      const ownedSession = await env.DB.prepare(`SELECT id FROM learning_sessions WHERE child_id=?1 AND session_token_hash=?2 LIMIT 1`).bind(childId, tokenHash).first<{id:string}>();
-      if (!ownedSession) return json({ error: "Token sesi tidak valid untuk profil anak ini." }, 403, cors);
-      const data = await getProgressSummary(env.DB, childId);
-      return json(data, 200, cors);
-    }
+      const mProg = url.pathname.match(/^\\/v1\\/children\\/([^/]+)\\/progress\\/summary$/);
+      if (request.method === "GET" && mProg) {
+        if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
+        if (isRateLimited(`progress:${getIp(request)}`)) return json({ error: "Terlalu banyak permintaan progres. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
+        const childId = decodeURIComponent(mProg[1]);
+        if (!childId || childId.length > 80) return json({ error: "child_id wajib" }, 400, cors);
+        const sessionToken = request.headers.get("x-session-token") || url.searchParams.get("token") || "";
+        if (!sessionToken || sessionToken.length > 200) return json({ error: "Token sesi wajib untuk melihat progres." }, 401, cors);
+        const tokenHash = await sha256Hex(sessionToken);
+        const ownedSession = await env.DB.prepare(`SELECT id FROM learning_sessions WHERE child_id=?1 AND session_token_hash=?2 LIMIT 1`).bind(childId, tokenHash).first<{id:string}>();
+        if (!ownedSession) return json({ error: "Token sesi tidak valid untuk profil anak ini." }, 403, cors);
+        const data = await getProgressSummary(env.DB, childId);
+        return json(data, 200, cors);
+      }
 
-    return json({ error: "Not found" }, 404, cors);
+      return json({ error: "Not found" }, 404, cors);
+    } catch (error) {
+      // Keep CORS headers on unexpected failures so the browser can expose the
+      // real HTTP response instead of masking the backend error as a CORS issue.
+      console.error("[kira-api] unhandled request error", {
+        request_id: requestId,
+        method: request.method,
+        path: url.pathname,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      const response = json({
+        error: "Terjadi gangguan saat memproses permintaan. Coba lagi beberapa saat.",
+        request_id: requestId,
+      }, 500, cors);
+      response.headers.set("x-request-id", requestId);
+      return response;
+    }
   },
 };
 
