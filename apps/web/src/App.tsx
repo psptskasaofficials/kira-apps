@@ -210,7 +210,7 @@ export default function App() {
               </div>
               <div className="welcome-art">
                 <div className="welcome-orbit" aria-hidden="true" />
-                <KiraAvatar expression="fokus" alt="KIRA dengan ekspresi fokus belajar" className="welcome-kira-avatar" />
+                <KiraAvatar expression="mengerti" alt="KIRA dengan ekspresi mengerti dan wink" className="welcome-kira-avatar" />
               </div>
             </div>
           </div>
