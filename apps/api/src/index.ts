@@ -2,7 +2,7 @@ import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
-  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns, decideNextStage,
 } from "./learning";
 
 interface Env {
@@ -266,11 +266,18 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   await cleanupConversationTurns(env.DB, session.id);
   await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
 
+  const childTurnsCount = recentTurns.filter((t: any) => t.role === "child").length;
+  const nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount);
+  if (nextStage !== session.stage && nextStage !== "progress") {
+    await env.DB.prepare(`UPDATE learning_sessions SET stage=?1, updated_at=?2 WHERE id=?3`).bind(nextStage, new Date().toISOString(), session.id).run();
+    (session as any).stage = nextStage;
+  }
+
   return json({
     session_id: session.id,
     stage: session.stage,
+    mode: (session.stage === 'practice' ? 'practice' : 'learn'),
     reply: finalOut,
-    ai_suggestion_review_required: true,
     current_activity: nextActivity,
     activity_validation: activity_id ? { valid_transfer: !!transfer?.valid } : null,
     guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },

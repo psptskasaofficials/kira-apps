@@ -14,7 +14,7 @@ const COMPETENCIES = [
   { id: "bi_sd4_main_idea", subject: "bahasa_indonesia", label: "Bahasa Indonesia", title: "Ide pokok paragraf", desc: "Menemukan ide pokok dengan bukti kalimat dalam teks." },
 ];
 
-const STAGE_LABEL: Record<Stage, string> = { diagnose: "Diagnose", focus: "Focus", learn: "Learn", practice: "Practice", progress: "Progress" };
+const STAGE_LABEL: Record<Stage, string> = { diagnose: "Belajar (Diagnosa)", focus: "Belajar (Fokus)", learn: "Belajar", practice: "Latihan", progress: "Progress" };
 
 export default function LearningSession() {
   const [childId] = useState(() => "demo_child_sd4");

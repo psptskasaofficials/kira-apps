@@ -368,6 +368,18 @@ export async function saveMemory(db: D1Database, child_id: string, competency_id
 
 const LEVEL_LABEL: Record<string,string> = { belum_cukup_bukti:"belum cukup bukti", pengenalan:"mulai mengenal", berkembang:"sedang berkembang", cakap:"cenderung cakap", mahir:"mahir" };
 
+export function decideNextStage(current: Stage, evidence: any, childTurns: number): Stage {
+  const ar = evidence?.answer_result;
+  const mis = evidence?.misconception_tag;
+  if (current === 'diagnose') return childTurns >= 1 ? 'learn' : 'diagnose';
+  if (current === 'learn') return ((ar === 'correct' || ar === 'partial') && !mis) ? 'practice' : 'learn';
+  if (current === 'practice') {
+    if (ar === 'correct' && !mis) return 'progress';
+    if (ar === 'incorrect' && mis) return 'learn';
+    return 'practice';
+  }
+  return current;
+}
 export function buildSummaryAndNextStep(competency: Competency, agg: any) {
   const label = LEVEL_LABEL[agg.level] || agg.level;
   const weak = (agg.subcompetencies || []).find((s:any)=>["belum_cukup_bukti","pengenalan","berkembang"].includes(s.level));
@@ -393,9 +405,16 @@ export function buildLearningMessages(args: {
 }) {
   const { competency, session, message, recentTurns, mastery, memory } = args;
   const comp: any = competency;
+  const mode = (session.stage === 'practice') ? 'practice' : (session.stage === 'progress' ? 'progress' : 'learn');
+  const modeLabel = mode === 'practice' ? 'Latihan' : (mode === 'progress' ? 'Refleksi' : 'Belajar');
+  const modeInstruction = mode === 'practice'
+    ? "MODE LATIHAN: anak menerapkan pemahaman. Jangan jelaskan materi panjang di awal. Minta anak mencoba dulu. Beri umpan balik berdasarkan jawaban/alasan. Jika salah, beri hint bertahap (jangan bocor jawaban). Jika benar, minta alasan/bukti atau beri transfer."
+    : (mode === 'progress'
+      ? "MODE REFLEKSI: rangkum bukti belajar singkat, apresiasi usaha, beri langkah berikutnya."
+      : "MODE BELAJAR: bangun pemahaman baru. Boleh jelaskan konsep singkat, beri contoh konkret/visual, pancing penalaran dengan pertanyaan pemandu. Jika anak bingung, modelkan contoh dulu lalu minta anak mencoba contoh serupa.");
   const context = {
     child: { grade: comp.grade, subject: comp.subject },
-    session: { stage: session.stage, competency_id: comp.competency_id, competency_title: comp.title },
+    session: { stage: session.stage, mode, mode_label: modeLabel, competency_id: comp.competency_id, competency_title: comp.title },
     focus_rules: comp.focus_rules,
     indicators: comp.subcompetencies.flatMap((s:any)=>s.indicators.map((i:any)=>({subcompetency_id:s.subcompetency_id, indicator_id:i.indicator_id, text:i.text, common_misconceptions:i.common_misconceptions||[]}))),
     mastery_snapshot: mastery,
@@ -418,6 +437,7 @@ export function buildLearningMessages(args: {
     "Jika jawaban anak benar tapi alasannya lemah: apresiasi, minta alasan/bukti dengan pilihan atau panduan konkret.",
     "Jangan memberi jawaban final saat diagnose/practice. Coaching dulu, minta bukti/alasan.",
     "Jika konteks aktivitas sudah menyediakan pilihan A/B/C di UI, JANGAN mengulang/menulis daftar opsi di teks. Cukup coaching singkat + 1 pertanyaan pemandu. Jawaban maksimal 3-4 kalimat pendek.",
+    modeInstruction,
     "Untuk ide pokok/teks: minta murid menunjuk bukti kalimat sebelum vonis final.",
     "Jika fixed mindset/label negatif (contoh: 'aku bodoh'): WAJIB (1) validasi emosi, (2) bantah label negatif secara eksplisit dan aman (anak tidak bodoh; ini soal proses/belum paham), (3) reframe growth mindset/proses, (4) beri 1 langkah kecil konkret, (5) tutup dengan TEPAT 1 pertanyaan sempit yang menyajikan 2-3 opsi jawaban jelas (tulis opsi A/B/C). Tetap maks 1 tanda tanya total.",
     "Kembalikan HANYA JSON valid (tanpa markdown) dengan shape:",
