@@ -299,7 +299,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const steps = learnFlow?.steps || [];
     const stimulus = steps.find((s:any)=>s.type==='stimulus');
     const modeling = steps.find((s:any)=>s.type==='modeling');
-    learnContentOut = { objective: learnFlow?.objective || (competency as any).title, stimulus: stimulus?.text || null, visual: stimulus?.visual || null, modeling: modeling?.text || null };
+    learnContentOut = { objective: learnFlow?.objective || (competency as any).title, stimulus: stimulus?.text || null, visual: stimulus?.visual || null, media: stimulus?.media || null, modeling: modeling?.text || null };
   }
   if (prevStage !== (session.stage as any) && (session.stage as any) === 'practice' && nextActivity?.options) {
     finalOut.reply_text = (finalOut.reply_text && finalOut.reply_text.includes('?'))
