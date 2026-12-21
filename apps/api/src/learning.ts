@@ -400,11 +400,16 @@ export async function saveMemory(db: D1Database, child_id: string, competency_id
 
 const LEVEL_LABEL: Record<string,string> = { belum_cukup_bukti:"belum cukup bukti", pengenalan:"mulai mengenal", berkembang:"sedang berkembang", cakap:"cenderung cakap", mahir:"mahir" };
 
-export function decideNextStage(current: Stage, evidence: any, childTurns: number): Stage {
+export function decideNextStage(current: Stage, evidence: any, childTurns: number, childMessage?: string): Stage {
   const ar = evidence?.answer_result;
   const mis = evidence?.misconception_tag;
+  const msg = (childMessage || "").toLowerCase();
+  const uncertain = /\b(gak|ga|nggak|tidak tahu|tidak tau|belum|bingung|ragu|gatau|gak paham|ga paham|nggak paham|tidak paham|ngerti ga|ngerti gak|sulit|susah)\b/i.test(msg) || msg.trim().length < 6;
   if (current === 'diagnose') return childTurns >= 1 ? 'learn' : 'diagnose';
-  if (current === 'learn') return ((ar === 'correct' || ar === 'partial') && !mis) ? 'practice' : 'learn';
+  if (current === 'learn') {
+    if (uncertain) return 'learn';
+    return ((ar === 'correct' || ar === 'partial') && !mis && childTurns >= 1) ? 'practice' : 'learn';
+  }
   if (current === 'practice') {
     if (ar === 'correct' && !mis) return 'progress';
     if (ar === 'incorrect' && mis) return 'learn';

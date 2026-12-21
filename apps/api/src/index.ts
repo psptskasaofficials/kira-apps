@@ -287,7 +287,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
 
   const childTurnsCount = recentTurns.filter((t: any) => t.role === "child").length;
   const prevStage = session.stage as any;
-  const nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount);
+  const nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount, message);
   if (nextStage !== session.stage && nextStage !== "progress") {
     try {
       await env.DB.prepare(`UPDATE learning_sessions SET stage=?1 WHERE id=?2`).bind(nextStage, session.id).run();
