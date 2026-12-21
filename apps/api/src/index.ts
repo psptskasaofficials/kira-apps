@@ -123,6 +123,47 @@ async function handlePlayground(request: Request, env: Env, cors: Headers): Prom
   }
 }
 
+async function handleCoachRespond(request: Request, env: Env, cors: Headers): Promise<Response> {
+  if (isRateLimited(getIp(request))) return json({ error: "Terlalu banyak pesan dalam waktu singkat. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
+
+  let body: { ageBand?: unknown; message?: unknown; history?: unknown };
+  try { body = await readJson(request); } catch (e: any) {
+    if (e?.message === "too_large") return json({ error: "Percakapan terlalu besar. Mulai percakapan baru." }, 413, cors);
+    return json({ error: "Format pesan tidak valid." }, 400, cors);
+  }
+
+  const ageBand = body.ageBand;
+  const message = body.message;
+  if (ageBand !== "SD" && ageBand !== "SMP") return json({ error: "Pilih jenjang SD atau SMP." }, 400, cors);
+  if (typeof message !== "string" || !message.trim() || message.length > 1200) return json({ error: "Pesan wajib diisi dan maksimal 1.200 karakter." }, 400, cors);
+  if (containsContactDetails(message)) return json({ error: "Hapus informasi pribadi seperti alamat email atau nomor telepon sebelum mengirim." }, 400, cors);
+
+  const safeHistory = Array.isArray(body.history)
+    ? body.history.slice(-6).filter((item): item is { role: "user" | "assistant"; content: string } =>
+        !!item && typeof item === "object"
+        && ((item as any).role === "user" || (item as any).role === "assistant")
+        && typeof (item as any).content === "string"
+        && (item as any).content.length <= 1200
+        && !containsContactDetails((item as any).content))
+    : [];
+
+  try {
+    const result = await env.AI.run(MODEL, {
+      messages: buildKiraMessages(ageBand as "SD" | "SMP", safeHistory, message),
+      max_completion_tokens: 320,
+      temperature: 0.5,
+      chat_template_kwargs: { enable_thinking: false },
+    });
+    const aiResult = result as { response?: unknown; choices?: Array<{ message?: { content?: unknown } }> };
+    const choiceContent = aiResult.choices?.[0]?.message?.content;
+    const output = typeof choiceContent === "string" && choiceContent.trim() ? choiceContent : aiResult.response;
+    if (typeof output !== "string" || !output.trim()) return json({ error: "KIRA belum menghasilkan respons. Coba kirim ulang." }, 502, cors);
+    return json({ response: output.trim(), model: MODEL }, 200, cors);
+  } catch {
+    return json({ error: "KIRA sedang sulit terhubung. Pesanmu belum terkirim, coba lagi sebentar." }, 502, cors);
+  }
+}
+
 async function handleStartSession(request: Request, env: Env, cors: Headers): Promise<Response> {
   if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
   if (isRateLimited(getIp(request))) return json({ error: "Terlalu banyak percobaan. Coba sebentar lagi." }, 429, cors);
@@ -438,6 +479,9 @@ export default {
       }
       if (request.method === "POST" && url.pathname === "/playground/respond") {
         return await handlePlayground(request, env, cors);
+      }
+      if (request.method === "POST" && url.pathname === "/coach/respond") {
+        return await handleCoachRespond(request, env, cors);
       }
 
       // Learning session endpoints (preview)
