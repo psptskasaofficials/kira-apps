@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import StimulusMedia from "./StimulusMedia";
 import KiraAvatar from "./KiraAvatar";
 
@@ -35,6 +35,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [activity, setActivity] = useState<any>(null);
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [reason, setReason] = useState("");
+  const [matchingAnswers, setMatchingAnswers] = useState<Record<string,string>>({});
 
   const canSend = useMemo(() => {
     if (!sessionId || !sessionToken || loading || !!summary) return false;
@@ -62,7 +63,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       try { localStorage.setItem("kira:session-token:" + childId, data.session_token); localStorage.setItem("kira_demo_child_id", childId); } catch {}
       setActivity(data.current_activity || null);
       setLearnContent(data.learn_content || null);
-      setSelectedOption(""); setReason("");
+      setSelectedOption(""); setReason(""); setMatchingAnswers({});
     } catch (e: any) {
       setSessionId(null);
       setSessionToken(null);
@@ -75,18 +76,22 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     if (!canSend || !sessionId || !sessionToken) return;
     const text = input.trim();
     const chosen = activity?.options?.find((o:any)=>o.id===selectedOption);
-    const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : ""}${text ? `\nCatatan: ${text}` : ""}` : text;
+    const isMatching = activity?.type === 'matching' && activity?.left?.length;
+    const matchingDisplay = isMatching ? 'Jodohkan: ' + (activity.left||[]).map((l:any)=>{ const rr=(activity.right||[]).find((x:any)=>x.id===matchingAnswers[l.id]); return `${l.label} → ${rr ? rr.label : '?'}`; }).join('; ') : '';
+    const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : ""}${text ? `\nCatatan: ${text}` : ""}` : (isMatching ? matchingDisplay : text);
     setInput(""); setError(null); setLoading(true);
     setMessages((m) => [...m, { role: "child", text: display }]);
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: ReturnType<typeof setTimeout> | null = null;
     try {
       const ctrl = new AbortController();
       timer = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text || display, ...(activity?.activity_id ? { activity_id: activity.activity_id } : {}), ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}) }),
+        body: JSON.stringify({ child_id: childId, session_token: sessionToken, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}), ...(isMatching ? { matching_answer: matchingAnswers } : {}) }),
       signal: ctrl.signal,
       });
+      clearTimeout(timer);
+      timer = null;
       const data = await r.json();
       if (!r.ok) throw new Error(data?.error || "Gagal mengirim pesan.");
       setStage(data.stage || stage);
@@ -96,7 +101,8 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
       setSelectedOption(""); setReason("");
       if (data.current_activity) setActivity(data.current_activity);
-      else if (chosen) setActivity(null);
+      else if (chosen || isMatching) setActivity(null);
+      setMatchingAnswers({});
     } catch (e: any) {
       setMessages((m) => m.slice(0, -1));
       setInput(text);
@@ -124,7 +130,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     finally { setLoading(false); }
   }
 
-  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); }
+  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); setMatchingAnswers({}); }
 
   return (
     <section className="session-page" aria-labelledby="session-title">
@@ -152,7 +158,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
               <p>{c.desc}</p>
               <div style={{marginTop:10}}>
                 <button className="session-card-cta" style={{border: initialMode==='learn'?'1px solid #bfdbfe':'1px solid #bbf7d0', background: initialMode==='learn'?'#eff6ff':'#f0fdf4', color: initialMode==='learn'?'#1d4ed8':'#166534', borderRadius:10, padding:'10px 14px', cursor:'pointer', fontWeight:700}} onClick={() => startSession(c, initialMode)} disabled={loading}>
-                  {loading && selected?.id===c.id ? 'Memulai...' : (initialMode==='learn' ? '📘 Mulai Belajar' : '✏️ Mulai Latihan')}
+                  {loading && selected?.id===c.id ? 'Memulai...' : (initialMode==='learn' ? 'ðŸ“˜ Mulai Belajar' : 'âœï¸ Mulai Latihan')}
                 </button>
               </div>
             </div>
@@ -172,7 +178,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
 
           {mode === 'learn' && learnContent && (
             <div style={{background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:14, padding:16, marginBottom:12}}>
-              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>📘 MATERI — pahami dulu sebelum menjawab</div>
+              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>ðŸ“˜ MATERI â€” pahami dulu sebelum menjawab</div>
               {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:10}}><strong>Tujuan belajar:</strong> {learnContent.objective}</div>}
               <div style={{background:'#fff', borderRadius:10, padding:12, marginBottom:10}}>
                 <div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Cerita / konteks</div>
@@ -184,14 +190,14 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           )}
           {mode === 'practice' && !summary && (
             <div style={{background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:14, padding:'10px 14px', marginBottom:12, fontSize:13, color:'#166534'}}>
-              <strong>✏️ Mode Latihan</strong> — coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
+              <strong>âœï¸ Mode Latihan</strong> â€” coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
             </div>
           )}
 
 
           {supportMaterial && (
             <div style={{background:'#fff7ed', border:'1px solid #fed7aa', borderRadius:14, padding:14, marginBottom:12}}>
-              <div style={{fontSize:12, fontWeight:700, color:'#c2410c', marginBottom:6}}>💡 Bantuan visual / penjelasan</div>
+              <div style={{fontSize:12, fontWeight:700, color:'#c2410c', marginBottom:6}}>ðŸ’¡ Bantuan visual / penjelasan</div>
               {supportMaterial.explanation && <div style={{fontSize:14, color:'#7c2d12', lineHeight:1.7, marginBottom:8}}>{supportMaterial.explanation}</div>}
               {supportMaterial.example && <div style={{background:'#fff', borderRadius:10, padding:10, fontSize:13, color:'#374151', lineHeight:1.7, marginBottom:8}}><strong>Contoh:</strong> {String(supportMaterial.example).replace(/^Contoh:\s*/i,'')}</div>}
               {supportMaterial.visual && <StimulusMedia visualId={supportMaterial.visual} competencyId={selected?.id ?? null} mode={mode} />}

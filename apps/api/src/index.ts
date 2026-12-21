@@ -191,9 +191,14 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const rawMessage = typeof body?.message === "string" ? body.message.trim() : "";
   const selected_option = typeof body?.selected_option === "string" ? body.selected_option.trim().toUpperCase() : "";
   const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+  const matching_answer = (body?.matching_answer && typeof body.matching_answer === "object" && !Array.isArray(body.matching_answer))
+    ? Object.fromEntries(Object.entries(body.matching_answer).map(([k,v]) => [String(k), String(v).trim().toUpperCase()]))
+    : null;
   const message = selected_option
     ? `Pilihan saya: ${selected_option}${reason ? `. Alasan: ${reason}` : ""}${rawMessage ? `. Catatan: ${rawMessage}` : ""}`
-    : rawMessage;
+    : (matching_answer
+      ? `Jawaban jodohkan: ${Object.entries(matching_answer).map(([k,v])=>`${k}-${v}`).join(', ')}${reason ? `. Alasan: ${reason}` : ''}${rawMessage ? `. Catatan: ${rawMessage}` : ''}`
+      : rawMessage);
   const activity_id = typeof body?.activity_id === "string" ? body.activity_id.trim() : undefined;
   if (!child_id) return json({ error: "child_id wajib." }, 400, cors);
   if (!session_token) return json({ error: "session_token wajib." }, 400, cors);
@@ -265,41 +270,29 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         evidenceSignal.answer_result = "incorrect";
         evidenceSignal.misconception_tag = (diagActivity.misconception_map || {})[selected_option] || evidenceSignal.misconception_tag;
         evidenceSignal.reasoning_quality = reason ? "weak" : "none";
-        evidenceSignal.evidence_quality = reason ? "weak" : "none";
+        evidenceSignal.evidence_quality = "none";
       }
     }
-  }
-  if (session.subject === "bahasa_indonesia" && diagActivity) {
-    const sourceText = String(activePracticeItem?.prompt || (competency as any).diagnosis?.opening_prompt || "");
-    const reasonText = reason || (selected_option ? rawMessage : rawMessage);
-    const normalizeEvidence = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();
-    const source = normalizeEvidence(sourceText);
-    const quotedClaims = Array.from(reasonText.matchAll(/[“"]([^”"]+)[”"]/g)).map((match: any) => normalizeEvidence(String(match[1] || "")));
-    const exactEvidence = quotedClaims.some((claim: string) => claim.split(" ").filter(Boolean).length >= 4 && source.includes(claim));
-    const selectedCorrect = !!selected_option && selected_option === diagActivity.correct_option;
+  } else if (matching_answer && diagActivity?.correct_pairs) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
-    evidenceSignal.evidence_quality = exactEvidence ? "adequate" : "none";
-    evidenceSignal.reasoning_quality = reasonText.trim().length > 0 ? (exactEvidence ? "adequate" : "weak") : "none";
-    if (selectedCorrect) {
-      evidenceSignal.answer_result = exactEvidence ? "correct" : "partial";
+    const correctPairs = diagActivity.correct_pairs as Record<string,string>;
+    const keys = Object.keys(correctPairs);
+    const correctCount = keys.filter(k => String((matching_answer as any)[k]||'').toUpperCase() === String(correctPairs[k]).toUpperCase()).length;
+    if (correctCount === keys.length) {
+      evidenceSignal.answer_result = "correct";
+      evidenceSignal.reasoning_quality = "adequate";
+      evidenceSignal.evidence_quality = "adequate";
       evidenceSignal.misconception_tag = null;
-      evidenceSignal.confidence_signal = exactEvidence ? "high" : "low";
-    } else if (selected_option) {
-      evidenceSignal.answer_result = "incorrect";
-      evidenceSignal.misconception_tag = (diagActivity.misconception_map || {})[selected_option] || evidenceSignal.misconception_tag;
-      evidenceSignal.confidence_signal = "medium";
+    } else if (correctCount > 0) {
+      evidenceSignal.answer_result = "partial";
+      evidenceSignal.reasoning_quality = "weak";
+      evidenceSignal.evidence_quality = "weak";
+      evidenceSignal.misconception_tag = null;
     } else {
-      evidenceSignal.answer_result = exactEvidence ? "partial" : "unknown";
-      evidenceSignal.misconception_tag = null;
-      evidenceSignal.confidence_signal = "low";
+      evidenceSignal.answer_result = "incorrect";
+      evidenceSignal.reasoning_quality = "none";
+      evidenceSignal.evidence_quality = "none";
     }
-  }
-  if (transfer?.valid) {
-    evidenceSignal.indicator_id = transfer.indicator_id;
-    evidenceSignal.answer_result = "correct";
-    evidenceSignal.reasoning_quality = "adequate";
-    evidenceSignal.evidence_quality = "adequate";
-    evidenceSignal.confidence_signal = "high";
   }
   const finalResponse = { ...enforced.value, evidence_signal: evidenceSignal };
   const stripOptionsFromText = (text: string) => {

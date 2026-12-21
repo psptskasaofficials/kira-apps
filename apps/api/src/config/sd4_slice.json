@@ -192,6 +192,87 @@
           }
         },
         {
+          "id": "prac_math_frac_fill_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Lengkapi kalimat ini: \"Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ____.\"",
+          "activity": {
+            "type": "fill_blank",
+            "prompt": "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ...",
+            "blank_sentence": "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ____.",
+            "options": [
+              {
+                "id": "A",
+                "label": "1/2"
+              },
+              {
+                "id": "B",
+                "label": "1/4"
+              },
+              {
+                "id": "C",
+                "label": "4/1"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa jawabannya itu? (singkat saja)",
+            "misconception_map": {
+              "A": "salah_menentukan_penyebut",
+              "C": "terbalik_pembilang_penyebut"
+            },
+            "indicator_id": "I1",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)"
+          }
+        },
+        {
+          "id": "prac_math_frac_match_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Jodohkan pecahan dengan artinya yang tepat.",
+          "activity": {
+            "type": "matching",
+            "prompt": "Jodohkan pecahan dengan artinya.",
+            "left": [
+              {
+                "id": "1",
+                "label": "1/2"
+              },
+              {
+                "id": "2",
+                "label": "1/4"
+              },
+              {
+                "id": "3",
+                "label": "1/3"
+              }
+            ],
+            "right": [
+              {
+                "id": "A",
+                "label": "1 dari 2 bagian sama besar"
+              },
+              {
+                "id": "B",
+                "label": "1 dari 3 bagian sama besar"
+              },
+              {
+                "id": "C",
+                "label": "1 dari 4 bagian sama besar"
+              }
+            ],
+            "correct_pairs": {
+              "1": "A",
+              "2": "C",
+              "3": "B"
+            },
+            "ask_reason": false,
+            "reason_prompt": "Bagian mana yang masih membingungkan?",
+            "indicator_id": "I1",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)"
+          }
+        },
+        {
           "id": "prac_math_frac_2",
           "type": "transfer",
           "indicator_id": "I4",
@@ -370,6 +451,27 @@
         "example": "Contoh: 1/2 artinya 1 dari 2 potong sama besar. 1/4 artinya 1 dari 4 potong sama besar. Potongan 1/2 lebih besar karena dibagi lebih sedikit.",
         "visual": "fraction_pizza_1_2_1_4",
         "prompt_hint": "Coba lihat gambarnya: mana potongan yang lebih besar?"
+      },
+      "knowledge_base": {
+        "cp_ref": "Kurikulum Merdeka SD Fase B (Kelas 3-4) - Matematika Elemen Bilangan",
+        "cp_summary": "Peserta didik dapat membandingkan dan mengurutkan antar-pecahan dengan pembilang satu dan antar-pecahan dengan penyebut yang sama.",
+        "learning_goal": "Memahami pecahan sebagai bagian dari keseluruhan yang dibagi sama besar, lalu membandingkan pecahan sederhana.",
+        "key_concepts": [
+          "Pecahan menyatakan bagian dari satu keseluruhan yang dibagi sama besar.",
+          "Pembilang (angka atas) = banyak bagian yang diambil.",
+          "Penyebut (angka bawah) = banyak seluruh bagian sama besar.",
+          "Jika pembilang sama (1), semakin besar penyebut maka potongan semakin kecil (1/2 > 1/4 > 1/8).",
+          "Membandingkan pecahan bisa dibantu gambar/benda utuh yang sama."
+        ],
+        "examples": [
+          "1 pizza dibagi 2 sama besar → 1 potong = 1/2.",
+          "1 pizza dibagi 4 sama besar → 1 potong = 1/4.",
+          "Potongan 1/2 lebih besar dari 1/4 karena pizza hanya dibagi 2."
+        ],
+        "common_misconceptions": [
+          "Angka penyebut lebih besar berarti pecahannya lebih besar (salah).",
+          "Menganggap 1/4 > 1/2 karena 4 > 2."
+        ]
       }
     },
     {
@@ -558,6 +660,86 @@
           }
         },
         {
+          "id": "prac_bi_fill_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Lengkapi kalimat ini: \"Gagasan utama yang dibahas dalam sebuah paragraf disebut ____.\"",
+          "activity": {
+            "type": "fill_blank",
+            "prompt": "Gagasan utama yang dibahas dalam sebuah paragraf disebut ...",
+            "blank_sentence": "Gagasan utama yang dibahas dalam sebuah paragraf disebut ____.",
+            "options": [
+              {
+                "id": "A",
+                "label": "kalimat contoh"
+              },
+              {
+                "id": "B",
+                "label": "ide pokok"
+              },
+              {
+                "id": "C",
+                "label": "judul buku"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa jawabannya itu? (singkat saja)",
+            "misconception_map": {
+              "A": "detail_bukan_ide_pokok"
+            },
+            "indicator_id": "I1",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)"
+          }
+        },
+        {
+          "id": "prac_bi_match_1",
+          "type": "practice",
+          "indicator_id": "I3",
+          "prompt": "Jodohkan istilah dengan artinya.",
+          "activity": {
+            "type": "matching",
+            "prompt": "Jodohkan istilah dengan artinya.",
+            "left": [
+              {
+                "id": "1",
+                "label": "Ide pokok"
+              },
+              {
+                "id": "2",
+                "label": "Kalimat pendukung"
+              },
+              {
+                "id": "3",
+                "label": "Bukti teks"
+              }
+            ],
+            "right": [
+              {
+                "id": "A",
+                "label": "Kalimat yang menjelaskan atau memberi contoh"
+              },
+              {
+                "id": "B",
+                "label": "Kalimat/kutipan yang mendukung jawaban"
+              },
+              {
+                "id": "C",
+                "label": "Gagasan utama paragraf"
+              }
+            ],
+            "correct_pairs": {
+              "1": "C",
+              "2": "A",
+              "3": "B"
+            },
+            "ask_reason": false,
+            "reason_prompt": "Bagian mana yang masih membingungkan?",
+            "indicator_id": "I3",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)"
+          }
+        },
+        {
           "id": "prac_bi_mainidea_2",
           "type": "transfer",
           "indicator_id": "I3",
@@ -706,6 +888,25 @@
         "example": "Contoh: Kalau semua kalimat bercerita tentang Rina merapikan kamar (menyapu, merapikan tempat tidur, menata buku), maka ide pokoknya \"Rina rajin merapikan kamarnya\".",
         "visual": null,
         "prompt_hint": "Coba tanya: semua kalimat itu sedang membahas tentang apa?"
+      },
+      "knowledge_base": {
+        "cp_ref": "Kurikulum Merdeka SD Fase B (Kelas 3-4) - Bahasa Indonesia Elemen Membaca dan Memirsa",
+        "cp_summary": "Peserta didik memahami pesan dan informasi tentang kehidupan sehari-hari, teks narasi, dan puisi anak; mengidentifikasi ide pokok dan ide pendukung.",
+        "learning_goal": "Menemukan ide pokok paragraf dan menunjukkan bukti kalimat pendukungnya.",
+        "key_concepts": [
+          "Ide pokok = gagasan utama/inti yang dibahas dalam paragraf.",
+          "Kalimat pendukung = kalimat yang menjelaskan, memberi contoh, atau membuktikan ide pokok.",
+          "Ide pokok biasanya mencakup keseluruhan isi, bukan satu detail kecil saja.",
+          "Cara menemukannya: baca semua kalimat, lalu tanya \"paragraf ini paling banyak membahas apa?\""
+        ],
+        "examples": [
+          "Jika semua kalimat bercerita tentang kebiasaan Rina merapikan kamar, ide pokoknya tentang Rina rajin merapikan kamar.",
+          "Kalimat \"Rina menyapu kamar\" adalah contoh/bukti, bukan ide pokok seluruh paragraf."
+        ],
+        "common_misconceptions": [
+          "Memilih satu kalimat detail sebagai ide pokok.",
+          "Memilih kalimat pertama tanpa mengecek seluruh paragraf."
+        ]
       }
     }
   ],
