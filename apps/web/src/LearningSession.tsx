@@ -39,7 +39,9 @@ export default function LearningSession() {
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data?.error || "Gagal memulai sesi.");
-      setSessionId(data.session.id); setSessionToken(data.session_token); setStage(data.session.stage || "diagnose");
+      setSessionId(data.session.id); setSessionToken(data.session_token);
+      window.localStorage.setItem("kira:session-token:" + childId, data.session_token);
+      setStage(data.session.stage || "diagnose");
       setMessages([{ role: "kira", text: data.tutor_opening.reply_text }]);
     } catch (e: any) { setError(e.message || "Gagal memulai sesi."); }
     finally { setLoading(false); }
