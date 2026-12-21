@@ -83,7 +83,8 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       if (!r.ok) throw new Error(data?.error || "Gagal mengirim pesan.");
       setStage(data.stage || stage);
       setMode(data.mode || ((data.stage || stage) === "practice" ? "practice" : "learn"));
-      setLearnContent(data.learn_content || null);
+      if (data.learn_content) setLearnContent(data.learn_content);
+      if (data.support_material) setSupportMaterial(data.support_material);
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
       setSelectedOption(""); setReason("");
       if (data.current_activity) setActivity(data.current_activity);
