@@ -326,6 +326,23 @@
             }
           }
         ]
+      },
+      "support_material": {
+        "trigger": [
+          "sulit",
+          "bingung",
+          "tidak paham",
+          "ga paham",
+          "gak paham",
+          "nggak paham",
+          "ngerti",
+          "tidak mengerti",
+          "belum paham"
+        ],
+        "explanation": "Ingat: penyebut (angka bawah) = jumlah potongan sama besar. Pembilang (angka atas) = berapa potong yang diambil.",
+        "example": "Contoh: 1/2 artinya 1 dari 2 potong sama besar. 1/4 artinya 1 dari 4 potong sama besar. Potongan 1/2 lebih besar karena dibagi lebih sedikit.",
+        "visual": "fraction_pizza_1_2_1_4",
+        "prompt_hint": "Coba lihat gambarnya: mana potongan yang lebih besar?"
       }
     },
     {
@@ -589,6 +606,23 @@
             }
           }
         ]
+      },
+      "support_material": {
+        "trigger": [
+          "sulit",
+          "bingung",
+          "tidak paham",
+          "ga paham",
+          "gak paham",
+          "nggak paham",
+          "ngerti",
+          "tidak mengerti",
+          "belum paham"
+        ],
+        "explanation": "Ide pokok = inti/gagasan utama seluruh paragraf. Kalimat lain biasanya contoh atau penjelas.",
+        "example": "Contoh: Kalau semua kalimat bercerita tentang Rina merapikan kamar (menyapu, merapikan tempat tidur, menata buku), maka ide pokoknya \"Rina rajin merapikan kamarnya\".",
+        "visual": null,
+        "prompt_hint": "Coba tanya: semua kalimat itu sedang membahas tentang apa?"
       }
     }
   ],

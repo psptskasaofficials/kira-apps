@@ -268,6 +268,17 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const nextPrompt = (nextActivity as any).prompt || "Coba soal berikutnya.";
     replyText = `${ack} Sekarang coba ini: ${nextPrompt}`;
   }
+
+  // Detect difficulty and attach curated support material (no AI-generated content)
+  const msgLower = (message || '').toLowerCase();
+  const supportCfg: any = (competency as any).support_material || null;
+  const showsDifficulty = !!supportCfg && ((supportCfg.trigger || ['sulit','bingung','tidak paham','gak paham','nggak paham','belum paham']).some((t: string) => msgLower.includes(t)));
+  const support_material = showsDifficulty ? {
+    explanation: supportCfg.explanation || null,
+    example: supportCfg.example || null,
+    visual: supportCfg.visual || null,
+    prompt_hint: supportCfg.prompt_hint || null,
+  } : null;
   const finalOut = { ...finalResponse, reply_text: replyText };
 
   await saveTurn(env.DB, session.id, child_id, "kira", finalOut.reply_text);
@@ -326,6 +337,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     reply: finalOut,
     current_activity: nextActivity,
     learn_content: learnContentOut,
+    support_material,
     activity_validation: activity_id ? { valid_transfer: !!transfer?.valid } : null,
     guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },  }, 200, cors);
 }

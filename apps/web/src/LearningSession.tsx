@@ -23,8 +23,9 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>("diagnose");
-  const [mode, setMode] = useState<"learn" | "practice">("learn");
+  const [mode, setMode] = useState<"learn" | "practice">(initialMode);
   const [learnContent, setLearnContent] = useState<any>(null);
+  const [supportMaterial, setSupportMaterial] = useState<any>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -107,7 +108,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     finally { setLoading(false); }
   }
 
-  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); }
+  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); }
 
   return (
     <section className="session-page" aria-labelledby="session-title">
