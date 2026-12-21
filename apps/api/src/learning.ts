@@ -410,7 +410,8 @@ export function decideNextStage(current: Stage, evidence: any, childTurns: numbe
   }
   if (current === 'practice') {
     if (ar === 'correct' && !mis) return 'progress';
-    if (ar === 'incorrect' && mis) return 'learn';
+    // Keep the learner in practice for a retry; curated support can be shown without
+    // replacing the active item or swapping in an unrelated Learn activity.
     return 'practice';
   }
   return current;
