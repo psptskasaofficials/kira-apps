@@ -1,0 +1,65 @@
+# Kerangka Pengayaan Materi KIRA — SD Kelas 4
+
+Status: rancangan kurasi konten untuk Preview; bukan klaim bahwa seluruh Fase B sudah tercakup.
+
+## Prinsip kurasi
+
+1. Gunakan Capaian Pembelajaran (CP) Fase B sebagai arah capaian akhir fase, lalu turunkan menjadi tujuan pembelajaran kelas 4 yang masuk akal dalam alur sekolah. Fase B mencakup kelas 3–4; KIRA tidak boleh menganggap satu buku sebagai satu-satunya urutan wajib.
+2. Buku siswa Kemdikdasmen menjadi sumber inspirasi konteks, urutan bahasan, aktivitas, dan representasi. Tulis stimulus, contoh, dan soal secara orisinal; jangan menyalin soal atau paragraf buku.
+3. Setiap unit menyimpan: CP/elemen, tujuan pembelajaran, prasyarat, konsep inti, miskonsepsi umum, contoh bertahap, representasi konkret-visual-simbolik (Matematika), stimulus dan bukti (Bahasa Indonesia), indikator, rubrik, variasi aktivitas, dukungan remedial, dan transfer.
+4. Rekomendasi materi/soal dari AI hanya draf. Konten yang tampil ke murid harus melalui kurasi dan persetujuan manusia.
+5. Pilih aktivitas berdasarkan bukti diagnosis murid, bukan mengacak tipe soal. Satu layar/turn menampilkan satu tugas fokus.
+
+## Cakupan Matematika Kelas 4 (Fase B)
+
+| Rumpun buku siswa | Tujuan belajar yang diturunkan | Bukti belajar yang dicari | Variasi aktivitas |
+|---|---|---|---|
+| Bilangan cacah sampai 10.000 | Membaca/menulis bilangan; nilai tempat; membandingkan dan mengurutkan; komposisi/dekomposisi; operasi tambah-kurang sampai 1.000; perkalian/pembagian sampai 100; faktor dan kelipatan | Murid menjelaskan nilai digit, menyusun bilangan, memilih operasi sesuai konteks, dan menunjukkan strategi hitung | Menjodohkan angka–nama bilangan; melengkapi nilai tempat; mengurutkan kartu bilangan; rumpang pada kalimat matematika; soal cerita; mengelompokkan faktor/kelipatan |
+| Pecahan | Memaknai pecahan sebagai bagian sama besar; membandingkan pecahan pembilang satu dan penyebut sama; pecahan senilai; desimal persepuluhan/perseratusan dan persen | Murid menggunakan keseluruhan yang sama, gambar, simbol, dan alasan; tidak sekadar membandingkan angka penyebut | Menjodohkan gambar–pecahan; melengkapi pembilang/penyebut; memilih representasi; mengurutkan pecahan; mengisi bagian yang hilang pada garis bilangan; soal konteks |
+| Pola gambar dan pola bilangan | Mengidentifikasi, meniru, melanjutkan, dan menjelaskan aturan pola membesar/mengecil | Murid mengungkap aturan, memprediksi suku berikutnya, dan memperbaiki pola yang tidak konsisten | Melanjutkan pola; memilih gambar berikutnya; mengisi suku rumpang; menjodohkan pola dengan aturan; menemukan kesalahan |
+| Pengukuran luas dan volume | Mengukur/mengestimasi luas dan volume dengan satuan tidak baku dan satuan baku sesuai CP; menghubungkan ukuran dengan konteks | Murid memilih satuan, membandingkan hasil, dan menjelaskan strategi pengukuran | Menjodohkan objek–satuan; mengisi hasil pengukuran; membandingkan estimasi; menyusun satuan persegi/kubus; soal cerita |
+| Bangun datar | Mendeskripsikan ciri segitiga, segiempat, dan segi banyak; menyusun dan mengurai bangun dengan lebih dari satu cara | Murid menyebut ciri berdasarkan sisi/sudut dan menunjukkan komposisi/dekomposisi | Klasifikasi; menjodohkan bangun–ciri; melengkapi ciri yang hilang; memilih potongan pembentuk; menyusun bentuk dari beberapa bagian |
+| Piktogram dan diagram batang | Membaca, membandingkan, menyajikan, menganalisis, dan menginterpretasi data dalam tabel/piktogram/diagram batang | Murid membaca skala, membandingkan kategori, dan membuat kesimpulan yang didukung data | Membaca diagram; mengisi tabel; melengkapi batang; menjodohkan data–diagram; memilih pernyataan yang didukung data |
+
+Catatan: buku Matematika Kelas IV (2022) memuat enam bab di atas. CP Fase B yang berlaku menjadi acuan lintas kelas, termasuk elemen Bilangan, Aljabar, Pengukuran, Geometri, serta Analisis Data dan Peluang. Pemetaan final per semester harus dapat disesuaikan dengan ATP sekolah.
+
+## Cakupan Bahasa Indonesia Kelas 4
+
+Buku Bahasa Indonesia: Lihat Sekitar, Edisi Revisi (2023), memuat delapan unit tematik. KIRA mengembangkan kemampuan berbahasa melalui teks dan tugas bermakna, bukan menjadikan tema bab sebagai hafalan.
+
+| Unit tematik | Fokus kompetensi yang dapat dikembangkan | Bukti belajar | Variasi aktivitas |
+|---|---|---|---|
+| Sudah Besar | Memahami teks narasi; kosakata denotatif; kalimat transitif/intransitif; tanda baca; menulis | Menemukan informasi, memahami kosakata dalam konteks, menyusun kalimat | Menjodohkan kata–makna; melengkapi kalimat; mengelompokkan kalimat; menyusun urutan peristiwa |
+| Di Bawah Atap | Ide pokok teks lisan; kosakata; awalan me-; diskusi; menceritakan kembali; kalimat majemuk | Menentukan inti teks dan detail; menggunakan kata berimbuhan; menyampaikan pendapat jelas | Menjodohkan kata dasar–bentukan; rumpang imbuhan; memilah ide pokok/detail; menyusun kalimat majemuk |
+| Lihat Sekitar | Kosakata dan informasi lingkungan; petunjuk arah/denah; teks deskripsi | Mengikuti dan menjelaskan rute dengan penanda yang tepat | Menjodohkan simbol–lokasi; melengkapi petunjuk arah; mengurutkan langkah rute; membaca denah |
+| Meliuk dan Menerjang | Ide pokok/pendukung pada pesan lisan dan teks informatif; wawancara; informasi lingkungan | Menunjuk bukti kalimat, membedakan gagasan utama dan pendukung, menyusun pertanyaan | Menjodohkan gagasan–bukti; klasifikasi ide pokok/detail; melengkapi pertanyaan wawancara; menyusun informasi |
+| Bertukar dan Membayar | Memahami pesan/informasi; kosakata barter dan uang; kesantunan; teks prosedur | Menyimpulkan informasi, mengikuti urutan prosedur, menggunakan bahasa santun | Mengurutkan langkah; melengkapi teks prosedur; menjodohkan istilah–makna; memilih respons santun |
+| Satu Titik | Kosakata; kalimat efektif; puisi; menceritakan kembali teks narasi/informasi | Menafsirkan informasi dengan bukti, memperbaiki kalimat, mengungkap makna sederhana | Memilih kalimat efektif; melengkapi kosakata; menjodohkan ungkapan–makna; urutan cerita |
+| Asal-Usul | Memahami teks narasi dan informasi budaya; hubungan antarkejadian; kata penghubung | Menyusun urutan logis dan menjelaskan hubungan sebab/urutan | Mengurutkan gambar/peristiwa; mengisi kata penghubung; menjodohkan sebab–akibat |
+| Sehatlah Ragaku | Memahami informasi bertema kesehatan; kosakata dan penyajian informasi sesuai tujuan bab | Menemukan informasi, memilah fakta dalam teks, menyampaikan kembali secara runtut | Rumpang kosakata; menjodohkan informasi–bagian teks; memilih simpulan yang didukung bacaan |
+
+Untuk semua tugas membaca, minta murid menunjuk kata, kalimat, atau bagian teks yang menjadi dasar jawaban sebelum KIRA menyimpulkan. Hindari menilai ide pokok dari tebakan atau kecocokan kata semata.
+
+## Standar variasi aktivitas
+
+- Pilihan ganda beralasan: diagnosis awal dan miskonsepsi yang sudah dipetakan.
+- Melengkapi kalimat rumpang: menguji istilah, struktur kalimat, operasi, pola, atau informasi; gunakan jawaban teks dan/atau pilihan terbatas sesuai tujuan.
+- Menjodohkan: memasangkan konsep–contoh, istilah–makna, gambar–simbol, data–diagram, atau gagasan–bukti.
+- Mengurutkan: langkah prosedur, bilangan, pola, rute, atau peristiwa.
+- Jawaban singkat/uraian: meminta strategi, alasan, bukti teks, atau transfer ke konteks baru.
+- Klasifikasi dan koreksi kesalahan: membedakan kategori dan mengidentifikasi alasan suatu jawaban belum tepat.
+
+Setiap bentuk soal harus memiliki validasi jawaban deterministik di backend, rubrik/indikator yang jelas, serta umpan balik sesuai jenis kesalahan. Jangan mengandalkan penilaian bebas model untuk kunci jawaban.
+
+## Prioritas implementasi
+
+1. P0 — keandalan sesi: selalu kirim activity_id; validasi bukti BI dari stimulus sumber; pastikan progresi ke aktivitas berikutnya; render matching dengan benar.
+2. P1 — pengayaan unit yang sudah ada: tampilkan pemodelan konsep yang telah dikurasi; tambah urutan contoh konkret → gambar → simbol, prasyarat, miskonsepsi, dan bantuan bertahap.
+3. P2 — perluasan cakupan: buat unit terkurasi untuk enam rumpun Matematika dan delapan unit Bahasa Indonesia, satu kompetensi/indikator pada satu waktu.
+4. P3 — bentuk interaksi lanjutan: jawaban rumpang teks bebas, pengurutan interaktif, klasifikasi, dan respons lisan setelah validasi aksesibilitas dan keselamatan.
+
+## Referensi kurasi
+
+- Hobri, dkk. (2022), Matematika untuk SD/MI Kelas IV, Pusat Perbukuan, Kemdikbudristek.
+- Eva Yulia Nukman & Cicilia Erni Setyowati (2023), Bahasa Indonesia: Lihat Sekitar untuk SD/MI Kelas IV (Edisi Revisi), Pusat Perbukuan, Kemdikbudristek.
+- CP Fase B Matematika, Kepka BSKAP No. 046/H/KR/2025; gunakan dokumen resmi CP dan ATP sekolah untuk verifikasi pemetaan terakhir.
