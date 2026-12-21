@@ -240,7 +240,7 @@
           {
             "id": "stimulus",
             "type": "stimulus",
-            "text": "Lihat 1 pizza utuh dipotong sama besar. 1 dari 2 potong = 1/2. 1 dari 4 potong = 1/4.",
+            "text": "Bayangkan ada satu pizza utuh. Kita akan membaginya menjadi beberapa potong yang ukurannya sama.",
             "visual": "fraction_pizza_1_2_1_4"
           },
           {
@@ -251,7 +251,7 @@
           {
             "id": "guided",
             "type": "guided_question",
-            "prompt": "Kalau pizza dipotong jadi 4 bagian sama besar lalu kamu ambil 1, pecahannya berapa?",
+            "prompt": "Jika pizza dibagi menjadi 4 bagian sama besar dan kamu mengambil 1 bagian, bagaimana kamu menuliskan bagian yang kamu ambil?",
             "expected": "1/4"
           },
           {
