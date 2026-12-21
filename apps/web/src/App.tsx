@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ResponsePlayground from "./ResponsePlayground";
+import IntegrationTest from "./IntegrationTest";
 import LearningSession from "./LearningSession";
 import ProgressSummary from "./ProgressSummary";
 import KiraAvatar from "./KiraAvatar";
@@ -100,6 +101,10 @@ export default function App() {
     } finally {
       setCoachChatLoading(false);
     }
+  }
+
+  if (new URLSearchParams(window.location.search).get("integration-test") === "1") {
+    return <IntegrationTest />;
   }
 
   if (new URLSearchParams(window.location.search).get("playground") === "1") {
