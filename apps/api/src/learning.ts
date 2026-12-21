@@ -292,12 +292,15 @@ export async function getEvidenceByChildCompetency(db: D1Database, child_id: str
 export async function saveMastery(db: D1Database, child_id: string, competency_id: string, agg: any) {
   const now = nowIso();
   for (const sub of agg.subcompetencies || []) {
-    for (const ind of sub.indicators || []) {
-      await db.prepare(`INSERT INTO mastery_state (child_id,competency_id,subcompetency_id,level,mean_score,evidence_count,updated_at)
-        VALUES (?1,?2,?3,?4,?5,?6,?7)
-        ON CONFLICT(child_id,competency_id,subcompetency_id) DO UPDATE SET level=excluded.level, mean_score=excluded.mean_score, evidence_count=excluded.evidence_count, updated_at=excluded.updated_at`)
-        .bind(child_id, competency_id, ind.subcompetency_id, ind.level, ind.mean_score, ind.evidence_count, now).run();
-    }
+    const indicators = sub.indicators || [];
+    const meanScore = indicators.length
+      ? indicators.reduce((sum: number, item: any) => sum + (Number(item.mean_score) || 0), 0) / indicators.length
+      : 0;
+    const evidenceCount = indicators.reduce((sum: number, item: any) => sum + (Number(item.evidence_count) || 0), 0);
+    await db.prepare(`INSERT INTO mastery_state (child_id,competency_id,subcompetency_id,level,mean_score,evidence_count,updated_at)
+      VALUES (?1,?2,?3,?4,?5,?6,?7)
+      ON CONFLICT(child_id,competency_id,subcompetency_id) DO UPDATE SET level=excluded.level, mean_score=excluded.mean_score, evidence_count=excluded.evidence_count, updated_at=excluded.updated_at`)
+      .bind(child_id, competency_id, sub.subcompetency_id, sub.level, meanScore, evidenceCount, now).run();
   }
 }
 
