@@ -276,7 +276,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       ? (learnCheckForValidation || null)
       : (competency as any)?.diagnosis?.activity;
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
-  const transfer = validateTransferActivity(competency as any, activity_id, message);
+  let transfer = validateTransferActivity(competency as any, activity_id, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
   const learnStimulusText = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "stimulus")?.text || "";
   const quotedPracticeStimulus = String(activePracticeItem?.prompt || "").match(/["“]([^"”]+)["”]/)?.[1] || "";
@@ -330,6 +330,41 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       evidenceSignal.reasoning_quality = "none";
       evidenceSignal.evidence_quality = "none";
     }
+  }
+  // Transfer items use their configured answer key plus the configured reasoning/evidence requirements.
+  // Do not rely on subject-specific phrase checks that can reject valid items or accept unrelated ones.
+  if (activePracticeItem?.type === "transfer" && activePracticeItem.activity) {
+    const transferActivity = activePracticeItem.activity;
+    const transferRubric = activePracticeItem.rubric || {};
+    const selectedCorrectly = !!selected_option && selected_option === transferActivity.correct_option;
+    const reasonValid = transferRubric.requires_reason !== true || reason.trim().length >= 8;
+    const evidenceValid = transferRubric.requires_text_evidence !== true || evidenceProvided;
+    const transferReason = reason.trim();
+    let conceptValid = true;
+    if (session.competency_id === "math_sd4_fractions_meaning_compare") {
+      conceptValid = /(lebih kecil|lebih besar)/i.test(transferReason) && /(dibagi|bagian|potong)/i.test(transferReason);
+    } else if (session.competency_id === "math_sd4_place_value_10000") {
+      conceptValid = /(nilai tempat|ribuan|ratusan|puluhan|satuan|digit)/i.test(transferReason);
+    }
+    const transferValid = selectedCorrectly && reasonValid && evidenceValid && conceptValid;
+    transfer = { activity_id, indicator_id: activePracticeItem.indicator_id || transferActivity.indicator_id || null, valid: transferValid };
+    if (!selectedCorrectly) {
+      evidenceSignal.answer_result = "incorrect";
+      evidenceSignal.misconception_tag = transferActivity.misconception_map?.[selected_option] || evidenceSignal.misconception_tag;
+      evidenceSignal.reasoning_quality = reasonValid ? "weak" : "none";
+      evidenceSignal.evidence_quality = "none";
+    } else if (!transferValid) {
+      evidenceSignal.answer_result = "partial";
+      evidenceSignal.reasoning_quality = reasonValid && conceptValid ? "adequate" : "weak";
+      evidenceSignal.evidence_quality = evidenceValid ? evidenceSignal.evidence_quality : "none";
+      evidenceSignal.misconception_tag = null;
+    } else {
+      evidenceSignal.answer_result = "correct";
+      evidenceSignal.reasoning_quality = "adequate";
+      evidenceSignal.evidence_quality = transferRubric.requires_text_evidence === true ? "adequate" : "weak";
+      evidenceSignal.misconception_tag = null;
+    }
+    evidenceSignal.indicator_id = activePracticeItem.indicator_id || transferActivity.indicator_id || evidenceSignal.indicator_id;
   }
   const finalResponse = { ...enforced.value, evidence_signal: evidenceSignal };
   const stripOptionsFromText = (text: string) => {
