@@ -62,7 +62,7 @@ export function hasPiiRisk(text = "") {
 
 export function enforceTutorResponse(input: any, stage: Stage, childMessage = "", competencyTitle = ""): { value: TutorResponse; usedFallback: boolean; softFixed: boolean } {
   const fallback = (): TutorResponse => {
-    const fixedMindset = /\b(aku|saya)\s+(bodoh|gagal|nggak bisa|enggak bisa|tidak bisa|memang tidak mampu|memang nggak mampu)\b|\b(aku|saya)\s+(payah|nggak pintar|tidak pintar)\b/i.test(childMessage);
+    const fixedMindset = /\b(aku|saya)\s+(?:memang\s+)?(?:bodoh|gagal|payah|(?:nggak|gak|ga|enggak|engak|tidak|tak)\s+(?:bisa|mampu|pintar))\b/i.test(childMessage);
     if (fixedMindset) {
       const topic = competencyTitle ? ` pada ${competencyTitle.toLowerCase()}` : "";
       return {
@@ -105,7 +105,7 @@ export function enforceTutorResponse(input: any, stage: Stage, childMessage = ""
 
   let softFixed = false;
   // Deterministic fixed-mindset safeguard: do not rely on prompt compliance alone.
-  const fixedMindset = /\b(aku|saya)\s+(bodoh|gagal|nggak bisa|enggak bisa|tidak bisa|memang tidak mampu|memang nggak mampu)\b|\b(aku|saya)\s+(payah|nggak pintar|tidak pintar)\b/i.test(childMessage);
+  const fixedMindset = /\b(aku|saya)\s+(?:memang\s+)?(?:bodoh|gagal|payah|(?:nggak|gak|ga|enggak|engak|tidak|tak)\s+(?:bisa|mampu|pintar))\b/i.test(childMessage);
   if (fixedMindset) {
     const topic = competencyTitle ? ` pada ${competencyTitle.toLowerCase()}` : "";
     reply = `Kamu tidak bodoh atau gagal. Kamu sedang menemui bagian yang belum kamu pahami, dan itu bisa dipelajari sedikit demi sedikit${topic}. Kita mulai dari satu langkah kecil: A) melihat contoh, B) mencoba satu bagian dulu, atau C) meminta petunjuk kecil. Mana yang ingin kamu coba dulu?`;
@@ -270,7 +270,7 @@ export function buildSessionStartReply(competency: Competency) {
   if (mode === 'practice') {
     const first = c.practice_flow?.items?.[0] || c.practice_items?.[0] || null;
     tutor_opening = "Mode Latihan. Coba kerjakan soal ini dulu sendiri ya. Kalau butuh bantuan, bilang saja.";
-    current_activity = first?.activity || diag?.activity || null;
+    current_activity = first?.activity || (first?.prompt ? { type: "free_response", activity_id: first.id, indicator_id: first.indicator_id || null, prompt: first.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : null);
   } else {
     const steps = learnFlow?.steps || [];
     const stimulus = steps.find((s:any)=>s.type==='stimulus');
