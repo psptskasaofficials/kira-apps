@@ -343,3 +343,16 @@ Eight new practice activities were added (two per competency), bringing each of 
 - The pull request remains draft #1. It has not been merged.
 
 - Latest verified branch head after the QA report correction: `f5f7033f5d20a4bab1f2d5a7e74aed7fab9e2146` (the subsequent `update.md` commit advances the head again).
+
+## Regression QA follow-up — 2026-12-22
+
+### Confirmed root causes and Preview fixes
+
+- Rechecked the latest user-reported browser regression against the current branch source.
+- Fraction reasoning false-partial root cause: the evaluator callsite passed only the generic visible prompt (“Mana yang lebih besar?”), while fraction identifiers were in visible option labels. The fraction-specific reason evaluator therefore did not activate and a valid reason fell through to the conservative generic-partial path.
+- Commit e8242e8858eb79c9f12f8604eb45077e59775028: pass the active activity's prompt, context, and visible option labels into deterministic choice/reason evaluation.
+- Belajar repeat-loop root cause: after a correct final check_understanding answer, the API learn-mode response builder returned the same activeActivity unconditionally. It now advances the session to progress and returns no active question after the final check is correct.
+- Commit 2f98a346151615d4b4df00538c32aa19444de9f8: add a regression test for a generic fraction prompt whose option labels contain 1/2 and 1/4.
+- CI runs 50961253859 and 50961246610 were queued at the time of this update. Do not mark CI passed until both complete.
+- Browser QA against the newly generated Preview deployment is still required. Existing QA failures for wrong-answer classification, context mismatch, generic hints, session synchronization, and matching/TF/multi-select remain open until explicitly re-tested.
+- No changes to main, Production, Cloudflare configuration, Workers, or database.
