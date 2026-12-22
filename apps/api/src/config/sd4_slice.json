@@ -788,7 +788,11 @@
             "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)"
           },
           "rubric": {
-            "correct": null,
+            "correct": {
+              "1": "C",
+              "2": "A",
+              "3": "B"
+            },
             "requires_reason": false,
             "requires_text_evidence": false,
             "misconception_map": {}
