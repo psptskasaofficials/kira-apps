@@ -466,3 +466,6 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Tightened the no-selected-option textual-evidence path: missing evidence no longer unconditionally overwrites an explicitly incorrect evaluator result as partial; it only marks a response partial when the existing result is correct or partial.
 - Added regression tests for competency-specific partial feedback, text-evidence prompts, and one-question fallback.
 - Verification has not yet been performed for this new change. CI and Preview browser QA remain required; do not merge or deploy Production. No `main`, Cloudflare, Worker, or database changes.
+
+- Implementation commits: evaluator helper `2a8f8dc66266c839944283328379ad155e5ea590`; API integration and evidence-gate adjustment `b318d43b261ebd08d24a7c7d5a2c2255a00a5801`; regression tests `6cecbf1375397f78ea4c969058588cec7c4e1fe0`; test import correction `53242826ae6e129912640bd6638d4aabef65b81e`; transition-path integration `0f346dbe54724c8ea7c67734c9301dee2ccc3e3f`.
+- GitHub Actions lookup for source commit `0f346dbe54724c8ea7c67734c9301dee2ccc3e3f` returned no push or pull-request workflow runs. CI is therefore **not verified**, not passed. Preview deployment/browser QA is also pending.
