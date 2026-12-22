@@ -408,3 +408,11 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Preview-only fix commits: f61b317188fbca4fd4f1cb2df68673d20defc144 adds unit-fraction part-whole reasoning patterns; aa9f3304a1958a708f334c71c8839bb3f9309212 adds regression tests for valid definitions and tautological answers.
 - CI and browser QA for these commits remain outstanding. Overall QA remains FAIL.
 - No Production, main, Cloudflare, Worker, or database changes.
+
+
+### Evaluator regression CI finding — 2026-12-22
+
+- First unit-fraction reasoning regression run (50967786227) failed on the valid phrase “satu potong adalah satu dari empat bagian yang sama besar”. This showed the initial matcher did not recognize this word order.
+- Added explicit support for “satu dari empat bagian” in source commit 7f2ba8a103a83d2afa032fbf9130914d73ec8e7e.
+- CI run 50967871185 is queued; do not mark it passed until completed.
+- Browser QA against a Preview deployment with the corrected source remains mandatory. Overall KIRA QA is still FAIL and merge is blocked.
