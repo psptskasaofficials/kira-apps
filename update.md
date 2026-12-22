@@ -445,3 +445,12 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Recheck the end-of-session reflection UX. Previous QA observed reflection text without input/send; classify whether intentional or blocking before proposing implementation.
 - OpenCode remains QA-only. It must not edit source, commit, push, merge, or alter configuration. Record reproducible defects and evidence; implementation remains on Preview by the owner.
 - QA report plan recorded in docs/QA_KIRA_RESPON_BELAJAR_LATIHAN_ALL_CARDS.md (commit 5a6e174). BUG-01 remains CLOSED/PASS; overall full Belajar/Latihan QA is IN PROGRESS, not release-ready. No main/Production/Cloudflare/Worker/database changes.
+## QA Round 2 — defects and Preview remediation — 2026-12-22
+
+- QA verified Preview `https://25577900.kira-web-bd2.pages.dev`, deployment commit `d39f984`, branch `feat/kira-response-playground`, Chromium fresh sessions. User-reported overall result FAIL.
+- Defects: BI detail answer and trait guess were scored partial/misleading; wrong guided sequence answer `kue siap disajikan` scored partial; place-value feedback for answer 20 cited unrelated 2.735/angka 7; Latihan completion showed wrong-topic/no clear CTA. Responsive explicit viewport checks blocked. Several BI scenarios remain not tested.
+- Preview implementation: deterministic BI main-idea open-response classification; guided-answer weak-overlap rejection; context-neutral place-value hint; specific BI misconception feedback preserved on stage transition; Latihan completion CTA and summary wording.
+- Regression tests added for guided overlap, BI detail answer, BI trait guess, and non-flagging whole-paragraph idea.
+- Latest implementation commit observed: `3cbe136bf8a66a8c3de9786a2dfa1822182dc908` on `feat/kira-response-playground`. Commit sequence includes `5d400d7`, `1c16f30`, `bda74d6`, `c3bc650`, regex/test corrections `6b67bca`, `2447e5f`, `9773df9`, `b9d6f3c`, and feedback refinements `c897cab`, `3cbe136`.
+- Workflow lookup for latest source commit returned no push or PR runs; CI is NOT VERIFIED. Browser QA of the new deployment is also pending. Do not claim these fixes pass until both are verified.
+- No edits to main, Production, Cloudflare, Workers, or database. OpenCode remains QA-only; full release gate remains FAIL / IN PROGRESS.
