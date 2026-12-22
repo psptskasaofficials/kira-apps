@@ -528,3 +528,13 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Full Belajar/Latihan QA: **NOT PASSED / INCOMPLETE**. This result must not be promoted to an overall QA PASS.
 - Keep merge to `main` on hold until the remaining release-critical scenarios have safe test access and browser evidence. Do not change Production, Cloudflare configuration, Workers, or databases without explicit approval.
 - QA was read-only; no source, configuration, database, or infrastructure changes were made during this round.
+
+## MINOR-1 — sequence retry duplicate prefix — 2026-12-22
+
+- Full Regression QA reported a duplicate “Belum tepat. Belum tepat.” in BL-BI-04.
+- Source audit found the exact cause: `buildSequenceRetryFeedback` returned a sentence already prefixed with “Belum tepat.”, while the API caller also added that prefix.
+- Preview-only fix: the helper now returns the feedback body without the prefix; the existing API caller remains responsible for adding the single standard prefix.
+- Added a regression assertion that the helper output does not begin with “Belum tepat.” while retaining the active-prompt context assertion.
+- Commits: `dd2ed64e11f67adc623be36f8f0a8755bfaa6406` (helper) and `f16f55a52ad5a25c191439971a8ad88f2121919f` (test).
+- Verification status: CI and browser Preview retest are **PENDING**. Do not mark MINOR-1 closed until both pass.
+- Scope: `feat/kira-response-playground` only. No main, Production, Cloudflare, Worker, or database changes.
