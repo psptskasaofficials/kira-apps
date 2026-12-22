@@ -123,3 +123,33 @@ Important audit blocker recorded in the Latihan pack:
 - The fraction evaluator fix is scoped to comparison prompts; fill-blank, matching, and transfer tasks require their own task-appropriate validation.
 
 Execution status: both packs are specifications only. No Preview browser/DB-backed execution has been performed. Do not report these scenarios as passed.
+
+## Latihan matching validator refinement — 2026-12-22
+
+### Implemented on Preview branch
+
+- Added `evaluateMatchingPairs` in `apps/api/src/evaluation.ts` as the shared deterministic evaluator for matching activities.
+- The evaluator now requires a plain object, an exact set of expected keys (no missing or extra pairs), and a correct value for every pair.
+- Result semantics: all pairs correct = correct; some but not all correct = partial; zero correct or malformed/incomplete/extra-key payload = incorrect.
+- `apps/api/src/index.ts` now uses this shared evaluator instead of inline matching-count logic.
+- Fixed `prac_bi_match_1.rubric.correct` to mirror the configured `activity.correct_pairs` exactly.
+- Added five unit tests covering all-correct, partial, all-wrong, missing/extra pairs, and malformed payloads.
+- Updated `docs/qa/KIRA_LATIHAN_TEST_PACK.md` to remove the missing-answer-key blocker and record the strict matching contract.
+
+### Commits
+
+- `698559defd9df8645f97d02c82955b9697d5fbd3` — add strict matching evaluator.
+- `3b3699c36cf35e86c428249970e0287494863f3e` — add matching evaluator tests.
+- `5d039e0b9f5025f41a046fe5cf985b21e567d7ad` — integrate matching evaluator in API.
+- `1e784f7c16c92b7d207961828f3ffa57d4346a9e` — complete BI matching rubric.
+- `d73f29d2c6ac38c50e045d5da21b3bfbb0d9613f` — update Latihan test pack.
+
+### Verification
+
+- The current implementation and config were re-read from the Preview branch after the commits; import, API call site, rubric key, and 12 test declarations are present.
+- GitHub Actions run `50951258856` for implementation commit `1e784f7` is queued as of this log update. No pass/fail conclusion is available yet.
+- Browser/Preview end-to-end testing remains pending. Unit tests do not verify D1 session progression or the rendered activity in the browser.
+
+### Scope guard
+
+All changes remain on `feat/kira-response-playground`. No changes were made to `main`, Production, Cloudflare settings, Workers, or databases.
