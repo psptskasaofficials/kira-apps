@@ -128,3 +128,54 @@ export function evaluateMatchingPairs(
   }
   return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
 }
+
+export interface SetEvaluation {
+  answer_result: AnswerResult;
+  reasoning_quality: ReasoningQuality;
+  evidence_quality: "none" | "weak" | "adequate";
+  misconception_tag: string | null;
+}
+
+export function evaluateMultipleSelect(submitted: unknown, correctOptions: string[]): SetEvaluation {
+  if (!Array.isArray(submitted) || correctOptions.length < 2 ||
+      submitted.some((value) => typeof value !== "string") ||
+      new Set(submitted).size !== submitted.length) {
+    return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+  }
+  const selected = submitted.map((value) => value.trim().toUpperCase()).filter(Boolean);
+  const expected = correctOptions.map((value) => value.trim().toUpperCase());
+  if (selected.length === expected.length && selected.every((value) => expected.includes(value))) {
+    return { answer_result: "correct", reasoning_quality: "adequate", evidence_quality: "adequate", misconception_tag: null };
+  }
+  const overlap = selected.filter((value) => expected.includes(value)).length;
+  return { answer_result: overlap > 0 ? "partial" : "incorrect", reasoning_quality: overlap > 0 ? "weak" : "none", evidence_quality: overlap > 0 ? "weak" : "none", misconception_tag: null };
+}
+
+export function evaluateTrueFalse(submitted: unknown, answerKey: Record<string, boolean>): SetEvaluation {
+  if (!submitted || typeof submitted !== "object" || Array.isArray(submitted)) {
+    return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+  }
+  const answer = submitted as Record<string, unknown>;
+  const keys = Object.keys(answerKey);
+  if (!keys.length || Object.keys(answer).length !== keys.length ||
+      Object.keys(answer).some((key) => !Object.prototype.hasOwnProperty.call(answerKey, key)) ||
+      keys.some((key) => typeof answer[key] !== "boolean")) {
+    return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+  }
+  const correct = keys.filter((key) => answer[key] === answerKey[key]).length;
+  if (correct === keys.length) return { answer_result: "correct", reasoning_quality: "adequate", evidence_quality: "adequate", misconception_tag: null };
+  if (correct > 0) return { answer_result: "partial", reasoning_quality: "weak", evidence_quality: "weak", misconception_tag: null };
+  return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+}
+
+export function evaluateShortAnswer(submitted: unknown, acceptedAnswers: string[]): SetEvaluation {
+  if (typeof submitted !== "string" || !acceptedAnswers.length) {
+    return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+  }
+  const clean = (value: string) => value.toLocaleLowerCase("id").normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9/ ]+/g, " ").replace(/\\s+/g, " ").trim();
+  const answer = clean(submitted);
+  if (!answer) return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+  const correct = acceptedAnswers.some((value) => clean(value) === answer);
+  return { answer_result: correct ? "correct" : "incorrect", reasoning_quality: correct ? "adequate" : "weak", evidence_quality: correct ? "adequate" : "none", misconception_tag: null };
+}
