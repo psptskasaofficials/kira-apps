@@ -683,9 +683,9 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       };
       const currentMisconception = String(answerResult === "incorrect" ? evidenceSignal.misconception_tag || "" : "");
       const specificHint = currentMisconception === "sequence_reversal"
-        ? buildSequenceRetryFeedback(String(activeActivity?.prompt || activeActivity?.context || nextActivityPrompt || ""))
+        ? buildSequenceRetryReply(String(activeActivity?.prompt || activeActivity?.context || nextActivityPrompt || ""))
         : misconceptionHints[currentMisconception];
-      if (specificHint) finalOut.reply_text = "Belum tepat. " + specificHint;
+      if (specificHint) finalOut.reply_text = currentMisconception === "sequence_reversal" ? specificHint : "Belum tepat. " + specificHint;
       else if (session.competency_id === "math_sd4_fractions_meaning_compare") {
         finalOut.reply_text = "Belum tepat. Bayangkan satu benda utuh yang sama dibagi menjadi beberapa bagian sama besar. Jika bagiannya semakin banyak, ukuran tiap bagian menjadi lebih besar atau lebih kecil?";
       } else if (session.competency_id === "math_sd4_place_value_10000") {
