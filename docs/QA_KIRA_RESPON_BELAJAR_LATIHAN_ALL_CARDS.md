@@ -295,3 +295,42 @@ Continue after BUG-01 closure without reopening the passed fraction evaluator sc
 - Matching, multi-select, true/false: PASS on the observed path; broader scenario-matrix coverage is still incomplete.
 - Main idea/evidence, full event-sequence matrix, remaining place-value matrix, and explicit viewport checks: OPEN / NOT YET VERIFIED.
 - Overall full Belajar/Latihan QA: **IN PROGRESS**, not release-ready.
+
+## QA Round 2 findings and Preview remediation — 2026-12-22
+
+### User-reported QA evidence
+
+- Verified Preview: https://25577900.kira-web-bd2.pages.dev; Cloudflare Pages project kira-web; branch feat/kira-response-playground; deployment commit d39f984; Chromium via OpenCode browser; fresh session per scenario.
+- BL-BI-01 FAIL: a single detail answer (Rina menyapu kamar setiap pagi) received generic fallback instead of correcting detail vs whole-paragraph idea.
+- BL-BI-03 FAIL: trait guess “Siti rajin” was scored partial/misleading.
+- BL-BI-04 FAIL: wrong guided sequence response “kue siap disajikan” was scored partial; target was “Kue dipanggang oleh orang dewasa.”
+- BL-BI-02 PASS; BL-BI-04b Latihan sequence PASS; LT-BI-05 PASS. Other listed BI scenarios remain NOT TESTED.
+- BL-PV-01 and BL-PV-02 answer 2 PASS; 20 rejected but feedback mismatch because it cited 2.735/angka 7 instead of active 4.271/angka 2.
+- Latihan 4.206 zero placeholder, place-value matching, 3.408 vs 3.480, and 6.305 true/false PASS. Short answer 7.042 answer PASS, but end follow-up was wrong-topic and no clear CTA.
+- Responsive desktop/mobile exact viewport checks BLOCKED because the browser tool could not set viewport explicitly.
+- Overall Round 2 decision: FAIL. No code/config/DB/Cloudflare changes were made by QA.
+
+### Preview-only remediation implemented
+
+- `apps/api/src/evaluation.ts`: guided expected-answer evaluation now rejects weak one-token overlap rather than softening an incorrect response; meaningful partial overlap remains partial. Added deterministic open-response classification for known BI detail-as-main-idea and character-trait guesses.
+- `apps/api/src/index.ts`: wired the BI open-response classifier for the main-idea diagnosis; replaced stale 2.735/angka 7 hint with context-neutral place-value guidance; added specific BI feedback for detail and trait misconceptions, including when the session transitions to the next activity.
+- `apps/web/src/LearningSession.tsx`: when Latihan reaches progress with no remaining activity, display “Latihan selesai” and a “Lihat ringkasan latihan” action instead of Belajar-only completion wording.
+- Regression tests added in `apps/api/tests/evaluation.test.mjs` for weak guided overlap, partial guided overlap, Rina detail answer, Siti trait guess, and a whole-paragraph answer that should not be flagged.
+
+### Implementation commits
+
+- `5d400d7` evaluator: guided answer overlap and BI classifier (initial implementation; later regex corrections follow).
+- `1c16f30` API wiring and place-value feedback context correction.
+- `bda74d6` Latihan completion CTA.
+- `c3bc650` regression tests.
+- `6b67bca`, `2447e5f` BI matcher regex corrections.
+- `9773df9`, `b9d6f3c` guided-answer test refinements.
+- `c897cab`, `3cbe136` specific BI feedback and stage-transition feedback.
+
+### Verification status / release gate
+
+- Branch `feat/kira-response-playground` exists; latest verified commit in this implementation sequence: `3cbe136bf8a66a8c3de9786a2dfa1822182dc908`.
+- Workflow-run lookup for latest implementation commit returned no push or pull-request runs. CI is therefore **NOT VERIFIED**; do not infer pass or fail.
+- Browser QA against a deployment containing these fixes has not yet been performed. Preview deployment and fresh-session regression are required.
+- Re-test BL-BI-01/03 and BL-BI-04, BL-PV-02 wrong 20 feedback, final Latihan CTA/topic continuity, and previous passing fraction/BI/Math regression cases.
+- OpenCode remains QA-only. No merge, Production deployment, Cloudflare/Worker/database changes, or main-branch changes are authorized by this QA result. Overall QA remains **FAIL / IN PROGRESS**.
