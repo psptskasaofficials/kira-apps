@@ -235,27 +235,41 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const recentTurns = await getRecentTurns(env.DB, session.id, 10);
   const practiceItemsForValidation: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
   const learnStepsForValidation: any[] = ((competency as any).learn_flow?.steps) || [];
-  const learnCheckForValidation = learnStepsForValidation.find((step: any) => step.type === "check_understanding")?.activity;
+  const learnCheckStepForValidation = learnStepsForValidation.find((step: any) => step.type === "check_understanding");
+  const learnCheckForValidation = learnCheckStepForValidation?.activity;
   const guidedStepForValidation = learnStepsForValidation.find((step: any) => step.type === "guided_question");
+  const guidedActivityId = guidedStepForValidation?.id || "learn_guided";
+  const checkActivityId = learnCheckStepForValidation?.id || "learn_check";
   const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id) || null;
   const legacyPracticeActivity = (((competency as any).practice_items) || []).find((item: any) => item.id === activity_id)?.activity || null;
-  const diagActivity = session.stage === "practice"
-    ? (activePracticeItem?.activity || legacyPracticeActivity || null)
-    : session.stage === "learn"
-      ? (learnCheckForValidation || null)
-      : (competency as any)?.diagnosis?.activity;
   const childTurnsBeforeReply = recentTurns.filter((turn: any) => turn.role === "child").length;
+  const activeLearnStep = session.stage === "learn"
+    ? (activity_id === checkActivityId
+        ? learnCheckStepForValidation
+        : activity_id === guidedActivityId || (!activity_id && childTurnsBeforeReply === 0)
+          ? guidedStepForValidation
+          : null)
+    : null;
   const activeActivity = session.stage === "practice"
     ? (activePracticeItem?.activity
         ? { ...activePracticeItem.activity, activity_id: activePracticeItem.id, context: activePracticeItem.prompt || null }
         : activePracticeItem?.prompt
           ? { type: "free_response", activity_id: activePracticeItem.id, prompt: activePracticeItem.prompt }
           : legacyPracticeActivity)
-    : session.stage === "learn" && childTurnsBeforeReply === 0 && guidedStepForValidation
-      ? { type: "guided_prompt", activity_id: guidedStepForValidation.id || "learn_guided", prompt: guidedStepForValidation.prompt, expected: guidedStepForValidation.expected || null }
-      : (session.stage === "learn"
-          ? (learnCheckForValidation ? { ...learnCheckForValidation, activity_id: "learn_check" } : null)
-          : (competency as any)?.diagnosis?.activity);
+    : session.stage === "learn"
+      ? (activeLearnStep?.type === "guided_question"
+          ? { type: "guided_prompt", activity_id: guidedActivityId, prompt: activeLearnStep.prompt, expected: activeLearnStep.expected || null, indicator_id: activeLearnStep.indicator_id || "I1" }
+          : activeLearnStep?.activity
+            ? { ...activeLearnStep.activity, activity_id: checkActivityId }
+            : null)
+      : (competency as any)?.diagnosis?.activity;
+  const diagActivity = activeActivity || (competency as any)?.diagnosis?.activity;
+  if (session.stage === "practice" && (!activity_id || !activePracticeItem)) {
+    return json({ error: "Aktivitas tidak cocok dengan sesi ini. Muat ulang sesi agar soal dan konteks kembali sinkron." }, 409, cors);
+  }
+  if (session.stage === "learn" && activity_id && !activeActivity) {
+    return json({ error: "Aktivitas belajar sudah berubah. Muat ulang sesi agar soal dan konteks kembali sinkron." }, 409, cors);
+  }
   const evidence = await getEvidenceBySession(env.DB, session.id);
   const evidenceByIndicator: Record<string, any[]> = {};
   for (const ev of evidence) { (evidenceByIndicator[ev.indicator_id] ||= []).push(ev); }
@@ -292,7 +306,17 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
   // Deterministically check the short guided response against its curated expected answer.
   // A correct value without the requested place name is partial, not incorrect.
-  if (activeActivity?.type === "guided_prompt" && activeActivity.expected) {
+  const normalizedShortAnswer = String(message).toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9/ ]+/g, " ").replace(/\\s+/g, " ").trim();
+  const activePromptText = String(activeActivity?.prompt || activeActivity?.context || "").toLowerCase();
+  const isMorePiecesComparison = /(lebih banyak|makin banyak|semakin banyak|banyak potongan|banyak bagian)/.test(activePromptText)
+    && /(dibagi|potong|bagian)/.test(activePromptText);
+  if (isMorePiecesComparison && /^(lebih kecil|makin kecil|semakin kecil|kecil)( karena .+)?$/.test(normalizedShortAnswer)) {
+    evidenceSignal.answer_result = "correct";
+    evidenceSignal.reasoning_quality = "adequate";
+    evidenceSignal.evidence_quality = "adequate";
+    evidenceSignal.misconception_tag = null;
+    evidenceSignal.indicator_id = activeActivity.indicator_id || evidenceSignal.indicator_id;
+  } else if (activeActivity?.type === "guided_prompt" && activeActivity.expected) {
     const expectedParts = String(activeActivity.expected).toLowerCase().split(/[;,|]/).map((part:string)=>part.trim()).filter(Boolean);
     const responseParts = String(message).toLowerCase().replace(/\\s+/g, " ").trim().split(/[^a-z0-9/]+/).filter(Boolean);
     const numericParts = expectedParts.filter((part:string)=>/\\d/.test(part));
@@ -315,7 +339,9 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   }
   const learnStimulusText = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "stimulus")?.text || "";
   const quotedPracticeStimulus = String(activePracticeItem?.prompt || "").match(/["“]([^"”]+)["”]/)?.[1] || "";
-  const evidenceSourceText = [quotedPracticeStimulus || activePracticeItem?.prompt || "", learnStimulusText].filter(Boolean).join(" ");
+  const evidenceSourceText = session.stage === "practice"
+    ? String(quotedPracticeStimulus || activePracticeItem?.prompt || "")
+    : String(learnStimulusText || "");
   const evidenceRequired = session.subject === "bahasa_indonesia" && evidenceSourceText.trim().length > 0 && (
     activePracticeItem?.rubric?.requires_text_evidence === true
     || (diagActivity?.ask_reason === true && /bukti|kalimat|teks/i.test(String(diagActivity.reason_prompt || "")))
@@ -430,19 +456,16 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     if (cleaned && (cleaned.match(/\?/g) || []).length === 1) replyText = cleaned;
   }
   // When moving to a next structured activity, use a deterministic transition so text matches the shown options.
-  if (nextActivity && (nextActivity as any).options) {
+  if (nextActivity && nextActivity.activity_id !== activity_id) {
     const ar = (finalResponse.evidence_signal as any)?.answer_result;
     const mis = (finalResponse.evidence_signal as any)?.misconception_tag;
-    let ack = "Terima kasih sudah mencoba. Periksa lagi petunjuk pada soal sebelum memilih.";
-    if (ar === "correct") ack = "Alasanmu sudah sesuai dengan jawaban. Kita lanjut ke tantangan berikutnya.";
-    else if (ar === "partial") ack = "Pilihanmu sudah mengarah, tetapi alasan atau bukti yang diberikan belum cukup. Coba lengkapi dengan petunjuk dari soal.";
-    else if (mis === "denominator_bigger_means_bigger") ack = "Kamu sedang membandingkan angka bawahnya saja. Ingat, jika benda utuh dibagi menjadi lebih banyak bagian sama besar, setiap bagiannya justru lebih kecil. Coba bandingkan ukuran potongannya.";
-    else if (mis === "memilih_detail_sebagai_ide_pokok" || mis === "detail_as_main_idea") ack = "Jawabanmu menyebut satu kegiatan saja. Ide pokok perlu mencakup inti seluruh paragraf, bukan hanya satu detail. Perhatikan semua kalimatnya.";
-    else if (mis === "trait_guess_instead_of_main_idea") ack = "Coba hindari menebak sifat tokoh. Cari gagasan yang benar-benar dibahas oleh seluruh kalimat dalam paragraf.";
-    const nextPrompt = (nextActivity as any).prompt || "Coba soal berikutnya.";
-    replyText = ar === "correct"
-      ? `${ack} Sekarang coba ini: ${nextPrompt}`
-      : `${ack} ${nextPrompt}`;
+    let ack = "Terima kasih sudah mencoba. Sekarang perhatikan aktivitas yang tampil di bawah.";
+    if (ar === "correct") ack = "Benar, jawabanmu sudah tepat. Sekarang perhatikan aktivitas berikutnya di bawah.";
+    else if (ar === "partial") ack = "Sebagian pemikiranmu sudah tepat. Kita lanjutkan langkah berikutnya pada aktivitas di bawah.";
+    else if (mis === "denominator_bigger_means_bigger") ack = "Ingat, jika satu benda utuh dibagi menjadi lebih banyak bagian sama besar, setiap bagiannya justru lebih kecil. Perhatikan aktivitas berikutnya di bawah.";
+    else if (mis === "memilih_detail_sebagai_ide_pokok" || mis === "detail_as_main_idea") ack = "Ide pokok mencakup inti seluruh paragraf, bukan hanya satu detail. Perhatikan aktivitas berikutnya di bawah.";
+    else if (mis === "trait_guess_instead_of_main_idea") ack = "Cari gagasan yang benar-benar dibahas oleh seluruh kalimat. Perhatikan aktivitas berikutnya di bawah.";
+    replyText = ack;
   }
 
   if (needsTextEvidence && !evidenceProvided) {
