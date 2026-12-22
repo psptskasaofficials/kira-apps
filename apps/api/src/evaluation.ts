@@ -185,9 +185,13 @@ export function evaluateShortAnswer(submitted: unknown, acceptedAnswers: string[
 
 
 export function evaluateGuidedExpectedAnswer(message: string, expected: string): AnswerResult | null {
-  const expectedGroups = String(expected || "").toLowerCase().split(/[;,|]/).map((part) => normalize(part)).filter(Boolean);
-  const responseTokens = normalize(message).match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || [];
-  const requiredTokens = expectedGroups.flatMap((group) => group.match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || []);
+  const expectedGroups: string[] = String(expected || "").toLowerCase().split(/[;,|]/).map((part) => normalize(part)).filter(Boolean);
+  const responseTokens: string[] = Array.from(normalize(message).match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || []);
+  const requiredTokens: string[] = [];
+  for (const group of expectedGroups) {
+    const tokens = group.match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || [];
+    requiredTokens.push(...Array.from(tokens));
+  }
   if (!requiredTokens.length) return null;
   const matched = requiredTokens.filter((token) => responseTokens.includes(token));
   if (matched.length === requiredTokens.length) return "correct";
