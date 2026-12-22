@@ -356,3 +356,9 @@ Eight new practice activities were added (two per competency), bringing each of 
 - CI runs 50961253859 and 50961246610 were queued at the time of this update. Do not mark CI passed until both complete.
 - Browser QA against the newly generated Preview deployment is still required. Existing QA failures for wrong-answer classification, context mismatch, generic hints, session synchronization, and matching/TF/multi-select remain open until explicitly re-tested.
 - No changes to main, Production, Cloudflare configuration, Workers, or database.
+
+### CI result for the Preview fixes
+
+- Push workflow run 50961253859 for API commit e8242e8858eb79c9f12f8604eb45077e59775028 completed **PASS**. Dependency install, Typecheck, API unit tests, and Web build all passed.
+- Pull-request workflow run 50961246610 for the same API commit was still in progress at this update. Its result remains pending.
+- This is CI/source verification only. The fix is not yet browser-verified; no merge or Production action is authorized by this status.
