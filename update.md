@@ -674,3 +674,27 @@ Eight new practice activities were added (two per competency), bringing each of 
 - This is a test-only correction. The response helper implementation was not changed.
 - Full CI for the new commit is pending; do not mark this checkpoint passed until typecheck, API tests, and web build all pass.
 - No Preview/Production deployment, Cloudflare configuration, Worker binding, D1, R2, or other infrastructure changes were made.
+
+
+## KIRA QA coordination checkpoint — 2026-12-23
+
+### Verified CI and branch state
+- Read-only GitHub audit confirms `feat/kira-response-playground` HEAD is `070776f7288c6fc6b1d23520521651b23d08f3d2`.
+- KIRA foundation checks push run #595 (`51198006216`) completed **SUCCESS**. Its `verify` job passed dependency installation, Typecheck, API unit tests, and web build.
+- KIRA foundation checks pull_request run #596 (`51198018768`) completed **SUCCESS**. Its `verify` job passed dependency installation, Typecheck, API unit tests, and web build.
+- This is CI evidence only. The inspected workflow `.github/workflows/ci.yml` runs typecheck, API unit tests, and web build; it does not deploy Cloudflare Pages.
+- Browser QA and Preview deployment identity for commit `070776f` remain **NOT VERIFIED**. Do not infer Preview deployment from green CI.
+
+### Ticket board
+- KIRA-001 — Audit CI and feature-branch HEAD: **CLOSED** (evidence: push run #595 and PR run #596 successful).
+- KIRA-002 — Verify Preview deployment is serving the expected commit: **OPEN / P0**.
+- KIRA-003 — Browser QA Belajar: **BLOCKED** pending KIRA-002.
+- KIRA-004 — Browser QA Latihan: **BLOCKED** pending KIRA-002.
+- KIRA-005 — Desktop/mobile and browser console/network audit: **OPEN / P2**, execution after Preview identity is established.
+
+### Constraints and next actions
+- OpenCode remains QA-only: no code edits, commits, pushes, database mutations, Cloudflare changes, or Production access.
+- ChatGPT owns implementation and technical audit. Production and infrastructure changes remain prohibited without explicit user approval.
+- Next priority: identify the current Preview URL and verify its deployed commit before assigning browser scenarios.
+- Safe parallel preparation: refine Belajar/Latihan test cases and acceptance criteria without opening or mutating application data.
+- Browser extension access was unavailable in the current ChatGPT browser context during this checkpoint; no browser test is claimed.
