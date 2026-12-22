@@ -40,6 +40,8 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [reason, setReason] = useState("");
   const [matchingAnswers, setMatchingAnswers] = useState<Record<string,string>>({});
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+  const [trueFalseAnswers, setTrueFalseAnswers] = useState<Record<string,boolean>>({});
   const [searchQuery, setSearchQuery] = useState("");
 
   const visibleCompetencies = useMemo(() => {
@@ -62,9 +64,11 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     if (activity?.type === "matching" && activity?.left?.length) {
       return activity.left.every((item: any) => !!matchingAnswers[item.id]);
     }
+    if (activity?.type === "multi_select") return selectedOptions.length > 0;
+    if (activity?.type === "true_false") return (activity?.statements || []).length > 0 && (activity.statements || []).every((item: any) => typeof trueFalseAnswers[item.id] === "boolean");
     if (activity?.options?.length) return !!selectedOption;
     return !!input.trim();
-  }, [sessionId, sessionToken, input, loading, summary, activity, selectedOption, matchingAnswers]);
+  }, [sessionId, sessionToken, input, loading, summary, activity, selectedOption, matchingAnswers, selectedOptions, trueFalseAnswers]);
 
   async function startSession(comp: typeof COMPETENCIES[number], chosenMode: 'learn'|'practice' = initialMode) {
     setError(null); setLoading(true); setSummary(null); setMessages([]); setSelected(comp); setMode(chosenMode);
@@ -86,7 +90,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       try { localStorage.setItem("kira:session-token:" + childId, data.session_token); localStorage.setItem("kira_demo_child_id", childId); } catch {}
       setActivity(data.current_activity || null);
       setLearnContent(data.learn_content || null);
-      setSelectedOption(""); setReason(""); setMatchingAnswers({});
+      setSelectedOption(""); setReason(""); setMatchingAnswers({}); setSelectedOptions([]); setTrueFalseAnswers({});
     } catch (e: any) {
       setSessionId(null);
       setSessionToken(null);
@@ -101,7 +105,9 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     const chosen = activity?.options?.find((o:any)=>o.id===selectedOption);
     const isMatching = activity?.type === 'matching' && activity?.left?.length;
     const matchingDisplay = isMatching ? 'Jodohkan: ' + (activity.left||[]).map((l:any)=>{ const rr=(activity.right||[]).find((x:any)=>x.id===matchingAnswers[l.id]); return `${l.label} → ${rr ? rr.label : '?'}`; }).join('; ') : '';
-    const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : ""}${text ? `\nCatatan: ${text}` : ""}` : (isMatching ? matchingDisplay : text);
+    const multiDisplay = activity?.type === "multi_select" ? `Pilihan: ${selectedOptions.join(", ")}` : "";
+    const tfDisplay = activity?.type === "true_false" ? (activity.statements || []).map((s:any)=>`${s.id}: ${trueFalseAnswers[s.id] ? "Benar" : "Salah"}`).join("; ") : "";
+    const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : ""}${text ? `\nCatatan: ${text}` : ""}` : (isMatching ? matchingDisplay : (multiDisplay || tfDisplay || text));
     setInput(""); setError(null); setLoading(true);
     setMessages((m) => [...m, { role: "child", text: display }]);
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -110,7 +116,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       timer = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ child_id: childId, session_token: sessionToken, activity_id: activity?.activity_id, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}), ...(isMatching ? { matching_answer: matchingAnswers } : {}) }),
+        body: JSON.stringify({ child_id: childId, session_token: sessionToken, activity_id: activity?.activity_id, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}), ...(isMatching ? { matching_answer: matchingAnswers } : {}), ...(activity?.type === "multi_select" ? { selected_options: selectedOptions } : {}), ...(activity?.type === "true_false" ? { true_false_answers: trueFalseAnswers } : {}), ...(activity?.type === "short_answer" ? { text_answer: text } : {}) }),
       signal: ctrl.signal,
       });
       clearTimeout(timer);
@@ -122,7 +128,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       if (data.learn_content) setLearnContent(data.learn_content);
       if (data.support_material) setSupportMaterial(data.support_material);
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
-      setSelectedOption(""); setReason("");
+      setSelectedOption(""); setReason(""); setSelectedOptions([]); setTrueFalseAnswers({});
       if (data.current_activity) setActivity(data.current_activity);
       else if (chosen || isMatching) setActivity(null);
       setMatchingAnswers({});
@@ -283,6 +289,24 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                   <strong>Pertanyaan:</strong> {activity.prompt}
                 </div>
               )}
+              {activity?.type === "true_false" && activity?.statements?.length > 0 && (
+                <div className="session-options" style={{display:"grid",gap:10,marginBottom:12}}>
+                  {activity.statements.map((item:any)=>(
+                    <div key={item.id} style={{background:"#fff",border:"1px solid #e5e7eb",borderRadius:10,padding:12}}>
+                      <p style={{margin:"0 0 10px"}}><strong>{item.id}.</strong> {item.text}</p>
+                      <div style={{display:"flex",gap:8}}>
+                        {[true,false].map((value)=><button key={String(value)} type="button" className={trueFalseAnswers[item.id]===value?"session-option selected":"session-option"} aria-pressed={trueFalseAnswers[item.id]===value} onClick={()=>setTrueFalseAnswers(current=>({...current,[item.id]:value}))} disabled={loading}>{value?"Benar":"Salah"}</button>)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {activity?.type === "multi_select" && activity?.options?.length > 0 && (
+                <div className="session-options" role="group" aria-label="Pilih semua jawaban yang benar">
+                  <p style={{margin:"0 0 8px",fontSize:13}}>Pilih semua jawaban yang benar.</p>
+                  {activity.options.map((opt:any)=>{const active=selectedOptions.includes(opt.id);return <button key={opt.id} type="button" className={`session-option${active?" selected":""}`} aria-pressed={active} onClick={()=>setSelectedOptions(current=>active?current.filter(id=>id!==opt.id):[...current,opt.id])} disabled={loading}><span className="session-option-id">{opt.id}</span><span><MathText text={String(opt.label)} /></span></button>;})}
+                </div>
+              )}
               {activity?.type === "matching" && activity?.left?.length > 0 && (
                 <div className="session-matching" style={{display:"grid", gap:10, marginBottom:12}}>
                   {activity.left.map((item: any) => (
@@ -296,7 +320,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                   ))}
                 </div>
               )}
-              {activity?.options?.length > 0 && activity?.type !== "matching" && (
+              {activity?.options?.length > 0 && activity?.type !== "matching" && activity?.type !== "multi_select" && (
                 <div className="session-options" role="radiogroup" aria-label={activity.type === "fill_blank" ? "Pilih kata untuk melengkapi kalimat" : "Pilih jawaban"}>
                   {activity.options.map((opt: any) => (
                     <button
@@ -313,14 +337,14 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                   ))}
                 </div>
               )}
-              {activity?.ask_reason && activity?.options?.length > 0 && activity?.type !== "matching" && (
+              {activity?.ask_reason && activity?.options?.length > 0 && activity?.type !== "matching" && activity?.type !== "multi_select" && (
                 <label className="session-reason">
                   <span>{activity.reason_prompt || "Kenapa kamu memilih itu?"}</span>
                   <input className="session-input" value={reason} onChange={(e)=>setReason(e.target.value)} placeholder="Tulis alasan singkatmu..." maxLength={400} disabled={loading} />
                 </label>
               )}
               <div className="session-input-row">
-                {!activity?.options?.length && activity?.type !== "matching" && (
+                {!activity?.options?.length && activity?.type !== "matching" && activity?.type !== "true_false" && (
                   <input className="session-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="Tulis jawabanmu..." onKeyDown={(e)=>{ if(e.key==='Enter') sendMessage(); }} maxLength={1200} />
                 )}
                 {activity?.options?.length > 0 && !activity?.ask_reason && activity?.type !== "matching" && (
