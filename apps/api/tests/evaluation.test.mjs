@@ -88,3 +88,27 @@ test("matching: invalid payloads are rejected safely", () => {
   assert.equal(evaluateMatchingPairs(null, matchingKey).answer_result, "incorrect");
   assert.equal(evaluateMatchingPairs(["C", "A", "B"], matchingKey).answer_result, "incorrect");
 });
+
+import { evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer } from "../src/evaluation.ts";
+
+test("multiple select: exact set is correct and partial overlap is partial", () => {
+  assert.equal(evaluateMultipleSelect(["A", "C"], ["A", "C"]).answer_result, "correct");
+  assert.equal(evaluateMultipleSelect(["A", "B"], ["A", "C"]).answer_result, "partial");
+  assert.equal(evaluateMultipleSelect(["B"], ["A", "C"]).answer_result, "incorrect");
+});
+test("multiple select: duplicate and malformed values are rejected", () => {
+  assert.equal(evaluateMultipleSelect(["A", "A"], ["A", "C"]).answer_result, "incorrect");
+  assert.equal(evaluateMultipleSelect("A", ["A", "C"]).answer_result, "incorrect");
+});
+test("true false: all statements, partial, and malformed sets are distinguished", () => {
+  const key = { s1: true, s2: false, s3: true };
+  assert.equal(evaluateTrueFalse({ s1: true, s2: false, s3: true }, key).answer_result, "correct");
+  assert.equal(evaluateTrueFalse({ s1: true, s2: true, s3: false }, key).answer_result, "partial");
+  assert.equal(evaluateTrueFalse({ s1: false, s2: true, s3: false }, key).answer_result, "incorrect");
+  assert.equal(evaluateTrueFalse({ s1: true }, key).answer_result, "incorrect");
+});
+test("short answer: accepted variants are normalized but unrelated answers fail", () => {
+  assert.equal(evaluateShortAnswer("  IDE POKOK ", ["ide pokok", "gagasan utama"]).answer_result, "correct");
+  assert.equal(evaluateShortAnswer("kalimat contoh", ["ide pokok", "gagasan utama"]).answer_result, "incorrect");
+  assert.equal(evaluateShortAnswer("", ["ide pokok"]).answer_result, "incorrect");
+});
