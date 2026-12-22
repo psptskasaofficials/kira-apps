@@ -9,7 +9,7 @@ type Msg = { role: "child" | "kira"; text: string };
 
 const RAW_API = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "";
 // Honor the branch-specific Worker URL injected by the Pages Preview build.
-const API_URL = RAW_API || "https://feat-kira-response-playground-kira-api-preview.psptskasa-officials.workers.dev";
+const API_URL = RAW_API || "https://kira-api-preview.psptskasa-officials.workers.dev";
 
 const COMPETENCIES = [
   { id: "math_sd4_fractions_meaning_compare", grade: "SD Kelas 4", subject: "math", label: "Matematika", title: "Pecahan: makna dan perbandingan", desc: "Memahami arti pecahan dan membandingkan pecahan sederhana." },
