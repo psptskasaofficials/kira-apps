@@ -91,3 +91,40 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
     confidence_signal: reason.length >= 12 ? "medium" : "low",
   };
 }
+
+export interface MatchingEvaluation {
+  answer_result: AnswerResult;
+  reasoning_quality: ReasoningQuality;
+  evidence_quality: "none" | "weak" | "adequate";
+  misconception_tag: string | null;
+}
+
+export function evaluateMatchingPairs(
+  submitted: unknown,
+  correctPairs: Record<string, string>,
+): MatchingEvaluation {
+  if (!submitted || typeof submitted !== "object" || Array.isArray(submitted)) {
+    return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+  }
+
+  const answer = submitted as Record<string, unknown>;
+  const expectedKeys = Object.keys(correctPairs);
+  const submittedKeys = Object.keys(answer);
+  if (expectedKeys.length === 0 || submittedKeys.length !== expectedKeys.length ||
+      submittedKeys.some((key) => !Object.prototype.hasOwnProperty.call(correctPairs, key))) {
+    return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+  }
+
+  const correctCount = expectedKeys.filter((key) =>
+    typeof answer[key] === "string" &&
+    answer[key].trim().toUpperCase() === String(correctPairs[key]).trim().toUpperCase()
+  ).length;
+
+  if (correctCount === expectedKeys.length) {
+    return { answer_result: "correct", reasoning_quality: "adequate", evidence_quality: "adequate", misconception_tag: null };
+  }
+  if (correctCount > 0) {
+    return { answer_result: "partial", reasoning_quality: "weak", evidence_quality: "weak", misconception_tag: null };
+  }
+  return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+}
