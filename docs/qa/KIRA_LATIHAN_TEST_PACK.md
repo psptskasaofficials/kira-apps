@@ -16,10 +16,11 @@ Verify that KIRA evaluates both the answer and the evidence/reasoning accurately
 4. An incorrect answer stays incorrect even when the explanation is fluent.
 5. For Bahasa Indonesia reading tasks, require textual evidence when the rubric says so.
 6. Feedback must name the relevant gap and offer a suitable hint; do not reveal the answer immediately when a retry is intended.
-7. The API's `current_activity` must match the question displayed after each response.
-8. Incorrect/partial Latihan responses must remain on the same item for a guided retry unless the activity's explicit flow says otherwise.
-9. Matching activities must validate every pair, not only whether the learner submitted all fields.
-10. Record the answer result, reasoning quality, evidence quality, misconception tag, and confidence consistently.
+7. Matching activities must reject missing or extra pairs and validate the complete submitted mapping against the configured key.
+8. The API's `current_activity` must match the question displayed after each response.
+9. Incorrect/partial Latihan responses must remain on the same item for a guided retry unless the activity's explicit flow says otherwise.
+10. Matching activities must validate every pair, not only whether the learner submitted all fields.
+11. Record the answer result, reasoning quality, evidence quality, misconception tag, and confidence consistently.
 
 ## Scenario matrix
 
@@ -43,7 +44,7 @@ Verify that KIRA evaluates both the answer and the evidence/reasoning accurately
 | LT-BI-04 | Main idea paragraph about Siti | Selects correct option and cites an unrelated sentence. | Partial; evidence weak/none; do not count mere quotation as relevant evidence. |
 | LT-BI-05 | Sequence events in Mira text | Selects the event that happens after folding and cites the matching sentence. | Correct; evidence adequate. |
 | LT-BI-06 | Sequence transfer | Selects the reason Alya asks for water and quotes the sentence that says she feels thirsty. | Correct; evidence adequate; unsupported invented reasons must not pass. |
-| LT-BI-07 | Matching BI terms | Matches ide pokok, kalimat pendukung, and bukti teks to definitions. | Validate all pairs; current config's rubric has `correct: null`, so this scenario is blocked until a deterministic key is defined. |
+| LT-BI-07 | Matching BI terms | Matches ide pokok, kalimat pendukung, and bukti teks to definitions. | Validate all three pairs against the now-populated rubric key; missing or extra pairs must be rejected. |
 
 ## Cross-cutting API/UI synchronization checks
 
@@ -57,7 +58,7 @@ Run each of these in both Belajar and Latihan where applicable:
 
 ## Known content / implementation blockers found during source audit
 
-1. **BI matching answer key missing:** `prac_bi_match_1` has `rubric.correct: null`; the activity has `correct_pairs`, but the rubric should explicitly mirror the deterministic key for a clear audit contract.
+1. **BI matching answer key:** fixed in Preview. `prac_bi_match_1.rubric.correct` now mirrors `activity.correct_pairs`; the API uses a shared strict validator.
 2. **Reasoning evaluator scope:** the fraction-specific heuristic must only apply to fraction-comparison prompts. Fill-blank and matching tasks need their own validators/rubrics.
 3. **BI evidence quality:** test exact, relevant evidence; a generic quote or unrelated sentence must not pass just because it resembles source text.
 4. **Transfer rubric:** current transfer checks include simple phrase matching for fractions and place value; test alternate correct wording and avoid false negatives.
