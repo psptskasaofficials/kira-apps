@@ -129,13 +129,28 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       if (data.support_material) setSupportMaterial(data.support_material);
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
       setSelectedOption(""); setReason(""); setSelectedOptions([]); setTrueFalseAnswers({});
-      if (data.current_activity) setActivity(data.current_activity);
-      else if (chosen || isMatching) setActivity(null);
+      // The API is authoritative: a missing next activity means the current
+      // activity has ended. Never leave a stale prompt available for submission.
+      setActivity(data.current_activity || null);
+      setSelectedOption("");
+      setReason("");
+      setSelectedOptions([]);
+      setTrueFalseAnswers({});
       setMatchingAnswers({});
     } catch (e: any) {
       setMessages((m) => m.slice(0, -1));
       setInput(text);
-      setError(e?.name === "AbortError" ? "Respons KIRA terlalu lama. Jawabanmu tetap tersedia untuk dikirim ulang." : (e.message || "Gagal mengirim pesan. Jawabanmu tetap tersedia untuk dikirim ulang."));
+      if (/Aktivitas tidak cocok|Aktivitas belajar sudah berubah/i.test(e?.message || "")) {
+        setActivity(null);
+        setSelectedOption("");
+        setReason("");
+        setSelectedOptions([]);
+        setTrueFalseAnswers({});
+        setMatchingAnswers({});
+        setError("Sesi dan soal sudah tidak sinkron. Mulai ulang sesi dari pilihan materi agar jawaban tidak terkirim ke soal yang keliru.");
+      } else {
+        setError(e?.name === "AbortError" ? "Respons KIRA terlalu lama. Jawabanmu tetap tersedia untuk dikirim ulang." : (e.message || "Gagal mengirim pesan. Jawabanmu tetap tersedia untuk dikirim ulang."));
+      }
     }
     finally {
       if (timer) clearTimeout(timer);
