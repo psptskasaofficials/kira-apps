@@ -34,6 +34,9 @@ const navigation = [
   { label: "Profil", icon: UserRound },
 ];
 
+// Latihan remains available from Beranda and top navigation, but not the mobile bottom bar.
+const bottomNavigation = navigation.filter(({ label }) => label !== "Latihan");
+
 export default function App() {
   const [active, setActive] = useState("Beranda");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -350,7 +353,7 @@ export default function App() {
       </main>
 
       <nav className="bottom-nav" aria-label="Navigasi bawah">
-        {navigation.map(({ label, icon: Icon }) => (
+        {bottomNavigation.map(({ label, icon: Icon }) => (
           <button key={label} className={`bottom-nav-item${label === "Sapa KIRA" ? " bottom-nav-coach" : ""}${active === label ? " active" : ""}`} aria-current={active === label ? "page" : undefined} onClick={() => setActive(label)}>
             <Icon size={20} strokeWidth={active === label ? 2.5 : 2} />
             <span>{label}</span>
