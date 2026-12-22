@@ -320,7 +320,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
   // Deterministically reject known detail/trait answers to the open-ended
   // main-idea diagnosis instead of allowing generic AI feedback to soften them.
-  if (session.competency_id === "bi_sd4_main_idea" && session.stage === "diagnose" && !selected_option) {
+  if (session.competency_id === "bi_sd4_main_idea" && ["diagnose", "learn"].includes(session.stage) && !selected_option) {
     const mainIdeaCheck = evaluateMainIdeaOpenResponse(message);
     if (mainIdeaCheck) {
       evidenceSignal.answer_result = mainIdeaCheck.answer_result;
