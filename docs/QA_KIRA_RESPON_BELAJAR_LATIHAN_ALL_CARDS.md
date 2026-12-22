@@ -160,3 +160,10 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - Make successful completion of the final Belajar check return an explicit next-step message and show a clear “Lihat ringkasan belajar” action instead of leaving an empty answer area.
 - Add unit coverage for the timeout helper.
 - These are Preview source changes only; CI and browser QA are required before any release decision.
+
+
+### CI correction — timeout helper module
+
+- The first CI run that included the timeout unit test failed because the test imported `learning.ts`, which imports the JSON curriculum config using the Worker bundler's import semantics; Node's test runner requires an explicit JSON import attribute.
+- The timeout helper was moved to a small dependency-free `apps/api/src/timeout.ts` module. The API imports it directly and the test now imports the isolated module.
+- This is a test-module isolation correction; no runtime config or database behavior was changed. Re-run CI is required before marking the correction green.
