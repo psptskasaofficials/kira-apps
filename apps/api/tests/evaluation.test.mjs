@@ -135,3 +135,37 @@ test("guided expected answer validates multi-part place value without splitting 
   assert.equal(evaluateGuidedExpectedAnswer("ratusan dan 600", "ratusan; 600"), "correct");
   assert.equal(evaluateGuidedExpectedAnswer("ratusan", "ratusan; 600"), "partial");
 });
+
+
+test("curated non-fraction reasoning rubric accepts complete concept evidence", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Pada bilangan 4.271, angka 2 bernilai ...",
+    reason: "Karena angka 2 berada di tempat ratusan, nilainya 200.",
+    reasonRubric: [["ratusan", "tempat ratusan", "nilai tempat"]],
+  });
+  assert.equal(result.answer_result, "correct");
+  assert.equal(result.reasoning_quality, "adequate");
+});
+
+test("curated non-fraction reasoning rubric keeps incomplete reason partial", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Pada bilangan 4.271, angka 2 bernilai ...",
+    reason: "Karena angka 2.",
+    reasonRubric: [["ratusan", "tempat ratusan", "nilai tempat"]],
+  });
+  assert.equal(result.answer_result, "partial");
+});
+
+test("wrong choice remains incorrect even when a reason rubric is configured", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    selectedOption: "A",
+    correctOption: "C",
+    prompt: "Apa kegiatan terakhir dalam cerita?",
+    reason: "Karena itu yang saya pilih.",
+    reasonRubric: [["sore hari", "terakhir"]],
+  });
+  assert.equal(result.answer_result, "incorrect");
+});
