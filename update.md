@@ -275,3 +275,11 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Partial responses now receive a prompt to strengthen their reason/evidence; incorrect responses receive a concept-specific guiding question.
 - When the activity advances, the tutor confirms the next activity is visible instead of appending a second potentially mismatched question to the chat.
 - This is a source-level fix only; the full browser matrix must be rerun after CI and Preview build.
+
+### Guided-answer tokenization fix — Preview
+
+- Audit of the Belajar flow found that guided expected-answer matching split fraction answers such as `1/4` into separate numeric tokens, preventing an exact match with the configured expected answer.
+- Commit `54064d9ea26b27d65a14fea75fd0b54eb4a18645` adds a shared guided expected-answer evaluator that preserves fraction tokens and supports multi-part expected answers.
+- Commit `758a2c219533c398d366ece3efca43af1504b326` adds regression tests for `1/4`, incorrect `1/2`, and place-value response `ratusan; 600`.
+- Commit `a2cabfedfa4065b48bfa6e44df3de62653c9fc9a` routes the guided Belajar evaluator through the new token-safe helper.
+- This fix is source-level until the new CI and Preview browser retest complete.
