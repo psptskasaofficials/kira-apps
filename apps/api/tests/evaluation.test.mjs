@@ -114,3 +114,13 @@ test("short answer: accepted variants are normalized but unrelated answers fail"
   assert.equal(evaluateShortAnswer("kalimat contoh", ["ide pokok", "gagasan utama"]).answer_result, "incorrect");
   assert.equal(evaluateShortAnswer("", ["ide pokok"]).answer_result, "incorrect");
 });
+
+test("choice with required but unvalidated generic reasoning stays partial", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Bilangan mana yang nilainya lebih besar?",
+    reason: "Karena menurut saya pilihan ini benar sekali.",
+  });
+  assert.equal(result.answer_result, "partial");
+  assert.equal(result.reasoning_quality, "weak");
+});
