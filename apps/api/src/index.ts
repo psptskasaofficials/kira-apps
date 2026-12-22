@@ -252,8 +252,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
           ? { type: "free_response", activity_id: activePracticeItem.id, prompt: activePracticeItem.prompt }
           : legacyPracticeActivity)
     : session.stage === "learn" && childTurnsBeforeReply === 0 && guidedStepForValidation
-      ? { type: "guided_prompt", prompt: guidedStepForValidation.prompt }
-      : (session.stage === "learn" ? learnCheckForValidation : (competency as any)?.diagnosis?.activity);
+      ? { type: "guided_prompt", activity_id: guidedStepForValidation.id || "learn_guided", prompt: guidedStepForValidation.prompt, expected: guidedStepForValidation.expected || null }
+      : (session.stage === "learn"
+          ? (learnCheckForValidation ? { ...learnCheckForValidation, activity_id: "learn_check" } : null)
+          : (competency as any)?.diagnosis?.activity);
   const evidence = await getEvidenceBySession(env.DB, session.id);
   const evidenceByIndicator: Record<string, any[]> = {};
   for (const ev of evidence) { (evidenceByIndicator[ev.indicator_id] ||= []).push(ev); }
@@ -460,7 +462,11 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   if ((session.stage as any) === 'learn' || (session.stage as any) === 'diagnose') {
     const check = (learnFlow?.steps || []).find((s:any)=>s.type==='check_understanding');
     if (childTurnsCount === 0) {
-      nextActivity = check?.activity || diagAct?.follow_up_prompts?.[0]?.activity || nextActivity;
+      nextActivity = check?.activity
+        ? { ...check.activity, activity_id: check.id || "learn_check" }
+        : (diagAct?.follow_up_prompts?.[0]?.activity
+            ? { ...diagAct.follow_up_prompts[0].activity, activity_id: diagAct.follow_up_prompts[0].id || "learn_follow_up" }
+            : nextActivity);
     }
   } else if ((session.stage as any) === 'practice') {
     if (prevStage !== 'practice') {
