@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from "react";
 
-const RAW_API = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.replace(/\/$/, "") || "";
+const RAW_API = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.trim().replace(/\\/$/, "") || "";
 const API_URL = RAW_API && !RAW_API.includes("feat-kira-response-playground-kira-api-preview")
   ? RAW_API
   : "https://kira-api-preview.psptskasa-officials.workers.dev";
