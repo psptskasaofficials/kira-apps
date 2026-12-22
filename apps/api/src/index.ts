@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { withTimeout } from "./timeout";
 import {
@@ -405,10 +405,14 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     }
   } else if (needsTextEvidence && !evidenceProvided) {
     evidenceSignal.indicator_id = diagActivity?.indicator_id || activePracticeItem?.indicator_id || evidenceSignal.indicator_id;
-    evidenceSignal.answer_result = "partial";
-    evidenceSignal.reasoning_quality = evidenceText ? "weak" : "none";
-    evidenceSignal.evidence_quality = "none";
-    evidenceSignal.misconception_tag = "jawaban_tanpa_bukti";
+    // Missing textual evidence is a completeness issue only for a response
+    // already considered correct or partial; never soften an incorrect result.
+    if (evidenceSignal.answer_result === "correct" || evidenceSignal.answer_result === "partial") {
+      evidenceSignal.answer_result = "partial";
+      evidenceSignal.reasoning_quality = evidenceText ? "weak" : "none";
+      evidenceSignal.evidence_quality = "none";
+      evidenceSignal.misconception_tag = "jawaban_tanpa_bukti";
+    }
   } else if (selected_options && diagActivity?.correct_options) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
     const evaluated = evaluateMultipleSelect(selected_options, diagActivity.correct_options as string[]);
@@ -650,7 +654,14 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     finalOut.reply_text = transitionAck;
   } else if (sameActivityNeedsRetry) {
     if (answerResult === "partial") {
-      finalOut.reply_text = "Sebagian jawabanmu sudah mengarah, tetapi alasan atau bukti yang diminta belum lengkap. Bagian mana dari jawabanmu yang bisa kamu dukung dengan petunjuk pada soal?";
+      finalOut.reply_text = buildPartialFeedback({
+        competencyId: session.competency_id,
+        misconceptionTag: evidenceSignal.misconception_tag,
+        activityPrompt: nextActivityPrompt,
+        answerText: message,
+        evidenceRequired,
+        evidenceProvided,
+      });
     } else {
       const misconceptionHints: Record<string, string> = {
         denominator_bigger_means_bigger: "Coba bandingkan ukuran satu potong dari benda utuh yang sama. Jika dibagi menjadi lebih banyak bagian sama besar, apakah tiap potong menjadi lebih besar atau lebih kecil?",
