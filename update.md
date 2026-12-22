@@ -469,3 +469,13 @@ Eight new practice activities were added (two per competency), bringing each of 
 
 - Implementation commits: evaluator helper `2a8f8dc66266c839944283328379ad155e5ea590`; API integration and evidence-gate adjustment `b318d43b261ebd08d24a7c7d5a2c2255a00a5801`; regression tests `6cecbf1375397f78ea4c969058588cec7c4e1fe0`; test import correction `53242826ae6e129912640bd6638d4aabef65b81e`; transition-path integration `0f346dbe54724c8ea7c67734c9301dee2ccc3e3f`.
 - GitHub Actions lookup for source commit `0f346dbe54724c8ea7c67734c9301dee2ccc3e3f` returned no push or pull-request workflow runs. CI is therefore **not verified**, not passed. Preview deployment/browser QA is also pending.
+
+
+## CI failure audit and sequence-feedback remediation — 2026-12-22
+
+- Audited GitHub Actions run #538 for commit `b17e5600d7c1ef950dc84dc523b0a1d6ee4058d8`. Typecheck passed; API unit tests failed before executing the suite because `apps/api/tests/evaluation.test.mjs` imported `evaluateGuidedExpectedAnswer` twice (duplicate ESM binding at line 168). Web build was skipped after the test step failed.
+- Removed the duplicate import on `feat/kira-response-playground` (commit `9194e86ff4ca6893c35edf56604c581bc22567c1`).
+- Audited BL-BI-04: the guided question asks what happens immediately after the dough is poured into the mold, but the generic `sequence_reversal` hint said the question asks for the final activity. This mismatch came from a hard-coded hint that ignored the active prompt.
+- Added `buildSequenceRetryFeedback` to make sequence retry guidance follow the active question, routed the `sequence_reversal` path through it, and added regression tests distinguishing “after the dough is poured” from “the last activity”.
+- Commits: helper `b85bfc280867a80affaa79637c16255b65f8d2dc`; API routing `dfdb817651fff734d14a6f699b4611f009961e2b`; tests `c38652615d04d864ace2c533bd69f6403bc57728`.
+- Verification is pending for the latest commit. Do not mark CI or browser QA as passed until a new workflow run and Preview QA evidence are available. No main/Production/Cloudflare/Worker/database changes.
