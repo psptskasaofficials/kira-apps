@@ -33,10 +33,26 @@ test("fraction: correct choice with no reason is partial", () => {
   assert.equal(result.reasoning_quality, "none");
 });
 
-test("fraction: incorrect choice remains incorrect", () => {
-  const result = evaluateChoiceReason({ ...base, selectedOption: "B", reason: "Karena angka 4 lebih besar." });
-  assert.equal(result.answer_result, "incorrect");
-  assert.equal(result.misconception_tag, "denominator_bigger_means_bigger");
+test("fraction: incorrect choice tags common denominator misconception phrasings", () => {
+  for (const reason of [
+    "Karena angka 4 lebih besar.",
+    "Karena angka bawah lebih besar.",
+    "Karena penyebut lebih besar.",
+  ]) {
+    const result = evaluateChoiceReason({ ...base, selectedOption: "B", reason });
+    assert.equal(result.answer_result, "incorrect");
+    assert.equal(result.misconception_tag, "denominator_bigger_means_bigger", reason);
+  }
+});
+
+test("non-fraction prompt does not receive a fraction misconception tag", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    selectedOption: "B",
+    prompt: "Bilangan mana yang nilainya lebih besar?",
+    reason: "Karena angka 4 lebih besar.",
+  });
+  assert.equal(result.misconception_tag, null);
 });
 
 test("non-reason activity is evaluated by the selected option", () => {
