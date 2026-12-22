@@ -572,3 +572,34 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Documentation commit `00bbd584a0a9caa5e55b15dee845716512e74028` also has successful push workflow run #572 (ID `51030069721`); its `verify` job completed with conclusion `success`.
 - Therefore, RISK-1 CI is **PASS** for the tested source commit. This updates the earlier pending CI status above.
 - Preview deployment and browser QA remain **PENDING**. In particular, verify all four sequence-helper branches in the deployed Preview before closing RISK-1. No merge to `main`, Production deployment, Cloudflare/Worker/database change, or other infrastructure change was made.
+
+## RISK-1 Preview QA follow-up — 2026-12-22
+
+### User-provided Preview evidence
+
+- Preview URL: https://d3203eb8.kira-web-bd2.pages.dev
+- Deployment commit: `eef118d` (reported latest; not stale).
+- Required RISK-1 commits confirmed present: `8c3cb0b`, `329ff6e`, `7a1c72c`, `00bbd58`, `eef118d`.
+- Read-only QA: no source, configuration, database, Cloudflare, or commit changes during the test.
+- QA summary: 10 scenarios; 8 PASS, 0 FAIL, 0 BLOCKED, 2 NOT TESTED.
+- RISK1-01 after-dough UI: PASS; exactly one prefix, correct context, no “kegiatan terakhir” crossover, and no answer leak.
+- RISK1-02 final-event UI: PASS for observed behavior; the visible response came from the MCQ path hint, not directly from the helper's final-event branch. The helper branch is covered by CI unit tests.
+- RISK1-03 generic after-event UI: PASS for observed behavior; the visible response came from the MCQ path hint, not directly from the helper's generic-after branch. The helper branch is covered by CI unit tests.
+- RISK1-04 default branch: NOT TESTED in UI because no safe, deterministic UI scenario was identified. The helper default branch is covered by unit tests.
+- Regression sanity: BL-BI-04, BL-BI-01, BL-BI-03, P0-05 place value 4.271, fraction 1/4 with part-whole reasoning, and MCQ sequence retry were reported PASS. No context swap or answer leakage was observed.
+- QA report was saved by QA in the local workspace as `docs/QA_KIRA_RISK1_VERIFICATION_REPORT.md`; it was not committed by OpenCode.
+
+### Independent CI re-verification
+
+- GitHub Actions push run #574 (ID `51032286893`) for commit `eef118d8215e62a742bb115fb98b03b0f176c2b0`: **SUCCESS**.
+- GitHub Actions pull-request run #575 (ID `51032297597`) for the same commit: **SUCCESS**.
+- Both `verify` jobs completed successfully, including dependency installation, TypeScript typecheck, API unit tests, and web build.
+
+### Decision and remaining limitation
+
+- QA decision: **PASS WITH LIMITATIONS**.
+- No duplicate “Belum tepat.” prefix was observed in the tested UI scenarios.
+- RISK-1 remains **OPEN (P2 / verification limitation)**, not fully CLOSED: RISK1-04 was not exercised through UI, and RISK1-02/03 did not directly exercise their corresponding helper branches.
+- Source inspection confirms `buildSequenceRetryFeedback()` returns unprefixed bodies for after-dough, final-event, generic-after, and default branches; the API callsite owns the single prefix. Unit tests cover the no-prefix contract for all four branches.
+- Do not invent an endpoint or alter data/configuration to force a UI path. If a safe existing sequence activity can be shown to enter the helper's final-event, generic-after, or default branch, run a focused read-only Preview retest. Otherwise retain the CI-covered branches as unit-tested and the UI coverage as a documented limitation.
+- No merge to `main`, Production deployment, Cloudflare/Worker/database change, or infrastructure change is authorized by this QA result.
