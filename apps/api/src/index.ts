@@ -3,7 +3,7 @@ import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
-  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns, decideNextStage,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns, decideNextStage, withTimeout,
 } from "./learning";
 
 interface Env {
@@ -289,18 +289,21 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   await saveTurn(env.DB, session.id, child_id, "child", message);
 
   let modelText = "";
+  let aiTimedOut = false;
   try {
-    const result = await env.AI.run(MODEL, {
+    const result = await withTimeout(env.AI.run(MODEL, {
       messages: buildLearningMessages({ competency: competency as any, session, message, recentTurns, mastery, memory, activeActivity }),
       max_completion_tokens: 420,
       temperature: 0.4,
       chat_template_kwargs: { enable_thinking: false },
-    } as any);
+    } as any), 18_000);
     const aiResult = result as any;
     const choice = aiResult?.choices?.[0]?.message?.content;
     modelText = typeof choice === "string" && choice.trim() ? choice : (typeof aiResult?.response === "string" ? aiResult.response : "");
-  } catch {
+  } catch (error) {
+    aiTimedOut = error instanceof Error && error.message === "operation_timeout";
     modelText = "";
+    if (aiTimedOut) console.warn("[kira-api] learning AI timeout; using deterministic fallback", { session_id: session.id, stage: session.stage });
   }
 
   let candidate = parseTutorJson(modelText);
@@ -467,6 +470,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   };
 
   let nextActivity: any = null;
+  let learnCompleted = false;
   const diag: any = (competency as any).diagnosis;
   if (session.stage === "diagnose" && diag?.follow_up_prompts?.[0]?.activity) {
     const childTurns = recentTurns.filter((t: any) => t.role === "child").length;
@@ -480,6 +484,9 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   }
 
   let replyText = finalResponse.reply_text;
+  if (learnCompleted) {
+    replyText = "Benar, jawabanmu sudah tepat. Tahap Belajar untuk topik ini selesai. Pilih “Selesaikan sesi” untuk melihat ringkasan dan langkah berikutnya.";
+  }
   const hasStructuredOptions = !!((nextActivity && (nextActivity as any).options) || (diagActivity && (diagActivity as any).options && selected_option));
   if (hasStructuredOptions) {
     const cleaned = stripOptionsFromText(replyText);
@@ -552,6 +559,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const guidedIsActive = activeActivity?.type === "guided_prompt";
     const checkWasAnsweredCorrectly = activeActivity?.activity_id === checkId && evidenceSignal.answer_result === "correct";
     if (checkWasAnsweredCorrectly) {
+      learnCompleted = true;
       // A correct final understanding check completes the Belajar flow.
       // Do not return the same check activity, which caused an endless repeat loop.
       await env.DB.prepare(`UPDATE learning_sessions SET stage='progress' WHERE id=?1`).bind(session.id).run();
