@@ -479,3 +479,12 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Added `buildSequenceRetryFeedback` to make sequence retry guidance follow the active question, routed the `sequence_reversal` path through it, and added regression tests distinguishing “after the dough is poured” from “the last activity”.
 - Commits: helper `b85bfc280867a80affaa79637c16255b65f8d2dc`; API routing `dfdb817651fff734d14a6f699b4611f009961e2b`; tests `c38652615d04d864ace2c533bd69f6403bc57728`.
 - Verification is pending for the latest commit. Do not mark CI or browser QA as passed until a new workflow run and Preview QA evidence are available. No main/Production/Cloudflare/Worker/database changes.
+
+
+## Follow-up CI verification and regression-test correction — 2026-12-22
+
+- First CI attempt after the sequence-feedback change (#544) exposed a faulty assertion in the new regression test: the expected guidance intentionally said not to choose the final event, while the test rejected the phrase anywhere in the sentence. The implementation's actual guidance was prompt-aligned; the assertion was too broad.
+- Refined the “after dough is poured” feedback to avoid unnecessary contrast wording and narrowed the test assertion to reject only a statement that the question asks for the final event.
+- Latest source commit: `0568a3f6950a49e5261ffbc5a6eab4ffedfbaa04`.
+- GitHub Actions `KIRA foundation checks`, run #549, completed **SUCCESS** for commit `0568a3f6950a49e5261ffbc5a6eab4ffedfbaa04`: dependency install, TypeScript typecheck, API unit tests, and web build all passed.
+- CI is now verified green for the latest source commit. Preview deployment verification and browser QA of BL-BI-04 remain pending; BP-01 and other outstanding QA gaps remain open. Do not merge to main or deploy Production based on CI alone.
