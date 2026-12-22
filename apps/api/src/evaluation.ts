@@ -254,13 +254,14 @@ export function buildSequenceRetryFeedback(activityPrompt: string): string {
     return "Pertanyaan menanyakan kegiatan setelah adonan dituangkan ke cetakan. Cari kalimat yang muncul tepat sesudah peristiwa itu.";
   }
   if (/kegiatan terakhir|peristiwa terakhir/.test(prompt)) {
-    return "Belum tepat. Pertanyaan menanyakan kegiatan paling akhir. Cari penanda waktu seperti 'terakhir' atau 'sore hari' dalam cerita.";
+    return "Pertanyaan menanyakan kegiatan paling akhir. Cari penanda waktu seperti 'terakhir' atau 'sore hari' dalam cerita.";
   }
   if (prompt.includes("setelah")) {
-    return "Belum tepat. Pertanyaan menanyakan peristiwa setelah kejadian yang disebutkan. Cari kalimat berikutnya dalam cerita.";
+    return "Pertanyaan menanyakan peristiwa setelah kejadian yang disebutkan. Cari kalimat berikutnya dalam cerita.";
   }
-  return "Belum tepat. Cocokkan jawabanmu dengan urutan peristiwa dan penanda waktu dalam teks.";
+  return "Cocokkan jawabanmu dengan urutan peristiwa dan penanda waktu dalam teks.";
 }
+
 
 export interface PartialFeedbackInput {
   competencyId?: string;
