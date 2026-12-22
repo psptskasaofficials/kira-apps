@@ -139,3 +139,24 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - Pull-request workflow run 50961246610 for API commit e8242e8858eb79c9f12f8604eb45077e59775028 has now completed **PASS**.
 - Both push run 50961253859 and pull-request run 50961246610 passed dependency install, Typecheck, API unit tests, and Web build for the implementation commit.
 - The later documentation-only updates are tracked separately; this does not replace the required browser regression on the newly generated Preview deployment.
+
+
+## QA rerun — verified Preview deployment — 2026-12-22
+
+- Deployment verified by the user: `https://4b1de397.kira-web-bd2.pages.dev`, Cloudflare Pages project `kira-web`, branch `feat/kira-response-playground`, commit `a86ba18`. The deployment includes implementation commit `e8242e8` and regression-test commit `2f98a34`.
+- P0-01 fractions: PASS with note. `1/4` was correct; `1/2` plus complete reasoning was accepted as correct on retry after the first attempt timed out. The same question did not loop.
+- P0-02 wrong fraction answer: PASS. `1/4` was rejected when the prompt asked for the larger fraction; hint was relevant and did not reveal the answer. Insufficient/wrong reasoning was not accepted as fully correct.
+- P0-03 place value: PASS. UI context correctly showed `4.271`; answer `200` plus correct reasoning was accepted.
+- P0-04 progression: PARTIAL PASS. Bilangan advanced Q1→Q2→Q3 without repeating 4.271, but transition copy was sometimes generic/unclear.
+- P1-01/P1-02 main idea and event sequence: NOT TESTED in this round.
+- P1-03 session synchronization: BLOCKED by intermittent timeout; “lebih kecil” scenario was not completed.
+- P1-04..P1-06 matching, true/false, and multi-select: NOT TESTED.
+- P1-07 short answer: PASS (observed).
+- Two intermittent AI timeouts were observed. Overall QA decision remains **FAIL**. No code, configuration, DB, Cloudflare, Production, or merge changes were made during this QA round.
+
+### Follow-up implementation scope
+
+- Bound the learning-session AI wait to 18 seconds and fall back to the existing deterministic tutor guardrail instead of allowing the browser's 25-second abort to be the first timeout boundary.
+- Make successful completion of the final Belajar check return an explicit next-step message and show a clear “Lihat ringkasan belajar” action instead of leaving an empty answer area.
+- Add unit coverage for the timeout helper.
+- These are Preview source changes only; CI and browser QA are required before any release decision.
