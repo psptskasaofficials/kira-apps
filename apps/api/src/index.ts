@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
@@ -327,21 +327,16 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.misconception_tag = null;
     evidenceSignal.indicator_id = activeActivity.indicator_id || evidenceSignal.indicator_id;
   } else if (activeActivity?.type === "guided_prompt" && activeActivity.expected) {
-    const expectedParts = String(activeActivity.expected).toLowerCase().split(/[;,|]/).map((part:string)=>part.trim()).filter(Boolean);
-    const responseParts = String(message).toLowerCase().replace(/\s+/g, " ").trim().split(/[^a-z0-9/]+/).filter(Boolean);
-    const numericParts = expectedParts.filter((part:string)=>/\d/.test(part));
-    const numericMatched = numericParts.length > 0 && numericParts.every((part:string)=>responseParts.includes(part));
-    const allMatched = expectedParts.every((part:string)=>responseParts.includes(part));
-    const hasNumericResponse = responseParts.some((part:string)=>/^\d+$/.test(part));
-    if (allMatched) {
+    const guidedResult = evaluateGuidedExpectedAnswer(message, String(activeActivity.expected));
+    if (guidedResult === "correct") {
       evidenceSignal.answer_result = "correct";
       evidenceSignal.reasoning_quality = "adequate";
       evidenceSignal.misconception_tag = null;
-    } else if (numericMatched || expectedParts.some((part:string)=>responseParts.includes(part))) {
+    } else if (guidedResult === "partial") {
       evidenceSignal.answer_result = "partial";
       evidenceSignal.reasoning_quality = "weak";
       evidenceSignal.misconception_tag = null;
-    } else if (hasNumericResponse && numericParts.length > 0) {
+    } else if (guidedResult === "incorrect") {
       evidenceSignal.answer_result = "incorrect";
       evidenceSignal.reasoning_quality = "weak";
     }
