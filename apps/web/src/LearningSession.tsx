@@ -371,10 +371,12 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           )}
           {!summary && !activity && stage === "progress" && (
             <div className="session-answer" role="status">
-              <h3>Tahap Belajar selesai</h3>
-              <p>Kamu sudah menyelesaikan pertanyaan pemandu untuk topik ini. Lanjutkan untuk melihat ringkasan dan saran belajar berikutnya.</p>
+              <h3>{mode === "practice" ? "Latihan selesai" : "Tahap Belajar selesai"}</h3>
+              <p>{mode === "practice"
+                ? "Kamu sudah menyelesaikan rangkaian latihan untuk topik ini. Lanjutkan untuk melihat ringkasan dan saran belajar berikutnya."
+                : "Kamu sudah menyelesaikan pertanyaan pemandu untuk topik ini. Lanjutkan untuk melihat ringkasan dan langkah berikutnya."}</p>
               <button className="coach-primary" onClick={completeSession} disabled={loading}>
-                <CheckCircle2 size={16} /> Lihat ringkasan belajar
+                <CheckCircle2 size={16} /> {mode === "practice" ? "Lihat ringkasan latihan" : "Lihat ringkasan belajar"}
               </button>
             </div>
           )}
