@@ -37,21 +37,6 @@ export interface TutorResponse {
 type Competency = (typeof sliceConfig.competencies)[number];
 
 function nowIso() { return new Date().toISOString(); }
-
-/** Resolve a slow external operation with a bounded fallback window. */
-export async function withTimeout<T>(operation: Promise<T>, timeoutMs: number): Promise<T> {
-  let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      operation,
-      new Promise<T>((_, reject) => {
-        timeoutHandle = setTimeout(() => reject(new Error("operation_timeout")), timeoutMs);
-      }),
-    ]);
-  } finally {
-    if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
-  }
-}
 function uid(prefix: string) { return `${prefix}_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`; }
 export function getCompetency(id: string): Competency | undefined {
   return (sliceConfig.competencies as Competency[]).find((c) => c.competency_id === id);
