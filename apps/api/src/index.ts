@@ -290,6 +290,29 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
   let transfer = validateTransferActivity(competency as any, activity_id, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
+  // Deterministically check the short guided response against its curated expected answer.
+  // A correct value without the requested place name is partial, not incorrect.
+  if (activeActivity?.type === "guided_prompt" && activeActivity.expected) {
+    const expectedParts = String(activeActivity.expected).toLowerCase().split(/[;,|]/).map((part:string)=>part.trim()).filter(Boolean);
+    const responseParts = norm(message).split(/[^a-z0-9/]+/).filter(Boolean);
+    const numericParts = expectedParts.filter((part:string)=>/\\d/.test(part));
+    const numericMatched = numericParts.length > 0 && numericParts.every((part:string)=>responseParts.includes(part));
+    const allMatched = expectedParts.every((part:string)=>responseParts.includes(part));
+    const hasNumericResponse = responseParts.some((part:string)=>/^\\d+$/.test(part));
+    if (allMatched) {
+      evidenceSignal.answer_result = "correct";
+      evidenceSignal.reasoning_quality = "adequate";
+      evidenceSignal.misconception_tag = null;
+    } else if (numericMatched || expectedParts.some((part:string)=>responseParts.includes(part))) {
+      evidenceSignal.answer_result = "partial";
+      evidenceSignal.reasoning_quality = "weak";
+      evidenceSignal.misconception_tag = null;
+    } else if (hasNumericResponse && numericParts.length > 0) {
+      evidenceSignal.answer_result = "incorrect";
+      evidenceSignal.reasoning_quality = "weak";
+    }
+    evidenceSignal.indicator_id = activeActivity.indicator_id || evidenceSignal.indicator_id;
+  }
   const learnStimulusText = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "stimulus")?.text || "";
   const quotedPracticeStimulus = String(activePracticeItem?.prompt || "").match(/["“]([^"”]+)["”]/)?.[1] || "";
   const evidenceSourceText = [quotedPracticeStimulus || activePracticeItem?.prompt || "", learnStimulusText].filter(Boolean).join(" ");
@@ -461,12 +484,15 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const diagAct: any = (competency as any).diagnosis;
   if ((session.stage as any) === 'learn' || (session.stage as any) === 'diagnose') {
     const check = (learnFlow?.steps || []).find((s:any)=>s.type==='check_understanding');
-    if (childTurnsCount === 0) {
+    if (childTurnsCount === 0 && evidenceSignal.answer_result === "correct") {
       nextActivity = check?.activity
         ? { ...check.activity, activity_id: check.id || "learn_check" }
         : (diagAct?.follow_up_prompts?.[0]?.activity
             ? { ...diagAct.follow_up_prompts[0].activity, activity_id: diagAct.follow_up_prompts[0].id || "learn_follow_up" }
             : nextActivity);
+    } else if (childTurnsCount === 0 && activeActivity?.activity_id) {
+      // Keep the guided prompt active until the learner has supplied the requested evidence.
+      nextActivity = activeActivity;
     }
   } else if ((session.stage as any) === 'practice') {
     if (prevStage !== 'practice') {
