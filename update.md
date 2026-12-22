@@ -1,0 +1,64 @@
+# KIRA Development Update
+
+Last audited: 2026-12-22 (UTC)
+
+## Scope and safety boundaries
+
+- Repository: `psptskasaofficials/kira-apps`
+- Active development branch: `feat/kira-response-playground`
+- Production branch: `main` — **not modified**.
+- Current focus: stabilize Belajar and Latihan evaluation and activity consistency; build material-specific Playground test packs.
+- Sapa KIRA / Response Playground remains a regression baseline, not the primary development target.
+- OpenCode is QA-only. It must not edit code, commit, or push.
+- No Production deployment, Cloudflare configuration, Worker binding, or database changes are authorized by this update.
+
+## Latest verified branch state
+
+- Branch HEAD: `7d9c48d16c574edd4d5395919775b936a7bd7b0c`
+- The branch contains the evaluator work recorded below.
+- `update.md` did not previously exist on this branch; this file is the first running project log.
+
+## Implemented changes
+
+| Commit | Change |
+|---|---|
+| `c40abd44f28f01302eafbf1fabf0632b031a215c` | Added deterministic answer/reasoning evaluator in `apps/api/src/evaluation.ts`. |
+| `91522283bb38595244abb5397786ee3eab66d4f9` | Added six evaluator regression tests in `apps/api/tests/evaluation.test.mjs`. |
+| `6239d0345c3c6acb864ac478243f040f8c99f86f` | Connected the evaluator to the learning-session path in `apps/api/src/index.ts`. |
+| `f92eab5d717ca3a363c1d918045dbf9b42d2ef44` | Added API test command to `apps/api/package.json`. |
+| `7d9c48d16c574edd4d5395919775b936a7bd7b0c` | Added API unit-test execution to `.github/workflows/ci.yml`. |
+
+The evaluator currently separates answer result (`correct`, `partial`, `incorrect`) from reasoning quality (`none`, `weak`, `adequate`, `strong`). The first implementation includes a targeted fraction-comparison check.
+
+## Latest audit and CI result
+
+GitHub Actions run for HEAD `7d9c48d`:
+- Typecheck: **PASS**.
+- API unit tests: **FAIL** — 5 of 6 tests passed.
+- Web build: skipped because the test step failed first.
+- Overall CI: **FAIL**.
+
+Failing test:
+- `fraction: incorrect choice remains incorrect`
+- Expected misconception tag: `denominator_bigger_means_bigger`
+- Actual misconception tag: `null`
+
+Audit diagnosis:
+- The test reason says “Karena angka 4 lebih besar.”.
+- The current misconception detector requires the reason to mention “penyebut” or “angka bawah”, so it misses this phrasing.
+- This is a real test/evaluator gap. Do not mark the evaluator as complete until the rule is corrected and all tests pass.
+- No successful full CI result has yet been verified for HEAD `7d9c48d`.
+
+## Next actions
+
+1. Fix the denominator-misconception phrase detection without broad false positives.
+2. Add tests for equivalent Indonesian phrasings and ensure the correct-choice/incorrect-reason case remains partial rather than correct.
+3. Re-run CI and verify typecheck, unit tests, and web build all pass.
+4. Audit activity/tutor synchronization in the learning-session flow.
+5. Expand Belajar and Latihan test packs for fractions, place value, and Bahasa Indonesia.
+6. Design Knowledge Playground so each new material version has Belajar and Latihan test packs, recorded runs, evaluation results, and Admin approval/version history.
+7. Ask OpenCode to perform QA only after the Preview build and test target are verified.
+
+## Change log policy
+
+Update this file after each meaningful implementation milestone, audit, CI/QA result, or blocker. Record only verified facts, include commit SHA and test status, and distinguish completed work from proposals. Re-audit the active branch and latest CI before writing each update. Do not describe a change as passed unless the relevant check has actually passed.
