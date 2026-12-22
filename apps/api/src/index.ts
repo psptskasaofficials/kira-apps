@@ -588,14 +588,35 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   // about the previous item beside a different question in the UI.
   const nextActivityPrompt = String(nextActivity?.prompt || nextActivity?.context || "").trim();
   const activityChanged = !!nextActivity && (!activity_id || nextActivity.activity_id !== activity_id);
+  const answerResult = finalOut.evidence_signal?.answer_result;
+  const competencyFeedback: Record<string, string> = {
+    math_sd4_fractions_meaning_compare: "Kamu sedang membandingkan ukuran bagian dari satu benda utuh yang sama.",
+    math_sd4_place_value_10000: "Ingat, nilai sebuah digit ditentukan oleh posisinya dalam bilangan.",
+    bi_sd4_main_idea: "Ide pokok perlu mencakup hal yang dibahas oleh seluruh paragraf, bukan hanya satu detail.",
+    bi_sd4_sequence_events: "Urutan peristiwa perlu mengikuti petunjuk waktu dan hubungan antarperistiwa dalam teks.",
+  };
+  const conceptFeedback = competencyFeedback[session.competency_id] || "Perhatikan kembali petunjuk pada aktivitas ini.";
+  const sameActivityNeedsRetry = !!nextActivity && nextActivity.activity_id === activity_id &&
+    (answerResult === "partial" || answerResult === "incorrect");
   if (activityChanged && nextActivityPrompt) {
-    const answerResult = finalOut.evidence_signal?.answer_result;
     const transitionAck = answerResult === "correct"
-      ? "Terima kasih, jawabanmu sudah sesuai. Kita lanjut ke soal berikutnya."
+      ? "Tepat. " + conceptFeedback + " Aktivitas berikutnya sudah tampil di bawah."
       : answerResult === "partial"
-        ? "Terima kasih sudah mencoba. Sekarang kita perhatikan soal berikutnya dengan saksama."
-        : "Terima kasih sudah mencoba. Kita lanjutkan langkah demi langkah.";
-    finalOut.reply_text = `${transitionAck} ${nextActivityPrompt}`;
+        ? "Sebagian jawabanmu sudah tepat. Kita lanjut ke aktivitas berikutnya yang tampil di bawah."
+        : "Terima kasih sudah mencoba. Kita lanjut ke aktivitas berikutnya yang tampil di bawah.";
+    finalOut.reply_text = transitionAck;
+  } else if (sameActivityNeedsRetry) {
+    if (answerResult === "partial") {
+      finalOut.reply_text = "Sebagian jawabanmu sudah mengarah, tetapi alasan atau bukti yang diminta belum lengkap. Bagian mana dari jawabanmu yang bisa kamu dukung dengan petunjuk pada soal?";
+    } else if (session.competency_id === "math_sd4_fractions_meaning_compare") {
+      finalOut.reply_text = "Belum tepat. Bayangkan satu benda utuh yang sama dibagi menjadi beberapa bagian sama besar. Jika bagiannya semakin banyak, ukuran tiap bagian menjadi lebih besar atau lebih kecil?";
+    } else if (session.competency_id === "math_sd4_place_value_10000") {
+      finalOut.reply_text = "Belum tepat. Perhatikan posisi digit pada bilangan itu. Digit tersebut berada di tempat ribuan, ratusan, puluhan, atau satuan?";
+    } else if (session.competency_id === "bi_sd4_main_idea") {
+      finalOut.reply_text = "Belum tepat. Kalimat mana yang paling membantu menunjukkan hal yang dibahas oleh seluruh paragraf?";
+    } else if (session.competency_id === "bi_sd4_sequence_events") {
+      finalOut.reply_text = "Belum tepat. Kata penanda waktu atau kalimat mana yang bisa membantu menentukan urutan peristiwa?";
+    }
   }
 
   return json({
