@@ -195,3 +195,12 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - Preview source follow-up commits: f61b317188fbca4fd4f1cb2df68673d20defc144 extends fraction reasoning to accept unit-fraction part-whole explanations; aa9f3304a1958a708f334c71c8839bb3f9309212 adds regression tests for multiple valid phrasings and ensures tautological reasoning remains partial.
 - These source changes have not yet passed CI or browser QA. Overall QA remains FAIL; do not merge.
 - No changes to main, Production, Cloudflare, Worker bindings, or database.
+
+
+### Evaluator regression CI finding — 2026-12-22
+
+- Initial regression tests for unit-fraction definition reasoning exposed a gap: the phrase “satu potong adalah satu dari empat bagian yang sama besar” was not covered by the first added pattern.
+- The evaluator was extended to recognize the explicit “satu dari empat bagian” construction. Source correction commit: 7f2ba8a103a83d2afa032fbf9130914d73ec8e7e.
+- CI run 50967871185 for the corrected source commit is queued at the time of this note. Do not mark it green until Typecheck, API tests, and Web build finish.
+- The earlier test commit CI run 50967786227 failed because of the uncovered phrase above; it is recorded as a real failure, not hidden.
+- Browser QA has not yet been performed against a deployment containing this evaluator correction. BUG-01 remains open pending green CI and browser verification.
