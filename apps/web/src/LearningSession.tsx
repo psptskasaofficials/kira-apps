@@ -241,7 +241,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
             <div><span className="session-pill">{selected?.label}</span><span className="session-pill stage">{STAGE_LABEL[stage]}</span><span style={{marginLeft:8,fontSize:12,color:'#4b5563'}}>{MODE_DESC[mode] || ''}</span></div>
             <div className="session-meta-actions">
               <button className="session-link" onClick={reset}><ArrowLeft size={15} /> Ganti topik</button>
-              {!summary && <button className="session-link" onClick={completeSession} disabled={loading}><CheckCircle2 size={15} /> Selesaikan sesi</button>}
+              {!summary && !(stage === "progress" && !activity) && <button className="session-link" onClick={completeSession} disabled={loading}><CheckCircle2 size={15} /> Selesaikan sesi</button>}
             </div>
           </div>
 
@@ -291,7 +291,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
             </div>
           )}
 
-          {!summary && (
+          {!summary && activity && (
             <div className="session-answer" key={activity?.activity_id || "no-activity"}>
               {activity?.context && (
                 <div style={{background:'#fff', border:'1px solid #d1fae5', borderRadius:12, padding:'12px 14px', marginBottom:8, fontSize:14, color:'#111827', lineHeight:1.7}}>
@@ -367,6 +367,15 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                 )}
                 <button className="coach-primary" onClick={sendMessage} disabled={!canSend}><Send size={16} /> Kirim</button>
               </div>
+            </div>
+          )}
+          {!summary && !activity && stage === "progress" && (
+            <div className="session-answer" role="status">
+              <h3>Tahap Belajar selesai</h3>
+              <p>Kamu sudah menyelesaikan pertanyaan pemandu untuk topik ini. Lanjutkan untuk melihat ringkasan dan saran belajar berikutnya.</p>
+              <button className="coach-primary" onClick={completeSession} disabled={loading}>
+                <CheckCircle2 size={16} /> Lihat ringkasan belajar
+              </button>
             </div>
           )}
         </div>
