@@ -236,8 +236,8 @@ export function evaluateGuidedExpectedAnswer(message: string, expected: string):
 export function evaluateMainIdeaOpenResponse(message: string): { answer_result: AnswerResult; misconception_tag: string } | null {
   const value = normalize(message);
   if (!value) return null;
-  if (/\\b(siti|rina)\\s+(?:itu\\s+)?(?:rajin|baik|disiplin)\\b/.test(value) ||
-      /\\b(?:rajin|baik|disiplin)\\s+(?:sekali\\s+)?(?:siti|rina)\\b/.test(value)) {
+  if (/\b(siti|rina)\s+(?:itu\\s+)?(?:rajin|baik|disiplin)\\b/.test(value) ||
+      /\b(?:rajin|baik|disiplin)\s+(?:sekali\\s+)?(?:siti|rina)\\b/.test(value)) {
     return { answer_result: "incorrect", misconception_tag: "trait_guess_instead_of_main_idea" };
   }
   if (/(menyapu kamar|menyapu|merapikan tempat tidur|menata buku|menyiram tanaman|memberi pupuk|membersihkan daun)/.test(value) &&
