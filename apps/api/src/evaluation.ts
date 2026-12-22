@@ -8,6 +8,7 @@ export interface ChoiceEvaluationInput {
   requiresReason: boolean;
   subject?: string;
   prompt?: string;
+  reasonRubric?: string[][];
 }
 
 export interface ChoiceEvaluation {
@@ -84,8 +85,21 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
     };
   }
 
-  // A generic character-count threshold is not evidence of valid reasoning.
-  // Non-fraction activities remain partial until they provide a curated reasoning rubric.
+  // Non-fraction reasoning is accepted only when every curated rubric group
+  // has at least one matching concept phrase. Character count alone is never proof.
+  const rubricGroups = (input.reasonRubric || [])
+    .map((group) => group.map((phrase) => normalize(String(phrase || ""))).filter(Boolean))
+    .filter((group) => group.length > 0);
+  if (rubricGroups.length > 0) {
+    const normalizedReason = normalize(reason);
+    const valid = rubricGroups.every((group) => group.some((phrase) => normalizedReason.includes(phrase)));
+    return {
+      answer_result: valid ? "correct" : "partial",
+      reasoning_quality: valid ? "adequate" : "weak",
+      misconception_tag: null,
+      confidence_signal: valid ? "high" : "medium",
+    };
+  }
   return {
     answer_result: "partial",
     reasoning_quality: "weak",
