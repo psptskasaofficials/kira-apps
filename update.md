@@ -386,3 +386,13 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Moved `withTimeout` into dependency-free `apps/api/src/timeout.ts`; API and test now import the isolated helper.
 - Recorded the actual failure rather than treating it as a pass. New push/PR CI runs must pass before browser QA.
 - Preview branch only; no main, Production, Cloudflare, Worker binding, or database changes.
+
+
+### CI verification — timeout and Belajar completion follow-up — 2026-12-22
+
+- Intermediate CI failures were inspected and recorded: the first test attempt imported the Worker-oriented curriculum JSON through `learning.ts`; the next API commit referenced `timeout.ts` before that file was added.
+- Both issues were corrected by moving `withTimeout` into the dependency-free `apps/api/src/timeout.ts` module and updating the test import.
+- Final code/test CI run `50966099540` for commit `1ca4aade5f8d8962508135df9feb3a5220bbd87c`: **PASS**.
+- Dependency install, Typecheck, API unit tests, and Web build all passed.
+- Browser QA against the latest Preview deployment remains outstanding; CI does not verify the live AI timeout fallback or session progression.
+- No merge, Production deployment, Cloudflare settings, Worker bindings, or database changes.
