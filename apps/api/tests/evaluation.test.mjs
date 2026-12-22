@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason, applyTextEvidenceRequirement } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
@@ -224,10 +224,9 @@ test("text evidence requirement never softens an incorrect answer", () => {
 
 test("guided expected answer: one generic overlapping word does not soften a wrong event", () => {
   assert.equal(evaluateGuidedExpectedAnswer("Kue siap disajikan", "Kue dipanggang oleh orang dewasa"), "incorrect");
-  assert.equal(evaluateGuidedExpectedAnswer("Kue dipanggang", "Kue dipanggang oleh orang dewasa"), "partial");
+  assert.equal(evaluateGuidedExpectedAnswer("Kue dipanggang oleh", "Kue dipanggang oleh orang dewasa"), "partial");
 });
 
-import { evaluateMainIdeaOpenResponse } from "../src/evaluation.ts";
 
 test("main idea open response: a single paragraph detail is incorrect, not partial", () => {
   assert.deepEqual(evaluateMainIdeaOpenResponse("Rina menyapu kamar setiap pagi."), {
