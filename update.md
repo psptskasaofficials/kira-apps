@@ -62,3 +62,25 @@ Audit diagnosis:
 ## Change log policy
 
 Update this file after each meaningful implementation milestone, audit, CI/QA result, or blocker. Record only verified facts, include commit SHA and test status, and distinguish completed work from proposals. Re-audit the active branch and latest CI before writing each update. Do not describe a change as passed unless the relevant check has actually passed.
+
+## Follow-up implementation — 2026-12-22
+
+### Completed on Preview branch
+
+- `6186bb772eca9ff214884bdec368e3525a45851a` — tightened fraction denominator-misconception detection.
+- `7646cebddef914c9b7794d6118a23090e2c91579` — expanded evaluator regression coverage.
+- The misconception tag is now limited to fraction-comparison prompts and explicit phrasing patterns such as “angka 4 lebih besar”, “angka bawah lebih besar”, and “penyebut lebih besar”.
+- Added regression coverage for those Indonesian phrasings and a guard test ensuring a non-fraction prompt does not receive the fraction-specific tag.
+- The correct-choice / flawed-reason case remains expected to be partial, not correct.
+
+### Verification status
+
+- The previous CI failure is confirmed from job logs: typecheck passed; API tests had 5 pass / 1 fail; web build was skipped.
+- The two fix commits are now on `feat/kira-response-playground`; current branch HEAD is `7646cebddef914c9b7794d6118a23090e2c91579`.
+- CI for the new HEAD has not yet been verified. Do not treat the fix as passed until the new run completes with typecheck, API tests, and web build all successful.
+
+### Remaining work
+
+- Verify the latest CI run for HEAD `7646ceb`.
+- Audit the wider Belajar and Latihan response/activity synchronization path; the evaluator change alone does not resolve the known tutor/UI mismatch.
+- Continue with material-specific Belajar and Latihan test packs for fractions, place value, and Bahasa Indonesia.
