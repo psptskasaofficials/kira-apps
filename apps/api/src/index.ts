@@ -645,7 +645,14 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const transitionAck = answerResult === "correct"
       ? "Tepat. " + conceptFeedback + " Aktivitas berikutnya sudah tampil di bawah."
       : answerResult === "partial"
-        ? "Sebagian jawabanmu sudah tepat. Kita lanjut ke aktivitas berikutnya yang tampil di bawah."
+        ? buildPartialFeedback({
+            competencyId: session.competency_id,
+            misconceptionTag: evidenceSignal.misconception_tag,
+            activityPrompt: nextActivityPrompt,
+            answerText: message,
+            evidenceRequired,
+            evidenceProvided,
+          }) + " Aktivitas berikutnya sudah tampil di bawah."
         : evidenceSignal.misconception_tag === "detail_as_main_idea"
           ? "Belum tepat. Jawabanmu menyebut satu kegiatan, sedangkan ide pokok harus merangkum inti seluruh paragraf. Perhatikan apa yang sama dari semua kalimat."
           : evidenceSignal.misconception_tag === "trait_guess_instead_of_main_idea"
