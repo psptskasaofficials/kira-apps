@@ -167,3 +167,12 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - The first CI run that included the timeout unit test failed because the test imported `learning.ts`, which imports the JSON curriculum config using the Worker bundler's import semantics; Node's test runner requires an explicit JSON import attribute.
 - The timeout helper was moved to a small dependency-free `apps/api/src/timeout.ts` module. The API imports it directly and the test now imports the isolated module.
 - This is a test-module isolation correction; no runtime config or database behavior was changed. Re-run CI is required before marking the correction green.
+
+
+### CI verification — timeout and Belajar completion follow-up
+
+- An intermediate commit briefly failed TypeScript because the API import landed before the new `timeout.ts` file. This was a commit-order failure, not a remaining error in the final branch state.
+- The next CI run that included the isolated helper module and its tests completed **PASS**: run `50966099540`, commit `1ca4aade5f8d8962508135df9feb3a5220bbd87c`.
+- Verified steps: dependency install, Typecheck, API unit tests, and Web build — all **PASS**.
+- The earlier test import failure was also corrected by isolating the timeout helper from the curriculum JSON import.
+- CI is source-level verification only. Browser QA against the newly built Preview deployment is still required, especially timeout behavior, “lebih kecil” session continuity, final Belajar completion, and all untested activity formats.
