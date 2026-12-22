@@ -354,13 +354,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const evidenceText = [reason, rawMessage].filter(Boolean).join(" ");
   const evidenceProvided = evidenceRequired && hasTextualEvidence(evidenceText, evidenceSourceText);
   const needsTextEvidence = evidenceRequired && !matching_answer;
-  if (needsTextEvidence && !evidenceProvided) {
-    evidenceSignal.indicator_id = diagActivity?.indicator_id || activePracticeItem?.indicator_id || evidenceSignal.indicator_id;
-    evidenceSignal.answer_result = "partial";
-    evidenceSignal.reasoning_quality = evidenceText ? "weak" : "none";
-    evidenceSignal.evidence_quality = "none";
-    evidenceSignal.misconception_tag = "jawaban_tanpa_bukti";
-  } else if (selected_option && diagActivity?.options) {
+  if (selected_option && diagActivity?.options) {
     const opt = (diagActivity.options || []).find((o: any) => o.id === selected_option);
     if (opt) {
       evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
@@ -368,7 +362,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         selectedOption: selected_option,
         correctOption: String(diagActivity.correct_option || ""),
         reason,
-        requiresReason: diagActivity.ask_reason === true,
+        // For Bahasa Indonesia, the separate textual-evidence check is the
+        // curated reasoning requirement; do not require a second generic rubric.
+        requiresReason: diagActivity.ask_reason === true && !evidenceRequired,
+        reasonRubric: diagActivity.reason_rubric || activePracticeItem?.rubric?.reason_rubric || [],
         subject: session.subject,
         prompt: String(diagActivity.prompt || activePracticeItem?.prompt || ""),
       });
@@ -377,7 +374,21 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       evidenceSignal.evidence_quality = evaluated.reasoning_quality === "adequate" ? "adequate" : "none";
       evidenceSignal.misconception_tag = evaluated.misconception_tag
         || (selected_option !== diagActivity.correct_option ? (diagActivity.misconception_map || {})[selected_option] : null);
+      // Missing evidence can downgrade a correct answer, but must never turn
+      // an incorrect selected option into a merely partial answer.
+      if (needsTextEvidence && !evidenceProvided && evidenceSignal.answer_result === "correct") {
+        evidenceSignal.answer_result = "partial";
+        evidenceSignal.reasoning_quality = "weak";
+        evidenceSignal.evidence_quality = "none";
+        evidenceSignal.misconception_tag = "jawaban_tanpa_bukti";
+      }
     }
+  } else if (needsTextEvidence && !evidenceProvided) {
+    evidenceSignal.indicator_id = diagActivity?.indicator_id || activePracticeItem?.indicator_id || evidenceSignal.indicator_id;
+    evidenceSignal.answer_result = "partial";
+    evidenceSignal.reasoning_quality = evidenceText ? "weak" : "none";
+    evidenceSignal.evidence_quality = "none";
+    evidenceSignal.misconception_tag = "jawaban_tanpa_bukti";
   } else if (selected_options && diagActivity?.correct_options) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
     const evaluated = evaluateMultipleSelect(selected_options, diagActivity.correct_options as string[]);
@@ -603,14 +614,27 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   } else if (sameActivityNeedsRetry) {
     if (answerResult === "partial") {
       finalOut.reply_text = "Sebagian jawabanmu sudah mengarah, tetapi alasan atau bukti yang diminta belum lengkap. Bagian mana dari jawabanmu yang bisa kamu dukung dengan petunjuk pada soal?";
-    } else if (session.competency_id === "math_sd4_fractions_meaning_compare") {
-      finalOut.reply_text = "Belum tepat. Bayangkan satu benda utuh yang sama dibagi menjadi beberapa bagian sama besar. Jika bagiannya semakin banyak, ukuran tiap bagian menjadi lebih besar atau lebih kecil?";
-    } else if (session.competency_id === "math_sd4_place_value_10000") {
-      finalOut.reply_text = "Belum tepat. Perhatikan posisi digit pada bilangan itu. Digit tersebut berada di tempat ribuan, ratusan, puluhan, atau satuan?";
-    } else if (session.competency_id === "bi_sd4_main_idea") {
-      finalOut.reply_text = "Belum tepat. Kalimat mana yang paling membantu menunjukkan hal yang dibahas oleh seluruh paragraf?";
-    } else if (session.competency_id === "bi_sd4_sequence_events") {
-      finalOut.reply_text = "Belum tepat. Kata penanda waktu atau kalimat mana yang bisa membantu menentukan urutan peristiwa?";
+    } else {
+      const misconceptionHints: Record<string, string> = {
+        denominator_bigger_means_bigger: "Coba bandingkan ukuran satu potong dari benda utuh yang sama. Jika dibagi menjadi lebih banyak bagian sama besar, apakah tiap potong menjadi lebih besar atau lebih kecil?",
+        digit_value_equals_digit: "Jangan berhenti pada angka 2 saja. Perhatikan posisi angka 2 pada bilangan 4.271: posisi itu menentukan nilainya.",
+        tens_hundreds_confusion: "Lihat angka 7 pada bilangan 2.735. Angka itu berada di kolom ratusan, bukan puluhan.",
+        memilih_detail_sebagai_ide_pokok: "Pilihanmu mungkin menyebut satu kegiatan saja. Cari pilihan yang merangkum semua kegiatan dalam paragraf.",
+        sequence_reversal: "Pertanyaan menanyakan kegiatan terakhir. Perhatikan penanda waktu di bagian akhir cerita, bukan kegiatan di awal.",
+        choosing_first_event: "Periksa kembali kata penanda waktu pada cerita. Pertanyaan menanyakan peristiwa terakhir, bukan kegiatan pertama.",
+        choosing_middle_event: "Periksa kalimat setelah peristiwa menuang adonan. Bedakan kegiatan berikutnya dengan kegiatan paling akhir dalam cerita.",
+      };
+      const specificHint = misconceptionHints[String(answerResult === "incorrect" ? evidenceSignal.misconception_tag || "" : "")];
+      if (specificHint) finalOut.reply_text = "Belum tepat. " + specificHint;
+      else if (session.competency_id === "math_sd4_fractions_meaning_compare") {
+        finalOut.reply_text = "Belum tepat. Bayangkan satu benda utuh yang sama dibagi menjadi beberapa bagian sama besar. Jika bagiannya semakin banyak, ukuran tiap bagian menjadi lebih besar atau lebih kecil?";
+      } else if (session.competency_id === "math_sd4_place_value_10000") {
+        finalOut.reply_text = "Belum tepat. Perhatikan posisi digit pada bilangan yang sedang tampil. Digit tersebut berada di tempat ribuan, ratusan, puluhan, atau satuan?";
+      } else if (session.competency_id === "bi_sd4_main_idea") {
+        finalOut.reply_text = "Belum tepat. Bandingkan pilihanmu dengan seluruh kalimat dalam paragraf. Apakah pilihan itu merangkum semuanya atau hanya satu detail?";
+      } else if (session.competency_id === "bi_sd4_sequence_events") {
+        finalOut.reply_text = "Belum tepat. Cocokkan pilihanmu dengan penanda waktu pada teks. Apakah pilihan itu terjadi sebelum atau sesudah peristiwa yang disebut dalam pertanyaan?";
+      }
     }
   }
 
