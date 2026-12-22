@@ -109,3 +109,17 @@ Remaining verification gap:
 - The evaluator unit tests do not yet cover the full API message flow, stage transitions, or UI rendering synchronization.
 - Next QA should verify correct, partial, and incorrect responses in both Belajar and Latihan, including the exact activity displayed after each response and stale activity ID handling.
 
+## Belajar and Latihan test packs — 2026-12-22
+
+Created two separate Preview-branch QA specifications:
+
+- `docs/qa/KIRA_BELAJAR_TEST_PACK.md` — commit `e61d8dad693dcdc72a58d0ebfffe5786c86f256d`.
+- `docs/qa/KIRA_LATIHAN_TEST_PACK.md` — commit `c8a82e36704233792d381d7f8ba636ed61ff292c`.
+
+Coverage includes the four current configured competencies: fractions, place value, Bahasa Indonesia main idea, and sequence of events. Belajar cases assess teaching/adaptation; Latihan cases assess answer, reasoning, textual evidence, misconception, and UI/API activity consistency.
+
+Important audit blocker recorded in the Latihan pack:
+- `prac_bi_match_1` currently has `rubric.correct: null`. Although the activity has `correct_pairs`, its rubric should explicitly carry the deterministic answer key so content QA can audit it consistently.
+- The fraction evaluator fix is scoped to comparison prompts; fill-blank, matching, and transfer tasks require their own task-appropriate validation.
+
+Execution status: both packs are specifications only. No Preview browser/DB-backed execution has been performed. Do not report these scenarios as passed.
