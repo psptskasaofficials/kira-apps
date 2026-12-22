@@ -665,3 +665,12 @@ Eight new practice activities were added (two per competency), bringing each of 
 - The failing table-driven sequence retry test in `apps/api/tests/evaluation.test.mjs` uses over-escaped regex literals (`/^Belum tepat\\\\. /` and matching count) while `buildSequenceRetryReply` returns the ordinary text `Belum tepat. `. The assertion should escape the period once in the regex literal. This appears to be a test assertion defect; it is not evidence that the helper duplicates the prefix.
 - The CI blocker has not yet been fixed or rerun. No green CI or Preview QA claim is made for the blueprint commit.
 - Next: fix the assertion on the feature branch, rerun full CI, then continue read-only inventory of D1/Wrangler Preview configuration before proposing any infrastructure mutation.
+
+
+## Sequence retry test assertion correction — 2026-12-23 (CI pending)
+
+- Corrected the two over-escaped regex assertions in `apps/api/tests/evaluation.test.mjs` in commit `793eb8255bcdadd73ab0aceef8980a0e0411753e`.
+- The assertions now match the ordinary period in the response prefix `Belum tepat. ` and count exactly one prefix, rather than requiring a literal backslash.
+- This is a test-only correction. The response helper implementation was not changed.
+- Full CI for the new commit is pending; do not mark this checkpoint passed until typecheck, API tests, and web build all pass.
+- No Preview/Production deployment, Cloudflare configuration, Worker binding, D1, R2, or other infrastructure changes were made.
