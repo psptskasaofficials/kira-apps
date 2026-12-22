@@ -294,7 +294,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   // A correct value without the requested place name is partial, not incorrect.
   if (activeActivity?.type === "guided_prompt" && activeActivity.expected) {
     const expectedParts = String(activeActivity.expected).toLowerCase().split(/[;,|]/).map((part:string)=>part.trim()).filter(Boolean);
-    const responseParts = norm(message).split(/[^a-z0-9/]+/).filter(Boolean);
+    const responseParts = String(message).toLowerCase().replace(/\\s+/g, " ").trim().split(/[^a-z0-9/]+/).filter(Boolean);
     const numericParts = expectedParts.filter((part:string)=>/\\d/.test(part));
     const numericMatched = numericParts.length > 0 && numericParts.every((part:string)=>responseParts.includes(part));
     const allMatched = expectedParts.every((part:string)=>responseParts.includes(part));
