@@ -633,3 +633,17 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Regression summary: prior after-dough RISK1-01 and this generic-after Latihan scenario both passed with one prefix, relevant context, and no answer leakage. CI unit tests cover all four helper branches, but they do not replace UI evidence.
 - Decision: **PASS WITH LIMITATIONS — RISK-1 remains OPEN, not CLOSED**. Two helper-related UI scenarios now have evidence (after-dough and generic-after); final-event and default helper branches remain without direct UI verification. The generic-after helper attribution is code/config-correlated rather than runtime-instrumented.
 - Continue to avoid inventing endpoints or mutating data/configuration to force branch coverage. No merge to `main`, Production deployment, Cloudflare/Worker/database change, or infrastructure change is authorized by this QA result.
+
+
+## RISK-1 remediation hardening — 2026-12-22 (CI pending)
+
+- To strengthen verification without fabricating UI routes or mutating data, sequence retry response composition was centralized in `buildSequenceRetryReply(activityPrompt)` in `apps/api/src/evaluation.ts`.
+- The wrapper composes the helper body with exactly one `Belum tepat.` prefix. The API `sequence_reversal` callsite now uses this composed function and does not prepend a second prefix for that branch; other misconception hints retain their existing prefix behavior.
+- Added a table-driven unit test asserting the composed response has exactly one prefix and the expected branch-specific body for after-dough, final-event, generic-after, and default prompts.
+- Commits:
+  - `818de2c1934f46111f9b579b2474b50402f72d5c` — centralize sequence retry prefix composition.
+  - `6a54018514267d8f92210efdc7cb091de6b3f5c0` — use composed sequence retry reply in API.
+  - `dc58745d84c734a2f51f2404e210913701a3c353` — add four-branch single-prefix composition test.
+- GitHub Actions KIRA foundation checks PR run #585 (ID `51056225145`) was observed queued at the time of this entry; no CI success is claimed yet.
+- UI deployment/browser QA for this code change is pending. RISK-1 remains **OPEN** until CI and Preview deployment are verified; this change improves deterministic composition coverage but does not manufacture direct UI evidence for branches with no safe configured route.
+- No merge to `main`, Production deployment, Cloudflare/Worker/database/configuration change, or infrastructure change was made.
