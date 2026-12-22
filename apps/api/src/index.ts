@@ -653,6 +653,8 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         digit_value_equals_digit: "Jangan berhenti pada angka 2 saja. Perhatikan posisi angka 2 pada bilangan 4.271: posisi itu menentukan nilainya.",
         tens_hundreds_confusion: "Perhatikan kembali posisi digit yang ditanyakan pada bilangan di soal. Nilainya ditentukan oleh tempat digit itu berada, bukan hanya bentuk angkanya.",
         memilih_detail_sebagai_ide_pokok: "Pilihanmu mungkin menyebut satu kegiatan saja. Cari pilihan yang merangkum semua kegiatan dalam paragraf.",
+        detail_as_main_idea: "Jawabanmu menyebut satu kegiatan yang memang ada di teks, tetapi pertanyaannya meminta inti seluruh paragraf. Apa persamaan dari semua kegiatan yang disebutkan?",
+        trait_guess_instead_of_main_idea: "Sifat seperti rajin belum cukup untuk menjadi ide pokok. Kembali ke teks: kegiatan apa yang dibahas oleh seluruh kalimat?",
         sequence_reversal: "Pertanyaan menanyakan kegiatan terakhir. Perhatikan penanda waktu di bagian akhir cerita, bukan kegiatan di awal.",
         choosing_first_event: "Periksa kembali kata penanda waktu pada cerita. Pertanyaan menanyakan peristiwa terakhir, bukan kegiatan pertama.",
         choosing_middle_event: "Periksa kalimat setelah peristiwa menuang adonan. Bedakan kegiatan berikutnya dengan kegiatan paling akhir dalam cerita.",
