@@ -51,6 +51,7 @@ function hasFractionReason(reason: string): boolean {
   // what one piece is called rather than comparing two fraction sizes.
   const explainsOneOfFour =
     /(?:satu|1)\s+(?:potong|bagian)\s+(?:dari|per)\s+(?:empat|4)\b/.test(r) ||
+    /(?:satu|1)\s+dari\s+(?:empat|4)\s+bagian/.test(r) ||
     /(?:dibagi|dipotong|membagi).{0,60}(?:empat|4)\s+bagian\s+sama\s+besar/.test(r) ||
     /(?:pembilang|angka atas).{0,50}(?:satu|1).{0,70}(?:penyebut|angka bawah).{0,50}(?:empat|4)/.test(r) ||
     /(?:penyebut|angka bawah).{0,50}(?:empat|4).{0,70}(?:pembilang|angka atas).{0,50}(?:satu|1)/.test(r);
