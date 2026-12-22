@@ -473,6 +473,17 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     replyText = "Sebelum kita memastikan jawabanmu, tunjukkan satu kalimat dari paragraf yang mendukung pilihanmu. Kalimat mana yang kamu pilih?";
   }
 
+  // Make the evaluation status explicit while preserving the tutor's activity-grounded
+  // explanation and next step.
+  const feedbackResult = String(evidenceSignal.answer_result || "unknown");
+  if (feedbackResult === "correct" && !/^(benar|sudah tepat|tepat)\\b/i.test(replyText.trim())) {
+    replyText = "Benar, jawabanmu sudah tepat. " + replyText;
+  } else if (feedbackResult === "partial" && !/^(sebagian|hampir|belum lengkap)\\b/i.test(replyText.trim())) {
+    replyText = "Sebagian jawabanmu sudah tepat, tetapi masih perlu dilengkapi. " + replyText;
+  } else if (feedbackResult === "incorrect" && !/^(belum tepat|belum benar|coba lagi)\\b/i.test(replyText.trim())) {
+    replyText = "Belum tepat. Perhatikan kembali petunjuk pada aktivitas yang sedang tampil. " + replyText;
+  }
+
   // Detect difficulty and attach curated support material (no AI-generated content)
   const msgLower = (message || '').toLowerCase();
   const supportCfg: any = (competency as any).support_material || null;
