@@ -378,3 +378,11 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Overall QA remains FAIL. No changes were made during the user's QA round.
 - Follow-up Preview implementation: bound the learning AI wait to 18 seconds and use the existing deterministic fallback when AI exceeds the limit; make final Belajar completion explicit in the API and UI; add timeout-helper tests.
 - Browser QA after the new Preview build remains mandatory. No merge, Production deployment, Cloudflare configuration, Worker binding, or database change is authorized by this implementation step.
+
+
+### CI correction — timeout helper test isolation — 2026-12-22
+
+- Initial CI exposed a test-only import failure: importing `learning.ts` from the timeout test loaded the curriculum JSON module without a Node JSON import attribute.
+- Moved `withTimeout` into dependency-free `apps/api/src/timeout.ts`; API and test now import the isolated helper.
+- Recorded the actual failure rather than treating it as a pass. New push/PR CI runs must pass before browser QA.
+- Preview branch only; no main, Production, Cloudflare, Worker binding, or database changes.
