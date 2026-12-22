@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
