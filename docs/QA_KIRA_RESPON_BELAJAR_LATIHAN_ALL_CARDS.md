@@ -176,3 +176,22 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - Verified steps: dependency install, Typecheck, API unit tests, and Web build — all **PASS**.
 - The earlier test import failure was also corrected by isolating the timeout helper from the curriculum JSON import.
 - CI is source-level verification only. Browser QA against the newly built Preview deployment is still required, especially timeout behavior, “lebih kecil” session continuity, final Belajar completion, and all untested activity formats.
+
+
+## QA rerun — verified Preview deployment — 2026-12-22 (latest)
+
+- Deployment verified by user: https://d941635a.kira-web-bd2.pages.dev, Cloudflare Pages project kira-web, branch feat/kira-response-playground, commit f6b2a77.
+- Deployment history includes timeout implementation 3de5cac, isolated timeout helper 327bc91, timeout tests 1ca4aad, and Belajar completion UI 5af1356.
+- Timeout and answer submission: PASS for 7+ submissions; no visible “Respons KIRA terlalu lama”, no lost answer or changed question context; observed response times approximately 15–30 seconds.
+- Belajar completion: PASS. Correct fraction answer and complete reasoning displayed “Tahap Belajar selesai” and “Lihat ringkasan belajar”; clicking opened the learning summary and old answer form was no longer active.
+- Fraction comparison and reasoning: PASS for 1/2 comparison reasoning; incorrect 1/4 when asked for larger fraction rejected; weak reasoning remained partial/incorrect as appropriate.
+- Place value 4.271 = 200 and progression: PASS; correct context, correct answer/reason, advanced without repeating.
+- Event sequence wrong answer: PASS as incorrect, not partial, with relevant hint.
+- Short answer: PASS (observed).
+- Session synchronization “lebih kecil”: BLOCKED because Latihan Pecahan became stuck on the 1/4 fill-in item; no 409 was observed, but the scenario did not complete.
+- Main idea, matching, true/false, multi-select, and explicit desktop/mobile viewport checks: NOT TESTED.
+- BUG-01 remains P0 and overall QA remains FAIL: for “Satu potong kue disebut …” the correct option B 1/4 plus conceptually sufficient reasoning (one cake divided into four equal parts; one piece is 1/4; numerator/denominator explanation) was repeatedly scored partial and the same question looped.
+- Follow-up root cause identified in evaluator: fraction reasoning only accepted comparison language (e.g. “lebih besar/lebih kecil”) plus parts vocabulary. The fill-in definition task needs a valid part-whole explanation without comparative language.
+- Preview source follow-up commits: f61b317188fbca4fd4f1cb2df68673d20defc144 extends fraction reasoning to accept unit-fraction part-whole explanations; aa9f3304a1958a708f334c71c8839bb3f9309212 adds regression tests for multiple valid phrasings and ensures tautological reasoning remains partial.
+- These source changes have not yet passed CI or browser QA. Overall QA remains FAIL; do not merge.
+- No changes to main, Production, Cloudflare, Worker bindings, or database.
