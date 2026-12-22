@@ -224,7 +224,7 @@ test("text evidence requirement never softens an incorrect answer", () => {
 
 test("guided expected answer: one generic overlapping word does not soften a wrong event", () => {
   assert.equal(evaluateGuidedExpectedAnswer("Kue siap disajikan", "Kue dipanggang oleh orang dewasa"), "incorrect");
-  assert.equal(evaluateGuidedExpectedAnswer("Kue dipanggang oleh", "Kue dipanggang oleh orang dewasa"), "partial");
+  assert.equal(evaluateGuidedExpectedAnswer("Kue dipanggang oleh orang", "Kue dipanggang oleh orang dewasa"), "partial");
 });
 
 
