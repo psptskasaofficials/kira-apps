@@ -1,3 +1,4 @@
+import { evaluateChoiceReason } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
@@ -360,17 +361,19 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const opt = (diagActivity.options || []).find((o: any) => o.id === selected_option);
     if (opt) {
       evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
-      if (selected_option === diagActivity.correct_option) {
-        evidenceSignal.answer_result = reason && reason.length > 10 ? "correct" : "partial";
-        evidenceSignal.reasoning_quality = reason && reason.length > 15 ? "adequate" : "weak";
-        evidenceSignal.evidence_quality = reason ? "weak" : "none";
-        evidenceSignal.misconception_tag = null;
-      } else {
-        evidenceSignal.answer_result = "incorrect";
-        evidenceSignal.misconception_tag = (diagActivity.misconception_map || {})[selected_option] || evidenceSignal.misconception_tag;
-        evidenceSignal.reasoning_quality = reason ? "weak" : "none";
-        evidenceSignal.evidence_quality = "none";
-      }
+      const evaluated = evaluateChoiceReason({
+        selectedOption: selected_option,
+        correctOption: String(diagActivity.correct_option || ""),
+        reason,
+        requiresReason: diagActivity.ask_reason === true,
+        subject: session.subject,
+        prompt: String(diagActivity.prompt || activePracticeItem?.prompt || ""),
+      });
+      evidenceSignal.answer_result = evaluated.answer_result;
+      evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
+      evidenceSignal.evidence_quality = evaluated.reasoning_quality === "adequate" ? "adequate" : "none";
+      evidenceSignal.misconception_tag = evaluated.misconception_tag
+        || (selected_option !== diagActivity.correct_option ? (diagActivity.misconception_map || {})[selected_option] : null);
     }
   } else if (matching_answer && diagActivity?.correct_pairs) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
