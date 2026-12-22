@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryFeedback } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { withTimeout } from "./timeout";
 import {
@@ -681,7 +681,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         choosing_first_event: "Periksa kembali kata penanda waktu pada cerita. Pertanyaan menanyakan peristiwa terakhir, bukan kegiatan pertama.",
         choosing_middle_event: "Periksa kalimat setelah peristiwa menuang adonan. Bedakan kegiatan berikutnya dengan kegiatan paling akhir dalam cerita.",
       };
-      const specificHint = misconceptionHints[String(answerResult === "incorrect" ? evidenceSignal.misconception_tag || "" : "")];
+      const currentMisconception = String(answerResult === "incorrect" ? evidenceSignal.misconception_tag || "" : "");
+      const specificHint = currentMisconception === "sequence_reversal"
+        ? buildSequenceRetryFeedback(String(activeActivity?.prompt || activeActivity?.context || nextActivityPrompt || ""))
+        : misconceptionHints[currentMisconception];
       if (specificHint) finalOut.reply_text = "Belum tepat. " + specificHint;
       else if (session.competency_id === "math_sd4_fractions_meaning_compare") {
         finalOut.reply_text = "Belum tepat. Bayangkan satu benda utuh yang sama dibagi menjadi beberapa bagian sama besar. Jika bagiannya semakin banyak, ukuran tiap bagian menjadi lebih besar atau lebih kecil?";
