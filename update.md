@@ -153,3 +153,42 @@ Execution status: both packs are specifications only. No Preview browser/DB-back
 ### Scope guard
 
 All changes remain on `feat/kira-response-playground`. No changes were made to `main`, Production, Cloudflare settings, Workers, or databases.
+
+
+## TKA-style activity variation — 2026-12-22
+
+### Implemented on Preview branch
+
+Added three additional answer formats across the four existing SD Kelas 4 competencies in apps/api/src/config/sd4_slice.json:
+
+- multi_select: select all statements/options that are correct.
+- true_false: judge each statement independently.
+- short_answer: produce a short answer checked against curated accepted answers.
+
+Eight new practice activities were added (two per competency), bringing each of the four competencies to six configured practice items. The existing choice, fill-blank choice, and matching items remain in place.
+
+### UI and API support
+
+- apps/web/src/LearningSession.tsx now renders multi-select controls and per-statement true/false controls; short-answer uses the existing text input.
+- The UI sends structured selected_options, true_false_answers, and text_answer payloads.
+- apps/api/src/evaluation.ts now contains deterministic evaluators for all three new formats.
+- apps/api/src/index.ts routes the structured payloads through their corresponding evaluator.
+- Unit tests were added for exact, partial, incorrect, duplicate/malformed, and normalized short-answer cases.
+- docs/qa/KIRA_LATIHAN_TEST_PACK.md now contains nine TKA-style format scenarios.
+
+### Commits
+
+- d784cbf10dd8d8fd8dba4a24e0b898fdcee3792f — add TKA-style activity evaluators.
+- c5ce17f481de41ccd89dbf5c882ee15f515f4e36 — add evaluator tests.
+- 65edca87a4639d3dab92f149ff123a76ac42a7d9 — integrate evaluators in the learning API.
+- d360582e45cfc58ebcd745ac03f6ddee7eeaa030 — add UI for multi-select and true/false.
+- b94e6f383feaaef0721956f7c3695e79f8b6ab5c — add eight curated practice activities.
+- Latihan test pack update: 5dae72cab223957f58d0fce7a546b7eadff8e370.
+
+### Verification and limitations
+
+- Source changes are committed to feat/kira-response-playground only.
+- CI and typecheck for these latest changes are pending; do not report them as passed.
+- Browser-based Preview verification remains pending.
+- The new short-answer evaluator uses normalized exact accepted-answer matching, not fuzzy semantic grading. Open-ended reasoning and constructed-response rubrics remain future work.
+- No changes were made to main, Production, Cloudflare configuration, Workers, or databases.
