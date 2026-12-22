@@ -334,3 +334,8 @@ Continue after BUG-01 closure without reopening the passed fraction evaluator sc
 - Browser QA against a deployment containing these fixes has not yet been performed. Preview deployment and fresh-session regression are required.
 - Re-test BL-BI-01/03 and BL-BI-04, BL-PV-02 wrong 20 feedback, final Latihan CTA/topic continuity, and previous passing fraction/BI/Math regression cases.
 - OpenCode remains QA-only. No merge, Production deployment, Cloudflare/Worker/database changes, or main-branch changes are authorized by this QA result. Overall QA remains **FAIL / IN PROGRESS**.
+
+### Scope correction — BI Belajar stage
+
+- Follow-up audit caught that the deterministic BI open-response classifier was initially wired only for `diagnose`, while Round 2's failing cases were in Belajar (`learn`). Expanded the guarded call to both `diagnose` and `learn`, still limited to the BI main-idea competency and open-text responses without a selected option.
+- Correction commit: `033afe2760ed40a3bfb073483c8212e995b4b0d2`. CI and browser QA remain pending; no PASS claim.
