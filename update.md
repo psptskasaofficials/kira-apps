@@ -454,3 +454,4 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Latest implementation commit observed: `3cbe136bf8a66a8c3de9786a2dfa1822182dc908` on `feat/kira-response-playground`. Commit sequence includes `5d400d7`, `1c16f30`, `bda74d6`, `c3bc650`, regex/test corrections `6b67bca`, `2447e5f`, `9773df9`, `b9d6f3c`, and feedback refinements `c897cab`, `3cbe136`.
 - Workflow lookup for latest source commit returned no push or PR runs; CI is NOT VERIFIED. Browser QA of the new deployment is also pending. Do not claim these fixes pass until both are verified.
 - No edits to main, Production, Cloudflare, Workers, or database. OpenCode remains QA-only; full release gate remains FAIL / IN PROGRESS.
+- Follow-up scope correction: BI open-response misconception classifier now runs in both `diagnose` and `learn` stages (only BI main-idea, open-text, no selected option), commit `033afe2760ed40a3bfb073483c8212e995b4b0d2`. CI/browser QA still pending.
