@@ -286,7 +286,9 @@ export function buildSessionStartReply(competency: Competency) {
       guided_expected: guided?.expected || null,
       check_activity: check?.activity || diag?.activity || null,
     };
-    current_activity = guided ? { type:'guided_prompt', prompt: guided.prompt, indicator_id: (guided as any).indicator_id || "I1", ask_reason:false } : (diag?.activity || null);
+    current_activity = guided
+      ? { type:'guided_prompt', activity_id: guided.id || "learn_guided", prompt: guided.prompt, expected: guided.expected || null, indicator_id: (guided as any).indicator_id || "I1", ask_reason:false }
+      : (diag?.activity ? { ...diag.activity, activity_id: diag.activity.activity_id || "learn_diagnosis" } : null);
   }
   return { status: 201 as const, body: {
     session: { ...session, session_token_hash: undefined },
