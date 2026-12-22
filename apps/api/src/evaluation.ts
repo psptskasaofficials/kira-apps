@@ -248,6 +248,20 @@ export function evaluateMainIdeaOpenResponse(message: string): { answer_result: 
 }
 
 
+export function buildSequenceRetryFeedback(activityPrompt: string): string {
+  const prompt = normalize(String(activityPrompt || ""));
+  if (prompt.includes("setelah adonan dituangkan")) {
+    return "Belum tepat. Pertanyaan menanyakan kegiatan setelah adonan dituangkan ke cetakan. Cari kalimat tepat sesudah peristiwa itu, bukan kegiatan paling akhir.";
+  }
+  if (/kegiatan terakhir|peristiwa terakhir/.test(prompt)) {
+    return "Belum tepat. Pertanyaan menanyakan kegiatan paling akhir. Cari penanda waktu seperti 'terakhir' atau 'sore hari' dalam cerita.";
+  }
+  if (prompt.includes("setelah")) {
+    return "Belum tepat. Pertanyaan menanyakan peristiwa setelah kejadian yang disebutkan. Cari kalimat berikutnya dalam cerita.";
+  }
+  return "Belum tepat. Cocokkan jawabanmu dengan urutan peristiwa dan penanda waktu dalam teks.";
+}
+
 export interface PartialFeedbackInput {
   competencyId?: string;
   misconceptionTag?: string | null;
