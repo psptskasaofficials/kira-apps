@@ -270,7 +270,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       ? (activeLearnStep?.type === "guided_question"
           ? { type: "guided_prompt", activity_id: guidedActivityId, prompt: activeLearnStep.prompt, context: learnStimulusForValidation, expected: activeLearnStep.expected || null, indicator_id: activeLearnStep.indicator_id || "I1" }
           : activeLearnStep?.activity
-            ? { ...activeLearnStep.activity, activity_id: checkActivityId, context: learnStimulusForValidation }
+            ? { ...activeLearnStep.activity, activity_id: checkActivityId, context: activeLearnStep.activity.context || learnStimulusForValidation }
             : null)
       : (competency as any)?.diagnosis?.activity;
   const diagActivity = activeActivity || (competency as any)?.diagnosis?.activity;
