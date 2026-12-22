@@ -416,3 +416,12 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Added explicit support for “satu dari empat bagian” in source commit 7f2ba8a103a83d2afa032fbf9130914d73ec8e7e.
 - CI run 50967871185 is queued; do not mark it passed until completed.
 - Browser QA against a Preview deployment with the corrected source remains mandatory. Overall KIRA QA is still FAIL and merge is blocked.
+
+
+### CI correction — evaluator unit-fraction reasoning — 2026-12-22
+
+- Source commit `7f2ba8a103a83d2afa032fbf9130914d73ec8e7e` completed GitHub Actions run `50967871185` with **PASS**.
+- The `verify` job passed dependency installation, Typecheck, API unit tests, and Web build.
+- The earlier run `50967786227` remains a recorded failure; its uncovered valid phrase (“satu potong adalah satu dari empat bagian yang sama besar”) was addressed by the follow-up source commit.
+- CI is green for the evaluator correction, but browser QA against the resulting Preview deployment is still pending. BUG-01 remains open; do not merge until the correct `1/4` answer plus adequate part-whole reasoning is accepted and the activity advances without repeating.
+- Overall QA remains **FAIL** because this browser acceptance test and other outstanding scenarios have not yet passed. No `main`, Production, Cloudflare, Worker, or database changes.
