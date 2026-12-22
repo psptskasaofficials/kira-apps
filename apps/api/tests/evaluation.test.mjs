@@ -124,3 +124,14 @@ test("choice with required but unvalidated generic reasoning stays partial", () 
   assert.equal(result.answer_result, "partial");
   assert.equal(result.reasoning_quality, "weak");
 });
+
+import { evaluateGuidedExpectedAnswer } from "../src/evaluation.ts";
+
+test("guided expected answer preserves fraction tokens", () => {
+  assert.equal(evaluateGuidedExpectedAnswer("1/4", "1/4"), "correct");
+  assert.equal(evaluateGuidedExpectedAnswer("1/2", "1/4"), "incorrect");
+});
+test("guided expected answer validates multi-part place value without splitting digits", () => {
+  assert.equal(evaluateGuidedExpectedAnswer("ratusan dan 600", "ratusan; 600"), "correct");
+  assert.equal(evaluateGuidedExpectedAnswer("ratusan", "ratusan; 600"), "partial");
+});
