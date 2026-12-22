@@ -539,3 +539,16 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Verification status: CI and browser Preview retest are **PENDING**. Do not mark MINOR-1 closed until both pass.
 - Scope: `feat/kira-response-playground` only. No main, Production, Cloudflare, Worker, or database changes.
 - Follow-up test assertion correction: `32bacf03c76676cc1abfa853e5a287e0c3e7c10f` changes the regression regex to match a literal period, ensuring the no-duplicate-prefix assertion is meaningful. CI for this final test correction has not yet appeared in the workflow lookup; status remains **PENDING**.
+
+
+### MINOR-1 verification closure — 2026-12-22
+
+- User-provided read-only QA verified Preview deployment https://831a7ba5.kira-web-bd2.pages.dev on `feat/kira-response-playground`, deployment HEAD `20abd2a3de6a8b119c5d5d3d7eff24f2ee1d3546`.
+- Required commits `dd2ed64`, `f16f55a`, `32bacf0`, and `20abd2a` were confirmed present.
+- GitHub Actions `KIRA foundation checks` runs #555, #556, #560, #562, and #563 were reported SUCCESS. Granular job details were not publicly readable in the QA evidence; the recorded workflow-level result is SUCCESS.
+- Browser QA PASS: primary BL-BI-04 retry (“setelah adonan dituangkan”, input “kue siap disajikan”) returned exactly one “Belum tepat.” prefix, correct active-prompt context, and no answer leak.
+- Browser QA PASS: control prompt asking for the last activity rejected a first-event answer with last-event-specific guidance and no duplicate prefix or context crossover.
+- Additional BI regressions PASS: BL-BI-01 detail versus main idea; BL-BI-03 unsupported trait inference; BL-BI-04 active sequence context.
+- Decision: **MINOR-1 CLOSED** for the verified scenarios. QA report: `docs/QA_KIRA_MINOR1_VERIFICATION_REPORT.md`.
+- Separate risk RISK-1 remains **OPEN (P2)**: other `buildSequenceRetryFeedback()` branches (“kegiatan terakhir”, generic “setelah”, and default) still return a prefixed string while the API callsite also adds the prefix. The tested control did not trigger this potential duplicate-prefix path. Track and test these branches separately; do not reopen MINOR-1 based on this distinct risk.
+- QA was read-only. No source, configuration, database, Cloudflare, Production, or `main` changes were made.
