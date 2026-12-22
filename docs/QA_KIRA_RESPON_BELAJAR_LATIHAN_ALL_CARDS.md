@@ -213,3 +213,42 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - The preceding run `50967786227` remains recorded as a genuine failed regression attempt; its uncovered phrase was addressed in `7f2ba8a`.
 - This confirms CI only. The new evaluator behavior has not yet been verified in the browser on the corresponding Preview deployment. BUG-01 remains open and overall QA remains **FAIL** until the `1/4` + complete part-whole reasoning case advances without looping.
 - No changes to `main`, Production, Cloudflare configuration, Workers, or database. Merge remains blocked pending browser QA.
+
+
+## BUG-01 browser QA closure — 2026-12-22 (user-provided verified results)
+
+### Deployment identity
+
+- Preview URL: https://d8fdfe03.kira-web-bd2.pages.dev
+- Cloudflare Pages project: kira-web
+- Branch: feat/kira-response-playground
+- Deployment commit: e76a90f; required evaluator commit 7f2ba8a103a83d2afa032fbf9130914d73ec8e7e is included in history. User also reports a deployment for the required source commit as ff58824e.
+- QA was performed without source, configuration, database, Cloudflare, or Production changes.
+
+### P0 — BUG-01: PASS
+
+All four valid explanations for option B (1/4) on “Satu potong kue disebut …” were accepted as correct, received relevant feedback, advanced to the next activity, and did not loop:
+
+1. “Karena satu kue dibagi 4 bagian sama besar jadi satu potong bernilai 1/4.” — PASS.
+2. “Karena satu potong adalah satu dari empat bagian yang sama besar.” — PASS.
+3. “Pembilang 1 artinya satu bagian, penyebut 4 artinya jumlah empat bagian sama besar.” — PASS.
+4. “Penyebut 4 menunjukkan empat bagian sama besar dan pembilang 1 menunjukkan satu bagian.” — PASS.
+
+### Negative regressions — PASS
+
+- Correct option plus tautological reason (“Karena jawabannya 1/4.”) remained partial and requested meaningful reasoning; no advance.
+- Incorrect option C (4/1) remained incorrect, not partial/correct.
+- Wrong answer 1/4 to a prompt asking for the larger fraction was rejected.
+- Reversed numerator/denominator explanation was not accepted as correct and remained partial.
+
+### Session continuity and activity formats
+
+- The previously blocked “lebih kecil” follow-up flow completed without a 409/activity-session mismatch.
+- Observed sequence included fraction comparison, matching, multi-select, and true/false activities; all reported PASS.
+- End-of-session reflection appeared as tutor text without an input/send control. Record as a UX observation, not a session-sync failure.
+
+### Decision
+
+- **BUG-01 is CLOSED / PASS** against its defined release gate.
+- This closure is scoped to the unit-fraction reasoning bug and the reported session continuity path. It does not mean the entire KIRA Belajar/Latihan QA matrix is complete: main idea, event sequence full regression, remaining activity variants, and explicit desktop/mobile viewport checks remain unverified unless separately evidenced.
+- This is a QA result, not a merge or deployment recommendation. No changes to main, Production, Cloudflare, Workers, or database.
