@@ -336,6 +336,84 @@
               "A": "denominator_bigger_means_bigger"
             }
           }
+        },
+        {
+          "id": "prac_math_frac_multi_1",
+          "type": "practice",
+          "indicator_id": "I3",
+          "prompt": "Sebuah pita dibagi menjadi 8 bagian sama panjang. Pilih semua pernyataan yang benar tentang 3/8.",
+          "activity": {
+            "type": "multi_select",
+            "prompt": "Pilih semua pernyataan yang benar tentang 3/8.",
+            "options": [
+              {
+                "id": "A",
+                "label": "Pita dibagi menjadi 8 bagian sama besar."
+              },
+              {
+                "id": "B",
+                "label": "Ada 3 bagian yang dimaksud."
+              },
+              {
+                "id": "C",
+                "label": "Pecahan tersebut berarti 8 bagian dari 3."
+              },
+              {
+                "id": "D",
+                "label": "Jika satu bagian diambil, nilainya 1/8."
+              }
+            ],
+            "correct_options": [
+              "A",
+              "B",
+              "D"
+            ],
+            "indicator_id": "I3"
+          },
+          "rubric": {
+            "correct_options": [
+              "A",
+              "B",
+              "D"
+            ]
+          }
+        },
+        {
+          "id": "prac_math_frac_tf_1",
+          "type": "practice",
+          "indicator_id": "I4",
+          "prompt": "Gunakan pemahaman tentang bagian dari satu benda utuh untuk menilai pernyataan berikut.",
+          "activity": {
+            "type": "true_false",
+            "prompt": "Tentukan benar atau salah untuk setiap pernyataan tentang pecahan.",
+            "statements": [
+              {
+                "id": "s1",
+                "text": "Jika satu benda dibagi menjadi 4 bagian sama besar, satu bagian bernilai 1/4."
+              },
+              {
+                "id": "s2",
+                "text": "Penyebut menunjukkan banyak bagian yang diambil."
+              },
+              {
+                "id": "s3",
+                "text": "Pembilang pada 3/4 menunjukkan ada 3 bagian yang dimaksud."
+              }
+            ],
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            },
+            "indicator_id": "I4"
+          },
+          "rubric": {
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            }
+          }
         }
       ],
       "tutor_guardrails": {
@@ -840,6 +918,63 @@
               "B": "memilih_detail_sebagai_ide_pokok"
             }
           }
+        },
+        {
+          "id": "prac_bi_main_short_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Dalam paragraf, gagasan utama disebut ide pokok. Istilah lain yang memiliki makna serupa adalah gagasan utama.",
+          "activity": {
+            "type": "short_answer",
+            "prompt": "Tuliskan istilah lain yang bermakna sama dengan ide pokok.",
+            "accepted_answers": [
+              "gagasan utama"
+            ],
+            "ask_reason": false,
+            "indicator_id": "I1"
+          },
+          "rubric": {
+            "accepted_answers": [
+              "gagasan utama"
+            ]
+          }
+        },
+        {
+          "id": "prac_bi_main_tf_1",
+          "type": "practice",
+          "indicator_id": "I3",
+          "prompt": "Bacalah paragraf: Kebun sekolah dirawat bersama. Siswa menyiram tanaman, mencabut rumput liar, dan memberi pupuk secara bergiliran.",
+          "activity": {
+            "type": "true_false",
+            "prompt": "Tentukan benar atau salah berdasarkan paragraf.",
+            "statements": [
+              {
+                "id": "s1",
+                "text": "Paragraf membahas kegiatan merawat kebun sekolah."
+              },
+              {
+                "id": "s2",
+                "text": "Paragraf hanya menjelaskan kegiatan menyiram tanaman."
+              },
+              {
+                "id": "s3",
+                "text": "Memberi pupuk merupakan salah satu kegiatan dalam paragraf."
+              }
+            ],
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            },
+            "indicator_id": "I3"
+          },
+          "rubric": {
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            }
+          }
         }
       ],
       "tutor_guardrails": {
@@ -1264,6 +1399,65 @@
           "rubric": {
             "correct": "B",
             "requires_reason": true
+          }
+        },
+        {
+          "id": "prac_math_place_tf_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Perhatikan bilangan 6.305. Nilai tempat setiap angka dapat diperiksa dari posisinya.",
+          "activity": {
+            "type": "true_false",
+            "prompt": "Tentukan benar atau salah untuk setiap pernyataan berdasarkan bilangan 6.305.",
+            "statements": [
+              {
+                "id": "s1",
+                "text": "Angka 6 bernilai 6.000."
+              },
+              {
+                "id": "s2",
+                "text": "Angka 3 bernilai 30."
+              },
+              {
+                "id": "s3",
+                "text": "Angka 5 menempati tempat satuan."
+              }
+            ],
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            },
+            "indicator_id": "I2"
+          },
+          "rubric": {
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            }
+          }
+        },
+        {
+          "id": "prac_math_place_short_1",
+          "type": "practice",
+          "indicator_id": "I4",
+          "prompt": "Bilangan 7.042 dapat diuraikan berdasarkan nilai tempat setiap angka.",
+          "activity": {
+            "type": "short_answer",
+            "prompt": "Tuliskan nilai angka 4 pada bilangan 7.042.",
+            "accepted_answers": [
+              "40",
+              "empat puluh"
+            ],
+            "ask_reason": false,
+            "indicator_id": "I4"
+          },
+          "rubric": {
+            "accepted_answers": [
+              "40",
+              "empat puluh"
+            ]
           }
         }
       ],
@@ -1820,6 +2014,71 @@
             "requires_reason": true,
             "requires_text_evidence": true
           }
+        },
+        {
+          "id": "prac_bi_sequence_multi_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Teks menjelaskan urutan: pertama Rani menyiapkan pot, kemudian memasukkan tanah, lalu menanam bibit, dan terakhir menyiramnya.",
+          "activity": {
+            "type": "multi_select",
+            "prompt": "Pilih semua pernyataan yang sesuai dengan urutan dalam teks.",
+            "options": [
+              {
+                "id": "A",
+                "label": "Rani menyiapkan pot sebelum memasukkan tanah."
+              },
+              {
+                "id": "B",
+                "label": "Rani menyiram bibit sebelum menanamnya."
+              },
+              {
+                "id": "C",
+                "label": "Menanam bibit dilakukan setelah memasukkan tanah."
+              },
+              {
+                "id": "D",
+                "label": "Menyiram tanaman menjadi kegiatan terakhir."
+              }
+            ],
+            "correct_options": [
+              "A",
+              "C",
+              "D"
+            ],
+            "indicator_id": "I2"
+          },
+          "rubric": {
+            "correct_options": [
+              "A",
+              "C",
+              "D"
+            ]
+          }
+        },
+        {
+          "id": "prac_bi_sequence_short_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Urutan peristiwa: Dito mencuci buah, memotongnya, lalu menyajikannya di piring.",
+          "activity": {
+            "type": "short_answer",
+            "prompt": "Apa kegiatan yang dilakukan Dito setelah mencuci buah?",
+            "accepted_answers": [
+              "memotongnya",
+              "memotong buah",
+              "memotong"
+            ],
+            "ask_reason": false,
+            "indicator_id": "I2"
+          },
+          "rubric": {
+            "accepted_answers": [
+              "memotongnya",
+              "memotong buah",
+              "memotong"
+            ]
+          }
         }
       ],
       "tutor_guardrails": {
@@ -2088,8 +2347,8 @@
       }
     }
   ],
-  "content_version": "2026-12-21.v1",
-  "rubric_version": "2026-12-21.v1",
+  "content_version": "2026-12-22.v2",
+  "rubric_version": "2026-12-22.v2",
   "mode_contract": {
     "learn": {
       "label": "Belajar",
