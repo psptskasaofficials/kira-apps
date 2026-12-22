@@ -16,6 +16,16 @@ test("fraction: correct choice with conceptually sound reason is correct", () =>
   assert.equal(result.reasoning_quality, "adequate");
 });
 
+test("fraction: generic learning prompt is recognized from the visible option labels", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Mana yang lebih besar? 1/2 1/4",
+    reason: "Karena satu benda dibagi menjadi 2 bagian sama besar, jadi satu potongannya lebih besar daripada jika dibagi 4.",
+  });
+  assert.equal(result.answer_result, "correct");
+  assert.equal(result.reasoning_quality, "adequate");
+});
+
 test("fraction: correct choice with contradictory denominator reasoning is only partial", () => {
   const result = evaluateChoiceReason({ ...base, reason: "Karena angka 4 lebih besar, maka 1/4 lebih besar." });
   assert.equal(result.answer_result, "partial");
