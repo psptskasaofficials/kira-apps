@@ -459,8 +459,8 @@ export function buildLearningMessages(args: {
     mastery_snapshot: mastery,
     memory,
     guardrails: { ...comp.tutor_guardrails, one_question_only: true, child_safe: true, no_pii: true },
-    diagnosis: comp.diagnosis,
-    practice_items: comp.practice_items,
+    // Only expose the activity currently rendered by the UI. Supplying the full
+    // diagnosis/practice bank leaks other stories and lets the model mix characters.
     active_activity: activeActivity ? {
       activity_id: activeActivity.activity_id || null,
       type: activeActivity.type || null,
