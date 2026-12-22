@@ -310,8 +310,8 @@ test("sequence retry reply composes exactly one prefix for every helper branch",
   ];
   for (const item of cases) {
     const reply = buildSequenceRetryReply(item.prompt);
-    assert.match(reply, /^Belum tepat\\. /);
-    assert.equal((reply.match(/Belum tepat\\./g) || []).length, 1);
+    assert.match(reply, /^Belum tepat\. /);
+    assert.equal((reply.match(/Belum tepat\./g) || []).length, 1);
     assert.match(reply, item.expected);
   }
 });
