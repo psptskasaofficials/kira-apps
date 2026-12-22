@@ -618,3 +618,18 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Decision: **PASS WITH LIMITATIONS — RISK-1 remains OPEN**, not CLOSED. Only the after-dough branch has direct UI evidence through the helper; final-event and generic-after UI evidence came from other paths, and default was not exercised.
 - Do not invent endpoints or mutate data/configuration to force branch coverage. Keep the limitation explicit and seek a safe existing UI path only if one becomes available.
 - QA was read-only. No source, `main`, Production, Cloudflare, Worker, or database changes were made.
+
+
+## RISK-1 targeted UI retest follow-up — 2026-12-22
+
+- User supplied read-only QA results for Preview `https://d3203eb8.kira-web-bd2.pages.dev`, baseline deployment `eef118d`; baseline CI was reported SUCCESS. No code, configuration, database, Cloudflare, or commit changes were made during QA.
+- Scenario A, Latihan `prac_bi_sequence_1`, prompt “Apa yang dilakukan Mira setelah melipat kertas?”, wrong option A (“Menghias kupu-kupu kertas”), mapped in configuration to `sequence_reversal`: **PASS**.
+- Actual response: “Belum tepat. Pertanyaan menanyakan peristiwa setelah kejadian yang disebutkan. Cari kalimat berikutnya dalam cerita.”
+- The response body matches the helper's generic-after branch exactly; configuration mapping and callsite contract support the helper-path attribution. QA explicitly notes there was no runtime instrumentation, so record this as direct UI behavior with code/config-correlated helper evidence, not instrumented runtime proof.
+- Prefix count: exactly one. Context matched the after-event prompt; no answer leak reported.
+- Scenario B, Danu diagnosis: **NOT TESTED**. Normal UI navigation entered the Nisa Belajar flow rather than the Danu diagnosis activity; no safe normal route was identified.
+- Scenario C, final-event helper branch: **NOT TESTED**. Existing final-event activity maps to other misconception tags, not `sequence_reversal`; prior visible final-event response was from another hint path.
+- Scenario D, helper default branch: **NOT TESTED**. No safe normal UI scenario was identified; no custom data, endpoint, or payload was created.
+- Regression summary: prior after-dough RISK1-01 and this generic-after Latihan scenario both passed with one prefix, relevant context, and no answer leakage. CI unit tests cover all four helper branches, but they do not replace UI evidence.
+- Decision: **PASS WITH LIMITATIONS — RISK-1 remains OPEN, not CLOSED**. Two helper-related UI scenarios now have evidence (after-dough and generic-after); final-event and default helper branches remain without direct UI verification. The generic-after helper attribution is code/config-correlated rather than runtime-instrumented.
+- Continue to avoid inventing endpoints or mutating data/configuration to force branch coverage. No merge to `main`, Production deployment, Cloudflare/Worker/database change, or infrastructure change is authorized by this QA result.
