@@ -59,3 +59,32 @@ test("non-reason activity is evaluated by the selected option", () => {
   const result = evaluateChoiceReason({ ...base, requiresReason: false, reason: "" });
   assert.equal(result.answer_result, "correct");
 });
+
+import { evaluateMatchingPairs } from "../src/evaluation.ts";
+
+const matchingKey = { "1": "C", "2": "A", "3": "B" };
+
+test("matching: all exact pairs are correct", () => {
+  const result = evaluateMatchingPairs({ "1": "C", "2": "A", "3": "B" }, matchingKey);
+  assert.equal(result.answer_result, "correct");
+});
+
+test("matching: some correct pairs are partial", () => {
+  const result = evaluateMatchingPairs({ "1": "C", "2": "B", "3": "B" }, matchingKey);
+  assert.equal(result.answer_result, "partial");
+});
+
+test("matching: no correct pairs are incorrect", () => {
+  const result = evaluateMatchingPairs({ "1": "A", "2": "B", "3": "C" }, matchingKey);
+  assert.equal(result.answer_result, "incorrect");
+});
+
+test("matching: missing or extra pairs are rejected", () => {
+  assert.equal(evaluateMatchingPairs({ "1": "C", "2": "A" }, matchingKey).answer_result, "incorrect");
+  assert.equal(evaluateMatchingPairs({ "1": "C", "2": "A", "3": "B", "4": "D" }, matchingKey).answer_result, "incorrect");
+});
+
+test("matching: invalid payloads are rejected safely", () => {
+  assert.equal(evaluateMatchingPairs(null, matchingKey).answer_result, "incorrect");
+  assert.equal(evaluateMatchingPairs(["C", "A", "B"], matchingKey).answer_result, "incorrect");
+});
