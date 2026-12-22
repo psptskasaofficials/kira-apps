@@ -307,7 +307,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
   // Deterministically check the short guided response against its curated expected answer.
   // A correct value without the requested place name is partial, not incorrect.
-  const normalizedShortAnswer = String(message).toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9/ ]+/g, " ").replace(/\\s+/g, " ").trim();
+  const normalizedShortAnswer = String(message).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9/ ]+/g, " ").replace(/\s+/g, " ").trim();
   const activePromptText = String(activeActivity?.prompt || activeActivity?.context || "").toLowerCase();
   const isMorePiecesComparison = /(lebih banyak|makin banyak|semakin banyak|banyak potongan|banyak bagian)/.test(activePromptText)
     && /(dibagi|potong|bagian)/.test(activePromptText);
@@ -319,11 +319,11 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.indicator_id = activeActivity.indicator_id || evidenceSignal.indicator_id;
   } else if (activeActivity?.type === "guided_prompt" && activeActivity.expected) {
     const expectedParts = String(activeActivity.expected).toLowerCase().split(/[;,|]/).map((part:string)=>part.trim()).filter(Boolean);
-    const responseParts = String(message).toLowerCase().replace(/\\s+/g, " ").trim().split(/[^a-z0-9/]+/).filter(Boolean);
-    const numericParts = expectedParts.filter((part:string)=>/\\d/.test(part));
+    const responseParts = String(message).toLowerCase().replace(/\s+/g, " ").trim().split(/[^a-z0-9/]+/).filter(Boolean);
+    const numericParts = expectedParts.filter((part:string)=>/\d/.test(part));
     const numericMatched = numericParts.length > 0 && numericParts.every((part:string)=>responseParts.includes(part));
     const allMatched = expectedParts.every((part:string)=>responseParts.includes(part));
-    const hasNumericResponse = responseParts.some((part:string)=>/^\\d+$/.test(part));
+    const hasNumericResponse = responseParts.some((part:string)=>/^\d+$/.test(part));
     if (allMatched) {
       evidenceSignal.answer_result = "correct";
       evidenceSignal.reasoning_quality = "adequate";
@@ -476,11 +476,11 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   // Make the evaluation status explicit while preserving the tutor's activity-grounded
   // explanation and next step.
   const feedbackResult = String(evidenceSignal.answer_result || "unknown");
-  if (feedbackResult === "correct" && !/^(benar|sudah tepat|tepat)\\b/i.test(replyText.trim())) {
+  if (feedbackResult === "correct" && !/^(benar|sudah tepat|tepat)\b/i.test(replyText.trim())) {
     replyText = "Benar, jawabanmu sudah tepat. " + replyText;
-  } else if (feedbackResult === "partial" && !/^(sebagian|hampir|belum lengkap)\\b/i.test(replyText.trim())) {
+  } else if (feedbackResult === "partial" && !/^(sebagian|hampir|belum lengkap)\b/i.test(replyText.trim())) {
     replyText = "Sebagian jawabanmu sudah tepat, tetapi masih perlu dilengkapi. " + replyText;
-  } else if (feedbackResult === "incorrect" && !/^(belum tepat|belum benar|coba lagi)\\b/i.test(replyText.trim())) {
+  } else if (feedbackResult === "incorrect" && !/^(belum tepat|belum benar|coba lagi)\b/i.test(replyText.trim())) {
     replyText = "Belum tepat. Perhatikan kembali petunjuk pada aktivitas yang sedang tampil. " + replyText;
   }
 
