@@ -268,3 +268,10 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Re-run the full 26-interaction browser matrix after a new Preview build; specifically verify no repeat/mismatch, no 409 session error, correct partial scoring, and specific feedback.
 - Do not merge to main until CI and the relevant browser re-test pass.
 - No Production, Cloudflare, Worker, or database changes.
+
+### Additional feedback refinement — Preview
+
+- Commit `7aa9e3cbba30a53370c0914b348863d88ce85993` replaces generic same-item retry and activity-transition messages with competency-specific feedback for fractions, place value, main idea, and event sequence.
+- Partial responses now receive a prompt to strengthen their reason/evidence; incorrect responses receive a concept-specific guiding question.
+- When the activity advances, the tutor confirms the next activity is visible instead of appending a second potentially mismatched question to the chat.
+- This is a source-level fix only; the full browser matrix must be rerun after CI and Preview build.
