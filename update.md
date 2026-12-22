@@ -552,3 +552,15 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Decision: **MINOR-1 CLOSED** for the verified scenarios. QA report: `docs/QA_KIRA_MINOR1_VERIFICATION_REPORT.md`.
 - Separate risk RISK-1 remains **OPEN (P2)**: other `buildSequenceRetryFeedback()` branches (“kegiatan terakhir”, generic “setelah”, and default) still return a prefixed string while the API callsite also adds the prefix. The tested control did not trigger this potential duplicate-prefix path. Track and test these branches separately; do not reopen MINOR-1 based on this distinct risk.
 - QA was read-only. No source, configuration, database, Cloudflare, Production, or `main` changes were made.
+
+
+## RISK-1 remediation — sequence retry prefix ownership — 2026-12-22
+
+- Implemented on `feat/kira-response-playground`: `buildSequenceRetryFeedback()` now returns only the feedback body in every branch (after-dough, final-event, generic-after, and default). It no longer owns the standard “Belum tepat.” prefix.
+- The API callsite in `apps/api/src/index.ts` remains the single owner of the prefix: `"Belum tepat. " + specificHint`.
+- Added regression tests for the final-event, generic-after, and default branches, each asserting that the helper output does not begin with the prefix. The existing after-dough assertion remains.
+- Commits: `8c3cb0b0a7f9cd249c8d8206664259a135f733cf` (helper); `329ff6e77ab31f3a32306baba86df96b2e33ea8f` (initial branch tests); `7a1c72cf182282aadb3a06c44832b39199b90c5a` (corrected regex assertions to match a literal period).
+- Source audit confirms the API callsite adds the prefix once when `specificHint` exists.
+- CI workflow lookup for final test commit `7a1c72c` returned no push or pull-request runs. CI is **PENDING / NOT VERIFIED**; do not treat unit tests, typecheck, or build as passed.
+- Preview deployment and browser QA for all helper branches remain **PENDING**. RISK-1 must remain OPEN until CI and the targeted Preview verification pass.
+- No changes to `main`, Production, Cloudflare configuration, Workers, or databases.
