@@ -251,7 +251,7 @@ export function evaluateMainIdeaOpenResponse(message: string): { answer_result: 
 export function buildSequenceRetryFeedback(activityPrompt: string): string {
   const prompt = normalize(String(activityPrompt || ""));
   if (prompt.includes("setelah adonan dituangkan")) {
-    return "Belum tepat. Pertanyaan menanyakan kegiatan setelah adonan dituangkan ke cetakan. Cari kalimat yang muncul tepat sesudah peristiwa itu.";
+    return "Pertanyaan menanyakan kegiatan setelah adonan dituangkan ke cetakan. Cari kalimat yang muncul tepat sesudah peristiwa itu.";
   }
   if (/kegiatan terakhir|peristiwa terakhir/.test(prompt)) {
     return "Belum tepat. Pertanyaan menanyakan kegiatan paling akhir. Cari penanda waktu seperti 'terakhir' atau 'sore hari' dalam cerita.";
