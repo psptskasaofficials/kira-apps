@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, applyTextEvidenceRequirement } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
@@ -376,8 +376,12 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         || (selected_option !== diagActivity.correct_option ? (diagActivity.misconception_map || {})[selected_option] : null);
       // Missing evidence can downgrade a correct answer, but must never turn
       // an incorrect selected option into a merely partial answer.
-      if (needsTextEvidence && !evidenceProvided && evidenceSignal.answer_result === "correct") {
-        evidenceSignal.answer_result = "partial";
+      evidenceSignal.answer_result = applyTextEvidenceRequirement(
+        evidenceSignal.answer_result,
+        needsTextEvidence,
+        evidenceProvided,
+      );
+      if (needsTextEvidence && !evidenceProvided && evidenceSignal.answer_result === "partial") {
         evidenceSignal.reasoning_quality = "weak";
         evidenceSignal.evidence_quality = "none";
         evidenceSignal.misconception_tag = "jawaban_tanpa_bukti";
