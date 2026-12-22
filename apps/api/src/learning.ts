@@ -436,9 +436,9 @@ export function buildSummaryAndNextStep(competency: Competency, agg: any) {
 }
 
 export function buildLearningMessages(args: {
-  competency: Competency; session: SessionRow; message: string; recentTurns: {role:string;content:string}[]; mastery: any; memory: any;
+  competency: Competency; session: SessionRow; message: string; recentTurns: {role:string;content:string}[]; mastery: any; memory: any; activeActivity?: any;
 }) {
-  const { competency, session, message, recentTurns, mastery, memory } = args;
+  const { competency, session, message, recentTurns, mastery, memory, activeActivity } = args;
   const comp: any = competency;
   const mode = (session.stage === 'practice') ? 'practice' : (session.stage === 'progress' ? 'progress' : 'learn');
   const modeLabel = mode === 'practice' ? 'Latihan' : (mode === 'progress' ? 'Refleksi' : 'Belajar');
@@ -458,6 +458,16 @@ export function buildLearningMessages(args: {
     guardrails: { ...comp.tutor_guardrails, one_question_only: true, child_safe: true, no_pii: true },
     diagnosis: comp.diagnosis,
     practice_items: comp.practice_items,
+    active_activity: activeActivity ? {
+      activity_id: activeActivity.activity_id || null,
+      type: activeActivity.type || null,
+      prompt: activeActivity.prompt || null,
+      context: activeActivity.context || null,
+      options: Array.isArray(activeActivity.options) ? activeActivity.options.map((option:any)=>({id:option.id,label:option.label})) : undefined,
+      reason_prompt: activeActivity.reason_prompt || null,
+      left: activeActivity.left || undefined,
+      right: activeActivity.right || undefined,
+    } : null,
   };
 
   const system = [
@@ -465,6 +475,7 @@ export function buildLearningMessages(args: {
     "Gunakan bahasa hangat, sederhana, tidak menghakimi. Jangan minta/ulang data pribadi.",
     "SUMBER KEBENARAN: gunakan hanya competency, diagnosis, indicators, common_misconceptions, focus_rules, tutor_guardrails, dan practice_items yang diberikan dalam konteks terkurasi. Jangan menciptakan fakta, definisi, rubrik, kunci jawaban, kutipan bacaan, atau klaim kurikulum dari pengetahuan model. Jika konteks tidak memuat dasar yang cukup, nyatakan keterbatasan dan minta materi/teks yang relevan.",
     "GROUNDING: setiap koreksi, penilaian, atau umpan balik harus dapat ditelusuri ke indikator, miskonsepsi, stimulus, atau rubrik terkurasi dalam konteks. Jangan mengarang bukti tekstual. Jangan mengubah saran model menjadi fakta.",
+    "AKTIVITAS AKTIF: active_activity adalah satu-satunya soal yang sedang dijawab anak pada giliran ini. Tanggapi jawaban hanya terhadap aktivitas itu. Riwayat sebelumnya boleh dipakai untuk kesinambungan, tetapi jangan membawa angka, tokoh, bacaan, atau instruksi dari aktivitas lama ke soal aktif. Jika soal berikutnya akan ditampilkan, jangan mengajukan pertanyaan lanjutan tentang soal lama.",
     "REVIEW: setiap rekomendasi konten, materi, rubrik, atau aktivitas yang diusulkan AI adalah draf dan wajib ditinjau manusia sebelum dipublikasikan; jangan menyatakan saran AI sebagai konten resmi/terverifikasi.",
     "WAJIB: maksimal 1 pertanyaan dalam respons (hitung tanda tanya '?').",
     "ADAPTIF: selalu tanggapi isi jawaban anak secara spesifik (sebutkan apa yang anak pilih/pikirkan). Jangan pakai kalimat template umum seperti 'pilih jawaban yang menurutmu paling pas'.",
