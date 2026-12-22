@@ -283,3 +283,10 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Commit `758a2c219533c398d366ece3efca43af1504b326` adds regression tests for `1/4`, incorrect `1/2`, and place-value response `ratusan; 600`.
 - Commit `a2cabfedfa4065b48bfa6e44df3de62653c9fc9a` routes the guided Belajar evaluator through the new token-safe helper.
 - This fix is source-level until the new CI and Preview browser retest complete.
+
+### CI correction — guided evaluator typing — 2026-12-22
+
+- First CI for the new guided-answer helper failed TypeScript typecheck because the inferred type of the flattened regex-match token array became `never[]`.
+- The evaluator was updated to build explicitly typed token arrays in a loop.
+- Fix commit: `ab7f3b1b1aa49d0348758541bc486455dc17adef`.
+- The failed run is recorded as a real failure, not a pass. Re-run CI for the corrected branch head before browser retesting.
