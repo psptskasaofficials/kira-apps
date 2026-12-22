@@ -465,6 +465,7 @@ export function buildLearningMessages(args: {
       activity_id: activeActivity.activity_id || null,
       type: activeActivity.type || null,
       prompt: activeActivity.prompt || null,
+      expected: activeActivity.expected || null,
       context: activeActivity.context || null,
       options: Array.isArray(activeActivity.options) ? activeActivity.options.map((option:any)=>({id:option.id,label:option.label})) : undefined,
       reason_prompt: activeActivity.reason_prompt || null,
