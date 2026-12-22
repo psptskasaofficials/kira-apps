@@ -46,8 +46,15 @@ function hasFractionReason(reason: string): boolean {
   if (hasDenominatorMisconception(reason)) return false;
 
   const explainsParts = /(potongan|bagian|dibagi|membagi|utuh|sama besar|ukuran)/.test(r);
-  const explainsRelation = /(lebih kecil|lebih besar|lebih sedikit|lebih banyak|ukuran.*kecil|ukuran.*besar)/.test(r);
-  return explainsParts && explainsRelation;
+  const explainsComparison = /(lebih kecil|lebih besar|lebih sedikit|lebih banyak|ukuran.*kecil|ukuran.*besar)/.test(r);
+  // A unit-fraction definition is valid reasoning even when the task asks
+  // what one piece is called rather than comparing two fraction sizes.
+  const explainsOneOfFour =
+    /(?:satu|1)\s+(?:potong|bagian)\s+(?:dari|per)\s+(?:empat|4)\b/.test(r) ||
+    /(?:dibagi|dipotong|membagi).{0,60}(?:empat|4)\s+bagian\s+sama\s+besar/.test(r) ||
+    /(?:pembilang|angka atas).{0,50}(?:satu|1).{0,70}(?:penyebut|angka bawah).{0,50}(?:empat|4)/.test(r) ||
+    /(?:penyebut|angka bawah).{0,50}(?:empat|4).{0,70}(?:pembilang|angka atas).{0,50}(?:satu|1)/.test(r);
+  return explainsParts && (explainsComparison || explainsOneOfFour);
 }
 
 export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvaluation {
