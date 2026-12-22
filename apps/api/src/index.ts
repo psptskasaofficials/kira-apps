@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
@@ -212,15 +212,23 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const session_token = typeof body?.session_token === "string" ? body.session_token : (request.headers.get("x-session-token") ?? "");
   const rawMessage = typeof body?.message === "string" ? body.message.trim() : "";
   const selected_option = typeof body?.selected_option === "string" ? body.selected_option.trim().toUpperCase() : "";
+  const selected_options = Array.isArray(body?.selected_options) ? body.selected_options.filter((v: unknown) => typeof v === "string").map((v: string) => v.trim().toUpperCase()) : null;
+  const true_false_answers = (body?.true_false_answers && typeof body.true_false_answers === "object" && !Array.isArray(body.true_false_answers))
+    ? body.true_false_answers as Record<string, unknown> : null;
+  const text_answer = typeof body?.text_answer === "string" ? body.text_answer.trim() : "";
   const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
   const matching_answer = (body?.matching_answer && typeof body.matching_answer === "object" && !Array.isArray(body.matching_answer))
     ? Object.fromEntries(Object.entries(body.matching_answer).map(([k,v]) => [String(k), String(v).trim().toUpperCase()]))
     : null;
-  const message = selected_option
-    ? `Pilihan saya: ${selected_option}${reason ? `. Alasan: ${reason}` : ""}${rawMessage ? `. Catatan: ${rawMessage}` : ""}`
-    : (matching_answer
-      ? `Jawaban jodohkan: ${Object.entries(matching_answer).map(([k,v])=>`${k}-${v}`).join(', ')}${reason ? `. Alasan: ${reason}` : ''}${rawMessage ? `. Catatan: ${rawMessage}` : ''}`
-      : rawMessage);
+  const message = selected_options
+    ? `Pilihan saya: ${selected_options.join(", ")}${reason ? `. Alasan: ${reason}` : ""}`
+    : (true_false_answers
+      ? `Pernyataan: ${Object.entries(true_false_answers).map(([k,v])=>`${k}=${String(v)}`).join(", ")}`
+      : (text_answer ? `Jawaban singkat: ${text_answer}` : (selected_option
+        ? `Pilihan saya: ${selected_option}${reason ? `. Alasan: ${reason}` : ""}${rawMessage ? `. Catatan: ${rawMessage}` : ""}`
+        : (matching_answer
+          ? `Jawaban jodohkan: ${Object.entries(matching_answer).map(([k,v])=>`${k}-${v}`).join(', ')}${reason ? `. Alasan: ${reason}` : ''}${rawMessage ? `. Catatan: ${rawMessage}` : ''}`
+          : rawMessage)));
   const activity_id = typeof body?.activity_id === "string" ? body.activity_id.trim() : undefined;
   if (!child_id) return json({ error: "child_id wajib." }, 400, cors);
   if (!session_token) return json({ error: "session_token wajib." }, 400, cors);
@@ -375,6 +383,27 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       evidenceSignal.misconception_tag = evaluated.misconception_tag
         || (selected_option !== diagActivity.correct_option ? (diagActivity.misconception_map || {})[selected_option] : null);
     }
+  } else if (selected_options && diagActivity?.correct_options) {
+    evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
+    const evaluated = evaluateMultipleSelect(selected_options, diagActivity.correct_options as string[]);
+    evidenceSignal.answer_result = evaluated.answer_result;
+    evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
+    evidenceSignal.evidence_quality = evaluated.evidence_quality;
+    evidenceSignal.misconception_tag = evaluated.misconception_tag;
+  } else if (true_false_answers && diagActivity?.correct_answers) {
+    evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
+    const evaluated = evaluateTrueFalse(true_false_answers, diagActivity.correct_answers as Record<string, boolean>);
+    evidenceSignal.answer_result = evaluated.answer_result;
+    evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
+    evidenceSignal.evidence_quality = evaluated.evidence_quality;
+    evidenceSignal.misconception_tag = evaluated.misconception_tag;
+  } else if (text_answer && diagActivity?.accepted_answers) {
+    evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
+    const evaluated = evaluateShortAnswer(text_answer, diagActivity.accepted_answers as string[]);
+    evidenceSignal.answer_result = evaluated.answer_result;
+    evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
+    evidenceSignal.evidence_quality = evaluated.evidence_quality;
+    evidenceSignal.misconception_tag = evaluated.misconception_tag;
   } else if (matching_answer && diagActivity?.correct_pairs) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
     const evaluated = evaluateMatchingPairs(matching_answer, diagActivity.correct_pairs as Record<string,string>);
