@@ -538,3 +538,4 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Commits: `dd2ed64e11f67adc623be36f8f0a8755bfaa6406` (helper) and `f16f55a52ad5a25c191439971a8ad88f2121919f` (test).
 - Verification status: CI and browser Preview retest are **PENDING**. Do not mark MINOR-1 closed until both pass.
 - Scope: `feat/kira-response-playground` only. No main, Production, Cloudflare, Worker, or database changes.
+- Follow-up test assertion correction: `32bacf03c76676cc1abfa853e5a287e0c3e7c10f` changes the regression regex to match a literal period, ensuring the no-duplicate-prefix assertion is meaningful. CI for this final test correction has not yet appeared in the workflow lookup; status remains **PENDING**.
