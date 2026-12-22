@@ -290,3 +290,36 @@ Eight new practice activities were added (two per competency), bringing each of 
 - The evaluator was updated to build explicitly typed token arrays in a loop.
 - Fix commit: `ab7f3b1b1aa49d0348758541bc486455dc17adef`.
 - The failed run is recorded as a real failure, not a pass. Re-run CI for the corrected branch head before browser retesting.
+
+
+## QA rerun — 2026-12-22 (latest user-provided results)
+
+- OpenCode reported **FAIL — BLOCKER** after 18 interactions (+2 retries) in this round, in addition to 26 interactions from the previous round.
+- The full-spelling Preview URL `feat-kira-response-playground.kira-web-bd2.pages.dev` returned Deployment Not Found. The active alias used was `feat-kira-response-playgroun.kira-web-bd2.pages.dev`.
+- Preview commit/build identity was not visible and remains unverified.
+- Confirmed passes: `1/4` accepted; `1/2` rejected for a prompt requiring `1/4`; a genuine partial response (“tentang Rina”) remained partial.
+- BUG-01: complete correct answers with sufficient reasoning were frequently scored partial, blocking progression across fractions, place value, main idea, and event sequence.
+- BUG-02: at least one incorrect sequence answer was scored partial.
+- BUG-03/04: prompt/context mismatch (4.271 prompt with 3.482 context) and generic hints.
+- BUG-05: session mismatch was not re-tested because BUG-01 blocked the flow. Matching and true/false formats were not fully verified.
+- No OpenCode changes to source, configuration, database, Cloudflare, or commits were reported.
+
+## Evaluator and context fixes — Preview branch
+
+- `8ca06be407cc094e34ec2dadf27ee48a4036c542`: added support for curated reasoning rubrics; generic character count remains insufficient.
+- `cd5fd9a9c8d6043b7a70dea3d015d92ac72f4281`: added tests for complete/incomplete curated reasoning and incorrect choice classification.
+- `3b0951cf2eef2d9480032fe83bc7ab86406e999a`: evaluates selected choice before textual-evidence gating, so missing evidence can downgrade a correct answer but cannot soften an incorrect answer.
+- `177e6baeaaf9d6034d21d971dcd8775e77160b7d`: added curated reasoning rubrics for place value, BI fill-in, and sequence fill-in activities.
+- `1432546fba57b216ecb68cad3a3ee16a77b2fc69`: preserves an explicit activity-specific context for learning check activities.
+- `614fb58c9daf804d83bd1954a8e4f732c3c10676`: added the correct 4.271 context and curated place-value reasoning rubric to the learning check.
+- `4e50f53bccce0cb1c0f1197413f4f3d65aa5eab0`: introduced a pure evidence-gate helper that never changes incorrect to partial.
+- `17055a74c825d42c470db2d7d4fd3b42b1966f64`: integrated the evidence-gate helper in the API.
+- `9792effe40a378a532a7d790842d6f3088e24a79`: added regression tests for evidence-gate behavior.
+
+### Verification state
+
+- CI for the latest code has not yet been confirmed green.
+- No new browser QA has been performed after these fixes.
+- Preview deployment identity and the alias/branch URL discrepancy remain unresolved.
+- No changes to `main`, Production, Cloudflare configuration, Workers, or database.
+- Merge remains blocked pending green CI and a browser re-test against a verified current Preview build.
