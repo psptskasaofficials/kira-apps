@@ -329,8 +329,17 @@ Eight new practice activities were added (two per competency), bringing each of 
 
 - Latest code commit: `9792effe40a378a532a7d790842d6f3088e24a79`.
 - GitHub Actions push run: `50957935742` — **PASS**.
-- Pull-request run: `50957941965` — observed in progress at the time of the first status check; the push run is fully completed and successful.
+- Pull-request run: `50957941965` — **PASS**.
 - Verified steps on push run: dependency install, Typecheck, API unit tests, and Web build — all **PASS**.
 - The docs-only follow-up commit `7db2d431f5483ff62a06044d76f37ace615ace1c` records this status.
 - CI does not prove browser/session correctness. Full Preview browser re-test remains mandatory.
 - No Production, `main`, Cloudflare, Worker, or database changes.
+
+
+### CI follow-up correction
+
+- Pull-request workflow run `50957941965` also completed successfully.
+- Both push and pull-request runs for code commit `9792effe40a378a532a7d790842d6f3088e24a79` are **PASS** across Typecheck, API unit tests, and Web build.
+- The pull request remains draft #1. It has not been merged.
+
+- Latest verified branch head after the QA report correction: `f5f7033f5d20a4bab1f2d5a7e74aed7fab9e2146` (the subsequent `update.md` commit advances the head again).
