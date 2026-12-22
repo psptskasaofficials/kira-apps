@@ -73,3 +73,25 @@ A competency is not Latihan-ready until all applicable scenarios pass twice in f
 | Date | Build / commit | Scenario IDs | Pass | Fail | Not tested | Evidence / issue |
 |---|---|---|---:|---:|---:|---|
 | Pending | Preview build not yet re-verified after evaluator fix | All | 0 | 0 | 17 | Specification created; execution pending. |
+
+
+## TKA-style format coverage — added 2026-12-22
+
+| ID | Format / competency | Learner response | Expected evaluation |
+|---|---|---|---|
+| LT-FMT-01 | Multiple select — fraction meaning | Selects A, B, and D; leaves C unselected. | Correct only when the selected set exactly matches the configured key. |
+| LT-FMT-02 | Multiple select — fraction meaning | Selects A and B but misses D. | Partial; show which concept needs review without immediately exposing the full key. |
+| LT-FMT-03 | Multiple select — sequence events | Selects one correct and one contradictory statement. | Partial; evaluate the complete set, not just the presence of a correct choice. |
+| LT-FMT-04 | True/false per statement — place value | Marks all three statements according to the configured key. | Correct only when every statement is correct. |
+| LT-FMT-05 | True/false per statement — place value | Gets one statement wrong. | Partial; feedback should point to the relevant place-value position. |
+| LT-FMT-06 | True/false per statement — fraction meaning | Gets all statements wrong. | Incorrect; retain the item for guided support. |
+| LT-FMT-07 | Short answer — BI terminology | Writes “gagasan utama” for the meaning of ide pokok. | Correct after normalization of case and spacing. |
+| LT-FMT-08 | Short answer — place value | Writes “40” for the value of digit 4 in 7.042. | Correct; numeric and accepted verbal forms are supported. |
+| LT-FMT-09 | Short answer — sequence | Writes “memotong buah” for the event after washing the fruit. | Correct if it matches one configured accepted answer; unrelated text is incorrect. |
+
+New evaluator contract:
+- multi_select: exact set = correct; non-empty overlap = partial; no overlap or malformed/duplicate values = incorrect.
+- true_false: all statements correct = correct; some correct = partial; none correct or incomplete/malformed set = incorrect.
+- short_answer: normalized exact match against curated accepted_answers; do not use fuzzy semantic guessing.
+
+Execution status: these are added test specifications plus unit-test coverage. They have not yet been run in the live Preview browser/session.
