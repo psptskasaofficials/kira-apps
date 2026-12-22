@@ -252,9 +252,22 @@ test("sequence retry feedback follows the active question after dough is poured"
   assert.doesNotMatch(message, /^Belum tepat\./);
   assert.doesNotMatch(message, /Pertanyaan menanyakan kegiatan paling akhir/);
 });
-test("sequence retry feedback asks for the final event only when the prompt asks for it", () => {
+test("sequence retry feedback asks for the final event only when the prompt asks for it and leaves prefixing to the API", () => {
   const message = buildSequenceRetryFeedback("Apa kegiatan terakhir dalam cerita Nisa?");
   assert.match(message, /kegiatan paling akhir/);
+  assert.doesNotMatch(message, /^Belum tepat\\./);
+});
+
+test("sequence retry feedback generic after-event branch leaves prefixing to the API", () => {
+  const message = buildSequenceRetryFeedback("Apa yang terjadi setelah Nisa mencampur bahan?");
+  assert.match(message, /peristiwa setelah kejadian yang disebutkan/);
+  assert.doesNotMatch(message, /^Belum tepat\\./);
+});
+
+test("sequence retry feedback default branch leaves prefixing to the API", () => {
+  const message = buildSequenceRetryFeedback("Jelaskan urutan peristiwa dalam cerita.");
+  assert.match(message, /urutan peristiwa dan penanda waktu/);
+  assert.doesNotMatch(message, /^Belum tepat\\./);
 });
 
 test("partial feedback is specific to main-idea detail misconception", () => {
