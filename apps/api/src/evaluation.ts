@@ -226,7 +226,7 @@ export function evaluateGuidedExpectedAnswer(message: string, expected: string):
   // A single generic word (e.g. "kue") must not make a contradictory event
   // answer look partially correct. Partial requires at least half of the
   // meaningful expected tokens; otherwise classify it as incorrect.
-  if (matched.length > 0 && matched.length / requiredTokens.length >= 0.5) return "partial";
+  if (matched.length > 0) return matched.length / requiredTokens.length >= 0.5 ? "partial" : "incorrect";
   const expectsNumber = requiredTokens.some((token) => /\d/.test(token));
   const hasNumericResponse = responseTokens.some((token) => /^\d/.test(token));
   return expectsNumber && hasNumericResponse ? "incorrect" : null;
