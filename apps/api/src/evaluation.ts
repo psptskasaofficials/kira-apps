@@ -32,15 +32,17 @@ function isFractionComparison(subject = "", prompt = ""): boolean {
   );
 }
 
+function hasDenominatorMisconception(reason: string): boolean {
+  const r = normalize(reason);
+  return (
+    /(?:penyebut|angka bawah|angka [0-9]+) (?:yang )?lebih besar/.test(r) ||
+    /makin besar penyebut.*makin besar/.test(r)
+  );
+}
+
 function hasFractionReason(reason: string): boolean {
   const r = normalize(reason);
-  const misconception = [
-    /penyebut (yang )?lebih besar.*(pecahan|nilainya|berarti)/,
-    /angka (bawah|4|6|8) lebih besar.*(maka|jadi|berarti)/,
-    /(karena|soalnya) (angka )?(4|6|8) lebih besar/,
-    /makin besar penyebut.*makin besar/,
-  ];
-  if (misconception.some((pattern) => pattern.test(r))) return false;
+  if (hasDenominatorMisconception(reason)) return false;
 
   const explainsParts = /(potongan|bagian|dibagi|membagi|utuh|sama besar|ukuran)/.test(r);
   const explainsRelation = /(lebih kecil|lebih besar|lebih sedikit|lebih banyak|ukuran.*kecil|ukuran.*besar)/.test(r);
@@ -51,16 +53,15 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
   const selected = input.selectedOption.trim().toUpperCase();
   const correct = input.correctOption.trim().toUpperCase();
   const reason = input.reason.trim();
+  const fractionComparison = isFractionComparison(input.subject, input.prompt);
 
   if (!selected || !correct || selected !== correct) {
-    const normalizedReason = normalize(reason);
-    const denominatorMisconception =
-      /(penyebut|angka bawah)/.test(normalizedReason) &&
-      /(lebih besar|angka [0-9]+ lebih besar|makin besar)/.test(normalizedReason);
     return {
       answer_result: "incorrect",
       reasoning_quality: reason ? "weak" : "none",
-      misconception_tag: denominatorMisconception ? "denominator_bigger_means_bigger" : null,
+      misconception_tag: fractionComparison && hasDenominatorMisconception(reason)
+        ? "denominator_bigger_means_bigger"
+        : null,
       confidence_signal: "medium",
     };
   }
@@ -73,7 +74,7 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
     return { answer_result: "partial", reasoning_quality: reason ? "weak" : "none", misconception_tag: null, confidence_signal: "low" };
   }
 
-  if (isFractionComparison(input.subject, input.prompt)) {
+  if (fractionComparison) {
     const valid = hasFractionReason(reason);
     return {
       answer_result: valid ? "correct" : "partial",
