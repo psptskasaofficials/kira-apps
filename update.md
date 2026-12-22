@@ -647,3 +647,21 @@ Eight new practice activities were added (two per competency), bringing each of 
 - GitHub Actions KIRA foundation checks PR run #585 (ID `51056225145`) was observed queued at the time of this entry; no CI success is claimed yet.
 - UI deployment/browser QA for this code change is pending. RISK-1 remains **OPEN** until CI and Preview deployment are verified; this change improves deterministic composition coverage but does not manufacture direct UI evidence for branches with no safe configured route.
 - No merge to `main`, Production deployment, Cloudflare/Worker/database/configuration change, or infrastructure change was made.
+
+
+## KIRA Knowledge Intelligence & Independent Examiner blueprint — 2026-12-23
+
+- Added `docs/architecture/KIRA_KNOWLEDGE_INTELLIGENCE_INDEPENDENT_EXAMINER_V1.md` in commit `1d187c4e9088bb8194f886cb23fe12b56c042947`.
+- The blueprint separates three responsibilities: AI Tutor, Independent Examiner, and Admin Quality Gate.
+- It defines two testing tracks: Knowledge Test Center and Learner Experience Test using the same Belajar/Latihan components and learning path as the learner-facing experience.
+- It specifies deterministic checks, model-based examination, visible/hidden/regression test packs, per-dimension evidence and scores, critical-failure blockers, manual adjudication, versioning, and Admin-only publication approval.
+- Proposed storage is private Preview R2 for source/material/test/report objects and D1 for metadata, relationships, run summaries, version pointers, and audit history. These are design proposals only; no bucket, binding, schema, migration, or cloud resource was created.
+- Examiner provider/model remains undecided pending benchmark comparison against an adjudicated test set. The current Worker model constant was observed as `@cf/google/gemma-4-26b-a4b-it`; the inspected Worker environment interface exposed `AI` and optional `DB`, not an R2 binding.
+- Current feature branch HEAD before the blueprint commit was verified as `ec7cba2760b9dbddcb5821cc5532855743c965a3`; blueprint commit is now the branch tip. Production branch and Production infrastructure were not modified.
+
+### CI audit finding carried forward
+
+- CI push run #588, ID `51056736458`, for `ec7cba2` is **FAILURE**: Typecheck passed, API unit tests failed, and web build was skipped.
+- The failing table-driven sequence retry test in `apps/api/tests/evaluation.test.mjs` uses over-escaped regex literals (`/^Belum tepat\\\\. /` and matching count) while `buildSequenceRetryReply` returns the ordinary text `Belum tepat. `. The assertion should escape the period once in the regex literal. This appears to be a test assertion defect; it is not evidence that the helper duplicates the prefix.
+- The CI blocker has not yet been fixed or rerun. No green CI or Preview QA claim is made for the blueprint commit.
+- Next: fix the assertion on the feature branch, rerun full CI, then continue read-only inventory of D1/Wrangler Preview configuration before proposing any infrastructure mutation.
