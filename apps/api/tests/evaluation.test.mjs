@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
@@ -245,6 +245,16 @@ test("main idea open response: a whole-paragraph idea is not flagged as a detail
   assert.equal(evaluateMainIdeaOpenResponse("Ide pokoknya adalah kebiasaan Rina merapikan kamar."), null);
 });
 
+
+test("sequence retry feedback follows the active question after dough is poured", () => {
+  const message = buildSequenceRetryFeedback("Dalam cerita Nisa, kegiatan apa yang tertulis setelah adonan dituangkan ke cetakan?");
+  assert.match(message, /setelah adonan dituangkan ke cetakan/);
+  assert.doesNotMatch(message, /kegiatan paling akhir/);
+});
+test("sequence retry feedback asks for the final event only when the prompt asks for it", () => {
+  const message = buildSequenceRetryFeedback("Apa kegiatan terakhir dalam cerita Nisa?");
+  assert.match(message, /kegiatan paling akhir/);
+});
 
 test("partial feedback is specific to main-idea detail misconception", () => {
   const message = buildPartialFeedback({ competencyId: "bi_sd4_main_idea", misconceptionTag: "detail_as_main_idea" });
