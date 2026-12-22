@@ -233,6 +233,27 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   if (!competency) return json({ error: "Kompetensi sesi tidak ditemukan." }, 500, cors);
 
   const recentTurns = await getRecentTurns(env.DB, session.id, 10);
+  const practiceItemsForValidation: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
+  const learnStepsForValidation: any[] = ((competency as any).learn_flow?.steps) || [];
+  const learnCheckForValidation = learnStepsForValidation.find((step: any) => step.type === "check_understanding")?.activity;
+  const guidedStepForValidation = learnStepsForValidation.find((step: any) => step.type === "guided_question");
+  const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id) || null;
+  const legacyPracticeActivity = (((competency as any).practice_items) || []).find((item: any) => item.id === activity_id)?.activity || null;
+  const diagActivity = session.stage === "practice"
+    ? (activePracticeItem?.activity || legacyPracticeActivity || null)
+    : session.stage === "learn"
+      ? (learnCheckForValidation || null)
+      : (competency as any)?.diagnosis?.activity;
+  const childTurnsBeforeReply = recentTurns.filter((turn: any) => turn.role === "child").length;
+  const activeActivity = session.stage === "practice"
+    ? (activePracticeItem?.activity
+        ? { ...activePracticeItem.activity, activity_id: activePracticeItem.id, context: activePracticeItem.prompt || null }
+        : activePracticeItem?.prompt
+          ? { type: "free_response", activity_id: activePracticeItem.id, prompt: activePracticeItem.prompt }
+          : legacyPracticeActivity)
+    : session.stage === "learn" && childTurnsBeforeReply === 0 && guidedStepForValidation
+      ? { type: "guided_prompt", prompt: guidedStepForValidation.prompt }
+      : (session.stage === "learn" ? learnCheckForValidation : (competency as any)?.diagnosis?.activity);
   const evidence = await getEvidenceBySession(env.DB, session.id);
   const evidenceByIndicator: Record<string, any[]> = {};
   for (const ev of evidence) { (evidenceByIndicator[ev.indicator_id] ||= []).push(ev); }
@@ -244,7 +265,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   let modelText = "";
   try {
     const result = await env.AI.run(MODEL, {
-      messages: buildLearningMessages({ competency: competency as any, session, message, recentTurns, mastery, memory }),
+      messages: buildLearningMessages({ competency: competency as any, session, message, recentTurns, mastery, memory, activeActivity }),
       max_completion_tokens: 420,
       temperature: 0.4,
       chat_template_kwargs: { enable_thinking: false },
@@ -264,17 +285,6 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   }
   const enforced = enforceTutorResponse(candidate || {}, session.stage, message, (competency as any).title || "");
   // enrich evidence with rule-based extraction
-  const practiceItemsForValidation: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
-  const learnCheckForValidation = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "check_understanding")?.activity;
-  const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id)
-    || (((competency as any).practice_items) || []).find((item: any) => item.id === activity_id)
-    || null;
-  const legacyPracticeActivity = (((competency as any).practice_items) || []).find((item: any) => item.id === activity_id)?.activity || null;
-  const diagActivity = session.stage === "practice"
-    ? (activePracticeItem?.activity || legacyPracticeActivity || null)
-    : session.stage === "learn"
-      ? (learnCheckForValidation || null)
-      : (competency as any)?.diagnosis?.activity;
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
   let transfer = validateTransferActivity(competency as any, activity_id, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
@@ -486,6 +496,20 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     finalOut.reply_text = (finalOut.reply_text && finalOut.reply_text.includes('?'))
       ? finalOut.reply_text
       : ("Sekarang masuk mode Latihan. " + ((nextActivity as any).prompt || "Coba soal ini ya."));
+  }
+
+  // The visible activity may advance after this answer. Never leave feedback that asks
+  // about the previous item beside a different question in the UI.
+  const nextActivityPrompt = String(nextActivity?.prompt || nextActivity?.context || "").trim();
+  const activityChanged = !!nextActivity && (!activity_id || nextActivity.activity_id !== activity_id);
+  if (activityChanged && nextActivityPrompt) {
+    const answerResult = finalOut.evidence_signal?.answer_result;
+    const transitionAck = answerResult === "correct"
+      ? "Terima kasih, jawabanmu sudah sesuai. Kita lanjut ke soal berikutnya."
+      : answerResult === "partial"
+        ? "Terima kasih sudah mencoba. Sekarang kita perhatikan soal berikutnya dengan saksama."
+        : "Terima kasih sudah mencoba. Kita lanjutkan langkah demi langkah.";
+    finalOut.reply_text = `${transitionAck} ${nextActivityPrompt}`;
   }
 
   return json({
