@@ -603,3 +603,18 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Source inspection confirms `buildSequenceRetryFeedback()` returns unprefixed bodies for after-dough, final-event, generic-after, and default branches; the API callsite owns the single prefix. Unit tests cover the no-prefix contract for all four branches.
 - Do not invent an endpoint or alter data/configuration to force a UI path. If a safe existing sequence activity can be shown to enter the helper's final-event, generic-after, or default branch, run a focused read-only Preview retest. Otherwise retain the CI-covered branches as unit-tested and the UI coverage as a documented limitation.
 - No merge to `main`, Production deployment, Cloudflare/Worker/database change, or infrastructure change is authorized by this QA result.
+
+
+## RISK-1 final read-only QA follow-up — 2026-12-22
+
+- User supplied a focused final read-only QA summary for Preview `https://d3203eb8.kira-web-bd2.pages.dev`, deployment commit `eef118d`.
+- Deployment history confirms the required commits `8c3cb0b`, `329ff6e`, `7a1c72c`, `00bbd58`, and `eef118d`; KIRA foundation checks were reported SUCCESS.
+- Source audit reconfirmed the contract: `buildSequenceRetryFeedback()` returns the unprefixed feedback body, and the `index.ts` callsite adds the single `Belum tepat.` prefix for `sequence_reversal`.
+- RISK1-01 after-dough: **PASS — direct helper path observed**. Input `kue siap disajikan` received one prefix, active-prompt-specific guidance, no final-event crossover, and no answer leak.
+- RISK1-02 final-event: **PASS for UI behavior only**; the observed response came from the MCQ/other hint path, not the helper's final-event branch.
+- RISK1-03 generic after-event: **PASS for UI behavior only**; observed response came from another hint path, not the helper's generic-after branch.
+- RISK1-04 default branch: **NOT TESTED in UI**; no safe deterministic existing scenario was identified. The four helper branches remain covered by CI/unit tests.
+- Regression sanity reported PASS for BL-BI-04, BL-BI-01/03, P0-05, BUG-01, and Latihan wrong-answer/transition behavior. No duplicate prefix, context swap, or answer leak was observed in tested scenarios.
+- Decision: **PASS WITH LIMITATIONS — RISK-1 remains OPEN**, not CLOSED. Only the after-dough branch has direct UI evidence through the helper; final-event and generic-after UI evidence came from other paths, and default was not exercised.
+- Do not invent endpoints or mutate data/configuration to force branch coverage. Keep the limitation explicit and seek a safe existing UI path only if one becomes available.
+- QA was read-only. No source, `main`, Production, Cloudflare, Worker, or database changes were made.
