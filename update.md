@@ -368,3 +368,13 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Pull-request workflow run 50961246610 for API commit e8242e8858eb79c9f12f8604eb45077e59775028 has now completed **PASS**.
 - Both push run 50961253859 and pull-request run 50961246610 passed dependency install, Typecheck, API unit tests, and Web build for the implementation commit.
 - The later documentation-only updates are tracked separately; this does not replace the required browser regression on the newly generated Preview deployment.
+
+
+## QA checkpoint and timeout/transition follow-up — 2026-12-22
+
+- User verified Preview deployment `4b1de397.kira-web-bd2.pages.dev` at commit `a86ba18`, including `e8242e8` and `2f98a34`.
+- P0 fractions and place-value evaluation passed on retry; wrong fraction answer was rejected; Bilangan advanced without repeating 4.271. Belajar transition copy remained unclear.
+- Two intermittent AI timeouts occurred; the “lebih kecil” session-sync scenario was blocked. Main idea/event sequence and matching/true-false/multi-select remained untested; short answer passed as observed.
+- Overall QA remains FAIL. No changes were made during the user's QA round.
+- Follow-up Preview implementation: bound the learning AI wait to 18 seconds and use the existing deterministic fallback when AI exceeds the limit; make final Belajar completion explicit in the API and UI; add timeout-helper tests.
+- Browser QA after the new Preview build remains mandatory. No merge, Production deployment, Cloudflare configuration, Worker binding, or database change is authorized by this implementation step.
