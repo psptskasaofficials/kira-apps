@@ -367,7 +367,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         requiresReason: diagActivity.ask_reason === true && !evidenceRequired,
         reasonRubric: diagActivity.reason_rubric || activePracticeItem?.rubric?.reason_rubric || [],
         subject: session.subject,
-        prompt: String(diagActivity.prompt || activePracticeItem?.prompt || ""),
+        prompt: [diagActivity.prompt, diagActivity.context, ...(diagActivity.options || []).map((option: any) => option.label)].filter(Boolean).join(" ") || String(activePracticeItem?.prompt || ""),
       });
       evidenceSignal.answer_result = evaluated.answer_result;
       evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
@@ -548,15 +548,23 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const diagAct: any = (competency as any).diagnosis;
   if ((session.stage as any) === 'learn' || (session.stage as any) === 'diagnose') {
     const check = (learnFlow?.steps || []).find((s:any)=>s.type==='check_understanding');
+    const checkId = check?.id || "learn_check";
     const guidedIsActive = activeActivity?.type === "guided_prompt";
-    if (guidedIsActive && evidenceSignal.answer_result === "correct" && check?.activity) {
-      nextActivity = { ...check.activity, activity_id: check.id || "learn_check" };
+    const checkWasAnsweredCorrectly = activeActivity?.activity_id === checkId && evidenceSignal.answer_result === "correct";
+    if (checkWasAnsweredCorrectly) {
+      // A correct final understanding check completes the Belajar flow.
+      // Do not return the same check activity, which caused an endless repeat loop.
+      await env.DB.prepare(`UPDATE learning_sessions SET stage='progress' WHERE id=?1`).bind(session.id).run();
+      (session as any).stage = "progress";
+      nextActivity = null;
+    } else if (guidedIsActive && evidenceSignal.answer_result === "correct" && check?.activity) {
+      nextActivity = { ...check.activity, activity_id: checkId };
     } else if (activeActivity?.activity_id) {
       // Keep the exact active learning prompt visible until its answer is correct.
       // This also prevents the UI from clearing the question after a partial response.
       nextActivity = activeActivity;
     } else if (check?.activity) {
-      nextActivity = { ...check.activity, activity_id: check.id || "learn_check" };
+      nextActivity = { ...check.activity, activity_id: checkId };
     }
   } else if ((session.stage as any) === 'practice') {
     if (prevStage !== 'practice') {
