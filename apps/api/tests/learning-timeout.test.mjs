@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { withTimeout } from "../src/learning.ts";
+import { withTimeout } from "../src/timeout.ts";
 
 test("withTimeout returns an operation that completes within the limit", async () => {
   const value = await withTimeout(Promise.resolve("ok"), 100);
