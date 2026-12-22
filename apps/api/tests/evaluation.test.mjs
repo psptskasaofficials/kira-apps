@@ -98,6 +98,7 @@ test("multiple select: exact set is correct and partial overlap is partial", () 
 });
 test("multiple select: duplicate and malformed values are rejected", () => {
   assert.equal(evaluateMultipleSelect(["A", "A"], ["A", "C"]).answer_result, "incorrect");
+  assert.equal(evaluateMultipleSelect(["a", "A"], ["A", "C"]).answer_result, "incorrect");
   assert.equal(evaluateMultipleSelect("A", ["A", "C"]).answer_result, "incorrect");
 });
 test("true false: all statements, partial, and malformed sets are distinguished", () => {
@@ -109,6 +110,7 @@ test("true false: all statements, partial, and malformed sets are distinguished"
 });
 test("short answer: accepted variants are normalized but unrelated answers fail", () => {
   assert.equal(evaluateShortAnswer("  IDE POKOK ", ["ide pokok", "gagasan utama"]).answer_result, "correct");
+  assert.equal(evaluateShortAnswer("  GAGASÁN   UTAMA! ", ["gagasan utama"]).answer_result, "correct");
   assert.equal(evaluateShortAnswer("kalimat contoh", ["ide pokok", "gagasan utama"]).answer_result, "incorrect");
   assert.equal(evaluateShortAnswer("", ["ide pokok"]).answer_result, "incorrect");
 });
