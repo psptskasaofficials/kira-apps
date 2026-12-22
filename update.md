@@ -192,3 +192,15 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Browser-based Preview verification remains pending.
 - The new short-answer evaluator uses normalized exact accepted-answer matching, not fuzzy semantic grading. Open-ended reasoning and constructed-response rubrics remain future work.
 - No changes were made to main, Production, Cloudflare configuration, Workers, or databases.
+
+
+## CI verification — TKA-style activity formats — 2026-12-22
+
+- A first CI attempt exposed a missing closing parenthesis in the API request parsing block. This was corrected in commit 6f690b4d216bff408d8e337d8358b94769c61e4e.
+- Workflow run: 50952319428, for commit 6f690b4d216bff408d8e337d8358b94769c61e4e.
+- Final result: PASS.
+- Typecheck: PASS.
+- API unit tests: PASS.
+- Web build: PASS.
+- This CI run verifies the code through the API syntax correction. It does not verify browser/Preview session behavior against the live Worker or database.
+- Preview branch only. No Production deployment or infrastructure/database change.
