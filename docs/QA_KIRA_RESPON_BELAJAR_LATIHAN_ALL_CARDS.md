@@ -204,3 +204,12 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - CI run 50967871185 for the corrected source commit is queued at the time of this note. Do not mark it green until Typecheck, API tests, and Web build finish.
 - The earlier test commit CI run 50967786227 failed because of the uncovered phrase above; it is recorded as a real failure, not hidden.
 - Browser QA has not yet been performed against a deployment containing this evaluator correction. BUG-01 remains open pending green CI and browser verification.
+
+
+### CI correction — evaluator unit-fraction reasoning — 2026-12-22
+
+- Correction: workflow run `50967871185` for source commit `7f2ba8a103a83d2afa032fbf9130914d73ec8e7e` has completed **PASS** (not queued).
+- Verified job `verify`: dependency installation, Typecheck, API unit tests, and Web build all completed successfully.
+- The preceding run `50967786227` remains recorded as a genuine failed regression attempt; its uncovered phrase was addressed in `7f2ba8a`.
+- This confirms CI only. The new evaluator behavior has not yet been verified in the browser on the corresponding Preview deployment. BUG-01 remains open and overall QA remains **FAIL** until the `1/4` + complete part-whole reasoning case advances without looping.
+- No changes to `main`, Production, Cloudflare configuration, Workers, or database. Merge remains blocked pending browser QA.
