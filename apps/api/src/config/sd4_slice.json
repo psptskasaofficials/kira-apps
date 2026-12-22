@@ -1541,7 +1541,16 @@
                 "B": "tens_hundreds_confusion"
               },
               "indicator_id": "I2",
-              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+              "context": "Perhatikan bilangan 4.271. Angka 2 berada pada tempat ratusan. Tentukan nilai angka 2 berdasarkan posisinya.",
+              "reason_rubric": [
+                [
+                  "ratusan",
+                  "tempat ratusan",
+                  "nilai tempat",
+                  "posisi angka"
+                ]
+              ]
             }
           }
         ]
