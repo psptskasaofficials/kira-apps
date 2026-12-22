@@ -204,3 +204,32 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Web build: PASS.
 - This CI run verifies the code through the API syntax correction. It does not verify browser/Preview session behavior against the live Worker or database.
 - Preview branch only. No Production deployment or infrastructure/database change.
+
+## Checkpoint refinement — answer normalization — 2026-12-22
+
+### Audit findings
+
+- Re-read the current Preview branch configuration: all four SD Kelas 4 competencies contain six configured practice items each (24 total), including the new multi-select, true/false, and short-answer formats.
+- Re-read the API and UI activity flow. The API selects the active practice item by activity_id, exposes its configured activity, and routes structured answers to deterministic evaluators. The UI renders the new multi-select and true/false controls and submits short answers through the text field.
+- Found an edge case in short-answer normalization: its local normalizer used over-escaped regular-expression patterns, so accent and repeated-whitespace normalization was not reliably applied.
+- Found a multi-select edge case where duplicate IDs differing only by letter case could evade the initial duplicate check.
+
+### Fixes committed to Preview
+
+- bdaafae1fd283281c791b86b5062759a35b1e669 — reuse the shared normalization helper for short answers and reject duplicate multi-select IDs after case normalization.
+- 4cf7e901ed11977a0644e5f28198ce61cf39f15c — add regression tests for accented text, repeated whitespace, punctuation, and case-insensitive duplicate options.
+
+### Verification
+
+- GitHub Actions run 50953879294 for HEAD 4cf7e901ed11977a0644e5f28198ce61cf39f15c: **PASS**.
+- Typecheck: PASS.
+- API unit tests: PASS.
+- Web build: PASS.
+- The same commit also has a successful push-triggered run 50953875218.
+- The open PR remains a draft. Browser-based Preview QA is still not verified: the connected browser tab read returned an RPC unavailable error, and direct web access to the Preview URL was unavailable. Do not treat browser/session scenarios as passed.
+
+### Release gate
+
+- Source audit and CI are green for the current Preview HEAD.
+- Do not merge this checkpoint yet: end-to-end browser verification of Belajar/Latihan activity rendering, answer submission, feedback, retry/advance behavior, and UI/API synchronization remains outstanding.
+- No changes to main, Production, Cloudflare configuration, Workers, or databases.
