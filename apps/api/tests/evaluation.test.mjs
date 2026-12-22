@@ -220,3 +220,29 @@ test("text evidence requirement never softens an incorrect answer", () => {
   assert.equal(applyTextEvidenceRequirement("incorrect", true, false), "incorrect");
   assert.equal(applyTextEvidenceRequirement("incorrect", true, true), "incorrect");
 });
+
+
+test("guided expected answer: one generic overlapping word does not soften a wrong event", () => {
+  assert.equal(evaluateGuidedExpectedAnswer("Kue siap disajikan", "Kue dipanggang oleh orang dewasa"), "incorrect");
+  assert.equal(evaluateGuidedExpectedAnswer("Kue dipanggang", "Kue dipanggang oleh orang dewasa"), "partial");
+});
+
+import { evaluateMainIdeaOpenResponse } from "../src/evaluation.ts";
+
+test("main idea open response: a single paragraph detail is incorrect, not partial", () => {
+  assert.deepEqual(evaluateMainIdeaOpenResponse("Rina menyapu kamar setiap pagi."), {
+    answer_result: "incorrect",
+    misconception_tag: "detail_as_main_idea",
+  });
+});
+
+test("main idea open response: a character trait guess is incorrect, not partial", () => {
+  assert.deepEqual(evaluateMainIdeaOpenResponse("Siti rajin."), {
+    answer_result: "incorrect",
+    misconception_tag: "trait_guess_instead_of_main_idea",
+  });
+});
+
+test("main idea open response: a whole-paragraph idea is not flagged as a detail", () => {
+  assert.equal(evaluateMainIdeaOpenResponse("Ide pokoknya adalah kebiasaan Rina merapikan kamar."), null);
+});
