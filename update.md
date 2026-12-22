@@ -396,3 +396,15 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Dependency install, Typecheck, API unit tests, and Web build all passed.
 - Browser QA against the latest Preview deployment remains outstanding; CI does not verify the live AI timeout fallback or session progression.
 - No merge, Production deployment, Cloudflare settings, Worker bindings, or database changes.
+
+
+## QA checkpoint and BUG-01 evaluator follow-up — 2026-12-22
+
+- User verified Preview deployment d941635a.kira-web-bd2.pages.dev at commit f6b2a77; required timeout and Belajar transition commits are present.
+- Timeout and answer submission passed 7+ submissions (15–30s observed), with no lost answers or context changes. Belajar completion card and summary action passed.
+- Bilangan 4.271=200, fraction comparison, incorrect fraction response, event-sequence incorrect classification, and observed short-answer cases passed.
+- P0 BUG-01 remains: the correct 1/4 fill-in answer with sound part-whole reasoning is scored partial and loops. The “lebih kecil” sync scenario remains blocked by that loop; other untested formats and viewports remain open.
+- Root cause in apps/api/src/evaluation.ts: fraction reasoning required comparative terms, so a valid definition such as “satu kue dibagi 4 bagian sama besar, satu potong bernilai 1/4” lacked the required comparison token and was incorrectly downgraded.
+- Preview-only fix commits: f61b317188fbca4fd4f1cb2df68673d20defc144 adds unit-fraction part-whole reasoning patterns; aa9f3304a1958a708f334c71c8839bb3f9309212 adds regression tests for valid definitions and tautological answers.
+- CI and browser QA for these commits remain outstanding. Overall QA remains FAIL.
+- No Production, main, Cloudflare, Worker, or database changes.
