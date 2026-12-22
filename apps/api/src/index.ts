@@ -507,15 +507,15 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const diagAct: any = (competency as any).diagnosis;
   if ((session.stage as any) === 'learn' || (session.stage as any) === 'diagnose') {
     const check = (learnFlow?.steps || []).find((s:any)=>s.type==='check_understanding');
-    if (childTurnsCount === 0 && evidenceSignal.answer_result === "correct") {
-      nextActivity = check?.activity
-        ? { ...check.activity, activity_id: check.id || "learn_check" }
-        : (diagAct?.follow_up_prompts?.[0]?.activity
-            ? { ...diagAct.follow_up_prompts[0].activity, activity_id: diagAct.follow_up_prompts[0].id || "learn_follow_up" }
-            : nextActivity);
-    } else if (childTurnsCount === 0 && activeActivity?.activity_id) {
-      // Keep the guided prompt active until the learner has supplied the requested evidence.
+    const guidedIsActive = activeActivity?.type === "guided_prompt";
+    if (guidedIsActive && evidenceSignal.answer_result === "correct" && check?.activity) {
+      nextActivity = { ...check.activity, activity_id: check.id || "learn_check" };
+    } else if (activeActivity?.activity_id) {
+      // Keep the exact active learning prompt visible until its answer is correct.
+      // This also prevents the UI from clearing the question after a partial response.
       nextActivity = activeActivity;
+    } else if (check?.activity) {
+      nextActivity = { ...check.activity, activity_id: check.id || "learn_check" };
     }
   } else if ((session.stage as any) === 'practice') {
     if (prevStage !== 'practice') {
