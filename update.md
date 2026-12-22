@@ -488,3 +488,43 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Latest source commit: `0568a3f6950a49e5261ffbc5a6eab4ffedfbaa04`.
 - GitHub Actions `KIRA foundation checks`, run #549, completed **SUCCESS** for commit `0568a3f6950a49e5261ffbc5a6eab4ffedfbaa04`: dependency install, TypeScript typecheck, API unit tests, and web build all passed.
 - CI is now verified green for the latest source commit. Preview deployment verification and browser QA of BL-BI-04 remain pending; BP-01 and other outstanding QA gaps remain open. Do not merge to main or deploy Production based on CI alone.
+
+## QA follow-up — BL-BI-04 context feedback — 2026-12-22
+
+### Verified Preview deployment
+
+- Preview URL: https://9326a344.kira-web-bd2.pages.dev
+- Cloudflare Pages project: `kira-web`; branch: `feat/kira-response-playground`.
+- Deployment commit / branch HEAD reported by QA: `bcab5280d3b3da0827c2594a2381e1232e804b09`.
+- Required source fix `0568a3f6950a49e5261ffbc5a6eab4ffedfbaa04` is included in the deployment history (deployment identifier reported: `ea353f9e`).
+- GitHub Actions `KIRA foundation checks`: run #551 for `bcab528` **SUCCESS**; run #549 for `0568a3f` **SUCCESS**.
+
+### BL-BI-04 retest — PASS WITH LIMITATIONS
+
+- Fresh Belajar session, Urutan Peristiwa (Nisa): prompt asked which event appears after the dough is poured into the mold. Input `kue siap disajikan` was classified incorrect.
+- Feedback explicitly referred to the event after the dough was poured into the mold, asked the learner to find the immediately following sentence, and did not incorrectly refer to the last event.
+- Control prompt explicitly asked for the last activity. A first-event answer was rejected with feedback correctly distinguishing the last event from the first.
+- Main BL-BI-04 defect is therefore fixed in the tested flow. Minor P2 defect: the phrase “Belum tepat” appeared twice in one response.
+
+### BI regression and additional findings
+
+- BL-BI-01 detail-as-main-idea: **PASS**; feedback distinguished a detail from the whole-paragraph main idea.
+- BL-BI-03 unsupported “Siti rajin” trait inference: **PASS**; feedback requested textual support and rejected the unsupported trait.
+- Correct answer plus textual evidence: **PASS (history)**, based on previously recorded QA evidence.
+- P0-05 place-value wrong answer 20 for 4.271: **PASS WITH LIMITATIONS**; feedback used the active context and no longer referred to 2.735, but remained generic.
+
+### Outstanding coverage / blockers
+
+- BP-01 SD4–6 vs SMP7–9 language adaptation: **BLOCKED**; no safe grade-specific Preview accounts or read-safe grade switch were available.
+- P0-02 complete answer/reason combinations: **NOT TESTED** in this round.
+- Matching, true/false, multi-select, short-answer variations and full Latihan completion: **NOT TESTED** in this round.
+- Reload/slow-response/409 synchronization: **NOT TESTED / BLOCKED**.
+- Explicit desktop/tablet/mobile responsive viewport checks: **BLOCKED** because viewport control was unavailable.
+- Remaining P2 learning-experience checks: **NOT TESTED**.
+
+### Decision and release gate
+
+- BL-BI-04 context-feedback fix: **PASS WITH LIMITATIONS**.
+- Full Belajar/Latihan QA: **NOT PASSED / INCOMPLETE**. This result must not be promoted to an overall QA PASS.
+- Keep merge to `main` on hold until the remaining release-critical scenarios have safe test access and browser evidence. Do not change Production, Cloudflare configuration, Workers, or databases without explicit approval.
+- QA was read-only; no source, configuration, database, or infrastructure changes were made during this round.
