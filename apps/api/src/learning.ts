@@ -405,8 +405,9 @@ export function decideNextStage(current: Stage, evidence: any, childTurns: numbe
   const uncertain = /\b(gak|ga|nggak|tidak tahu|tidak tau|belum|bingung|ragu|gatau|gak paham|ga paham|nggak paham|tidak paham|ngerti ga|ngerti gak|sulit|susah)\b/i.test(msg) || msg.trim().length < 6;
   if (current === 'diagnose') return childTurns >= 1 ? 'learn' : 'diagnose';
   if (current === 'learn') {
-    if (uncertain) return 'learn';
-    return ((ar === 'correct' || ar === 'partial') && !mis && childTurns >= 1) ? 'practice' : 'learn';
+    // Belajar remains Belajar. Latihan is a separately selected session mode;
+    // a successful guided response must not silently switch the learner's UI.
+    return 'learn';
   }
   if (current === 'practice') {
     if (ar === 'correct' && !mis) return hasMorePractice ? 'practice' : 'progress';
