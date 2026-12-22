@@ -249,7 +249,7 @@ test("main idea open response: a whole-paragraph idea is not flagged as a detail
 test("sequence retry feedback follows the active question after dough is poured", () => {
   const message = buildSequenceRetryFeedback("Dalam cerita Nisa, kegiatan apa yang tertulis setelah adonan dituangkan ke cetakan?");
   assert.match(message, /setelah adonan dituangkan ke cetakan/);
-  assert.doesNotMatch(message, /^Belum tepat\\./);
+  assert.doesNotMatch(message, /^Belum tepat\./);
   assert.doesNotMatch(message, /Pertanyaan menanyakan kegiatan paling akhir/);
 });
 test("sequence retry feedback asks for the final event only when the prompt asks for it", () => {
