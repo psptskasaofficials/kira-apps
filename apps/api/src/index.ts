@@ -1,4 +1,4 @@
-import { evaluateChoiceReason } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
@@ -377,24 +377,11 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     }
   } else if (matching_answer && diagActivity?.correct_pairs) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
-    const correctPairs = diagActivity.correct_pairs as Record<string,string>;
-    const keys = Object.keys(correctPairs);
-    const correctCount = keys.filter(k => String((matching_answer as any)[k]||'').toUpperCase() === String(correctPairs[k]).toUpperCase()).length;
-    if (correctCount === keys.length) {
-      evidenceSignal.answer_result = "correct";
-      evidenceSignal.reasoning_quality = "adequate";
-      evidenceSignal.evidence_quality = "adequate";
-      evidenceSignal.misconception_tag = null;
-    } else if (correctCount > 0) {
-      evidenceSignal.answer_result = "partial";
-      evidenceSignal.reasoning_quality = "weak";
-      evidenceSignal.evidence_quality = "weak";
-      evidenceSignal.misconception_tag = null;
-    } else {
-      evidenceSignal.answer_result = "incorrect";
-      evidenceSignal.reasoning_quality = "none";
-      evidenceSignal.evidence_quality = "none";
-    }
+    const evaluated = evaluateMatchingPairs(matching_answer, diagActivity.correct_pairs as Record<string,string>);
+    evidenceSignal.answer_result = evaluated.answer_result;
+    evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
+    evidenceSignal.evidence_quality = evaluated.evidence_quality;
+    evidenceSignal.misconception_tag = evaluated.misconception_tag;
   }
   // Transfer items use their configured answer key plus the configured reasoning/evidence requirements.
   // Do not rely on subject-specific phrase checks that can reject valid items or accept unrelated ones.
