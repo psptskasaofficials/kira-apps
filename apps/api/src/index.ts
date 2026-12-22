@@ -228,7 +228,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         ? `Pilihan saya: ${selected_option}${reason ? `. Alasan: ${reason}` : ""}${rawMessage ? `. Catatan: ${rawMessage}` : ""}`
         : (matching_answer
           ? `Jawaban jodohkan: ${Object.entries(matching_answer).map(([k,v])=>`${k}-${v}`).join(', ')}${reason ? `. Alasan: ${reason}` : ''}${rawMessage ? `. Catatan: ${rawMessage}` : ''}`
-          : rawMessage)));
+          : rawMessage))));
   const activity_id = typeof body?.activity_id === "string" ? body.activity_id.trim() : undefined;
   if (!child_id) return json({ error: "child_id wajib." }, 400, cors);
   if (!session_token) return json({ error: "session_token wajib." }, 400, cors);
