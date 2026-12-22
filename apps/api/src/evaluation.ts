@@ -108,6 +108,12 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
   };
 }
 
+export function applyTextEvidenceRequirement(result: AnswerResult, required: boolean, provided: boolean): AnswerResult {
+  // Evidence is an additional gate: it may downgrade a correct response,
+  // but it must never upgrade or soften an incorrect answer.
+  return required && !provided && result === "correct" ? "partial" : result;
+}
+
 export interface MatchingEvaluation {
   answer_result: AnswerResult;
   reasoning_quality: ReasoningQuality;
