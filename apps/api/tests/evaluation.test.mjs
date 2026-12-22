@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
@@ -286,4 +286,32 @@ test("partial feedback for fractions targets the concept, not generic evidence",
 test("partial feedback fallback remains a single focused question", () => {
   const message = buildPartialFeedback({ competencyId: "unknown" });
   assert.equal((message.match(/\?/g) || []).length, 1);
+});
+
+
+test("sequence retry reply composes exactly one prefix for every helper branch", () => {
+  const cases = [
+    {
+      prompt: "Dalam cerita Nisa, kegiatan apa yang tertulis setelah adonan dituangkan ke cetakan?",
+      expected: /setelah adonan dituangkan ke cetakan/,
+    },
+    {
+      prompt: "Apa kegiatan terakhir dalam cerita Nisa?",
+      expected: /kegiatan paling akhir/,
+    },
+    {
+      prompt: "Apa yang terjadi setelah Nisa mencampur bahan?",
+      expected: /peristiwa setelah kejadian yang disebutkan/,
+    },
+    {
+      prompt: "Jelaskan urutan peristiwa dalam cerita.",
+      expected: /urutan peristiwa dan penanda waktu/,
+    },
+  ];
+  for (const item of cases) {
+    const reply = buildSequenceRetryReply(item.prompt);
+    assert.match(reply, /^Belum tepat\\. /);
+    assert.equal((reply.match(/Belum tepat\\./g) || []).length, 1);
+    assert.match(reply, item.expected);
+  }
 });
