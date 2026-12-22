@@ -127,3 +127,9 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - CI runs 50961253859 dan 50961246610 masih berjalan saat catatan ini ditulis. Browser QA terhadap build baru belum dilakukan.
 - BUG-02/03/04/05 dan format matching/TF/multi-select tetap terbuka sampai regression browser membuktikan lulus.
 - Tidak ada perubahan pada main, Production, Cloudflare configuration, Workers, atau database.
+
+### CI result for the Preview fixes
+
+- Push workflow run 50961253859 for API commit e8242e8858eb79c9f12f8604eb45077e59775028 completed **PASS**. Dependency install, Typecheck, API unit tests, and Web build all passed.
+- Pull-request workflow run 50961246610 for the same API commit was still in progress at this update. Its result remains pending.
+- This is CI/source verification only. The fix is not yet browser-verified; no merge or Production action is authorized by this status.
