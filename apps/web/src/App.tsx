@@ -326,9 +326,9 @@ export default function App() {
 
           <div className="section-heading"><div><p className="eyebrow">MULAI DARI SINI</p><h2>Apa yang ingin kamu pelajari?</h2></div></div>
           <div className="learning-grid">
-            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon blue"><BookOpen /></span><strong>Belajar</strong><span>Pahami konsep sedikit demi sedikit melalui kegiatan belajar.</span><span className="card-link">Jelajahi materi →</span></button>
-            <button className="learning-card" onClick={() => setActive("Latihan")}><span className="card-icon yellow"><Brain /></span><strong>Latihan</strong><span>Coba strategi dan latih pemahamanmu dengan berbagai soal.</span><span className="card-link">Mulai latihan →</span></button>
-            <button className="learning-card" onClick={() => setActive("Perkembangan")}><span className="card-icon lavender"><ChartNoAxesColumnIncreasing /></span><strong>Perkembangan</strong><span>Lihat hal yang sudah kamu kuasai dan yang sedang berkembang.</span><span className="card-link">Lihat perkembangan →</span></button>
+            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-heading"><span className="card-icon blue"><BookOpen /></span><strong>Belajar</strong></span><span>Pahami konsep sedikit demi sedikit melalui kegiatan belajar.</span><span className="card-link">Jelajahi materi →</span></button>
+            <button className="learning-card" onClick={() => setActive("Latihan")}><span className="card-heading"><span className="card-icon yellow"><Brain /></span><strong>Latihan</strong></span><span>Coba strategi dan latih pemahamanmu dengan berbagai soal.</span><span className="card-link">Mulai latihan →</span></button>
+            <button className="learning-card" onClick={() => setActive("Perkembangan")}><span className="card-heading"><span className="card-icon lavender"><ChartNoAxesColumnIncreasing /></span><strong>Perkembangan</strong></span><span>Lihat hal yang sudah kamu kuasai dan yang sedang berkembang.</span><span className="card-link">Lihat perkembangan →</span></button>
           </div>
 
           <div className="gentle-tip"><span className="tip-star">✦</span><div><strong>Ingat, kamu boleh belajar dengan ritmemu sendiri.</strong><p>Kalau ada yang terasa sulit, kita bisa mencoba cara lain bersama.</p></div></div>
