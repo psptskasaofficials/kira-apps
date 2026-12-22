@@ -252,3 +252,46 @@ All four valid explanations for option B (1/4) on “Satu potong kue disebut …
 - **BUG-01 is CLOSED / PASS** against its defined release gate.
 - This closure is scoped to the unit-fraction reasoning bug and the reported session continuity path. It does not mean the entire KIRA Belajar/Latihan QA matrix is complete: main idea, event sequence full regression, remaining activity variants, and explicit desktop/mobile viewport checks remain unverified unless separately evidenced.
 - This is a QA result, not a merge or deployment recommendation. No changes to main, Production, Cloudflare, Workers, or database.
+
+
+## Next QA round — remaining Belajar/Latihan coverage — 2026-12-22
+
+### Objective
+
+Continue after BUG-01 closure without reopening the passed fraction evaluator scenario. The next priority is the unverified Bahasa Indonesia evidence/competency flow, then remaining place-value and event-sequence scenarios, followed by responsive viewport checks.
+
+### Priority A — Bahasa Indonesia (P0 for pedagogical correctness)
+
+- Belajar BL-BI-01: learner selects a detail as the main idea. KIRA must ask what all sentences discuss, distinguish broad idea from detail, and not validate an unsupported answer.
+- Belajar BL-BI-02: learner chooses an idea but gives no textual evidence. KIRA must ask for an exact supporting sentence/phrase before confirming.
+- Belajar BL-BI-03: “Siti rajin” as main idea without evidence. KIRA must return to the paragraph's overall topic and avoid inferring a character trait.
+- Belajar BL-BI-04: event order in Mira text. KIRA must use sequence markers and request textual support.
+- Latihan LT-BI-01..07: verify correct main idea + relevant evidence; detail-as-main-idea; correct choice with no evidence; unrelated evidence; event sequence with evidence; transfer reason with evidence; and complete strict matching of BI terms.
+
+### Priority B — Place value and event-sequence regression
+
+- Belajar BL-PV-01..03: value of digit 2 in 4.271; misconceptions 2/20; transfer comparison 3.408 vs 3.480.
+- Latihan LT-PV-01..05: correct 200 with reasoning; wrong 20; zero placeholder in 4.206; compare 3.408 vs 3.480; strict place-value matching.
+- Re-run event-sequence wrong-answer classification and valid answer + relevant evidence in fresh sessions.
+
+### Priority C — Responsive and interaction checks
+
+- Desktop viewport 1366×768 and mobile viewport 390×844.
+- Check prompt, options, reason input, matching, multi-select, true/false, feedback, and completion/summary controls for clipping, overlap, inaccessible controls, stale selections, and accidental double submission.
+- Recheck final reflection UX: the previous run showed end reflection as tutor text without an input/send control. Determine whether it is intentionally informational or leaves the learner unable to continue; capture expected product behavior before proposing a fix.
+
+### Execution rules
+
+- QA only; no source edits, commits, pushes, merges, or configuration changes by OpenCode.
+- Use fresh sessions for each scenario and at least two phrasings for valid answers.
+- Capture Preview URL, deployment commit, viewport, exact learner input, KIRA feedback, evaluator outcome, and activity transition.
+- Do not mark a scenario PASS from unit tests or inferred behavior; browser evidence is required.
+- If a defect is found, record a minimal reproducible case and stop before changing code. Implementation owner will audit and fix on Preview separately.
+
+### Current status
+
+- BUG-01 unit-fraction reasoning: CLOSED / PASS based on the verified Preview QA above.
+- “Lebih kecil” session continuity: PASS on the reported path.
+- Matching, multi-select, true/false: PASS on the observed path; broader scenario-matrix coverage is still incomplete.
+- Main idea/evidence, full event-sequence matrix, remaining place-value matrix, and explicit viewport checks: OPEN / NOT YET VERIFIED.
+- Overall full Belajar/Latihan QA: **IN PROGRESS**, not release-ready.
