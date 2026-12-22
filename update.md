@@ -362,3 +362,9 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Push workflow run 50961253859 for API commit e8242e8858eb79c9f12f8604eb45077e59775028 completed **PASS**. Dependency install, Typecheck, API unit tests, and Web build all passed.
 - Pull-request workflow run 50961246610 for the same API commit was still in progress at this update. Its result remains pending.
 - This is CI/source verification only. The fix is not yet browser-verified; no merge or Production action is authorized by this status.
+
+### CI completion correction — 2026-12-22
+
+- Pull-request workflow run 50961246610 for API commit e8242e8858eb79c9f12f8604eb45077e59775028 has now completed **PASS**.
+- Both push run 50961253859 and pull-request run 50961246610 passed dependency install, Typecheck, API unit tests, and Web build for the implementation commit.
+- The later documentation-only updates are tracked separately; this does not replace the required browser regression on the newly generated Preview deployment.
