@@ -238,6 +238,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const learnCheckStepForValidation = learnStepsForValidation.find((step: any) => step.type === "check_understanding");
   const learnCheckForValidation = learnCheckStepForValidation?.activity;
   const guidedStepForValidation = learnStepsForValidation.find((step: any) => step.type === "guided_question");
+  const learnStimulusForValidation = learnStepsForValidation.find((step: any) => step.type === "stimulus")?.text || null;
   const guidedActivityId = guidedStepForValidation?.id || "learn_guided";
   const checkActivityId = learnCheckStepForValidation?.id || "learn_check";
   const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id) || null;
@@ -258,9 +259,9 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
           : legacyPracticeActivity)
     : session.stage === "learn"
       ? (activeLearnStep?.type === "guided_question"
-          ? { type: "guided_prompt", activity_id: guidedActivityId, prompt: activeLearnStep.prompt, expected: activeLearnStep.expected || null, indicator_id: activeLearnStep.indicator_id || "I1" }
+          ? { type: "guided_prompt", activity_id: guidedActivityId, prompt: activeLearnStep.prompt, context: learnStimulusForValidation, expected: activeLearnStep.expected || null, indicator_id: activeLearnStep.indicator_id || "I1" }
           : activeLearnStep?.activity
-            ? { ...activeLearnStep.activity, activity_id: checkActivityId }
+            ? { ...activeLearnStep.activity, activity_id: checkActivityId, context: learnStimulusForValidation }
             : null)
       : (competency as any)?.diagnosis?.activity;
   const diagActivity = activeActivity || (competency as any)?.diagnosis?.activity;
