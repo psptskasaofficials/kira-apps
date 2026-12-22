@@ -323,3 +323,14 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Preview deployment identity and the alias/branch URL discrepancy remain unresolved.
 - No changes to `main`, Production, Cloudflare configuration, Workers, or database.
 - Merge remains blocked pending green CI and a browser re-test against a verified current Preview build.
+
+
+## CI verification — evaluator and context fixes — 2026-12-22
+
+- Latest code commit: `9792effe40a378a532a7d790842d6f3088e24a79`.
+- GitHub Actions push run: `50957935742` — **PASS**.
+- Pull-request run: `50957941965` — observed in progress at the time of the first status check; the push run is fully completed and successful.
+- Verified steps on push run: dependency install, Typecheck, API unit tests, and Web build — all **PASS**.
+- The docs-only follow-up commit `7db2d431f5483ff62a06044d76f37ace615ace1c` records this status.
+- CI does not prove browser/session correctness. Full Preview browser re-test remains mandatory.
+- No Production, `main`, Cloudflare, Worker, or database changes.
