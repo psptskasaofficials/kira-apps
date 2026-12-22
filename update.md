@@ -437,3 +437,11 @@ Eight new practice activities were added (two per competency), bringing each of 
 - UX observation: end reflection appeared as tutor text without input/send control; track separately as a UX issue, not a 409/session failure.
 - Scope note: BUG-01 closure does not certify the full KIRA QA matrix. Main idea, full event-sequence regression, remaining activity variants, and explicit desktop/mobile viewport checks still need evidence.
 - QA report updated in docs/QA_KIRA_RESPON_BELAJAR_LATIHAN_ALL_CARDS.md. QA only; no source/config/database/Cloudflare/Production changes. No merge or deployment recommendation is made by this QA result.
+
+## Next QA round — remaining Belajar/Latihan coverage — 2026-12-22
+
+- After BUG-01 closure, next QA priorities are Bahasa Indonesia main-idea and textual-evidence behavior (BL-BI-01..04; LT-BI-01..07), then place-value matrix (BL-PV-01..03; LT-PV-01..05), then event-sequence answer/evidence regression and explicit desktop/mobile viewport checks.
+- Responsive checks: desktop 1366×768 and mobile 390×844; inspect clipping, overlap, form controls, matching/multi-select/true-false, stale selections, and double-submit behavior.
+- Recheck the end-of-session reflection UX. Previous QA observed reflection text without input/send; classify whether intentional or blocking before proposing implementation.
+- OpenCode remains QA-only. It must not edit source, commit, push, merge, or alter configuration. Record reproducible defects and evidence; implementation remains on Preview by the owner.
+- QA report plan recorded in docs/QA_KIRA_RESPON_BELAJAR_LATIHAN_ALL_CARDS.md (commit 5a6e174). BUG-01 remains CLOSED/PASS; overall full Belajar/Latihan QA is IN PROGRESS, not release-ready. No main/Production/Cloudflare/Worker/database changes.
