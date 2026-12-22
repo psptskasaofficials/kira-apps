@@ -116,3 +116,14 @@ Pengujian ini tidak mengubah kode, konfigurasi, database, Cloudflare, atau Produ
 - Pull-request workflow run `50957941965` also completed successfully.
 - Both push and pull-request runs for code commit `9792effe40a378a532a7d790842d6f3088e24a79` are **PASS** across Typecheck, API unit tests, and Web build.
 - The pull request remains draft #1. It has not been merged.
+
+## Implementasi tindak lanjut — 2026-12-22 (Preview, belum QA browser)
+
+- BUG-01: API sebelumnya hanya mengirim teks prompt ke evaluator, bukan label opsi. Prompt generik “Mana yang lebih besar?” tidak memuat konteks pecahan, sehingga alasan pecahan lengkap jatuh ke status partial.
+- Perbaikan: API sekarang menyertakan prompt, konteks, dan label opsi yang terlihat saat memanggil evaluator pilihan + alasan.
+- BUG progression: setelah jawaban benar pada aktivitas final check_understanding, API sebelumnya mengembalikan activeActivity yang sama. Perbaikan mengakhiri tahap Belajar dengan stage='progress' dan current_activity=null.
+- Regression test ditambahkan untuk prompt generik dengan label opsi pecahan dan alasan konsep lengkap.
+- Commits: e8242e8858eb79c9f12f8604eb45077e59775028 (API fix), 2f98a346151615d4b4df00538c32aa19444de9f8 (regression test).
+- CI runs 50961253859 dan 50961246610 masih berjalan saat catatan ini ditulis. Browser QA terhadap build baru belum dilakukan.
+- BUG-02/03/04/05 dan format matching/TF/multi-select tetap terbuka sampai regression browser membuktikan lulus.
+- Tidak ada perubahan pada main, Production, Cloudflare configuration, Workers, atau database.
