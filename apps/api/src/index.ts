@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, applyTextEvidenceRequirement } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { withTimeout } from "./timeout";
 import {
@@ -318,6 +318,18 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
   let transfer = validateTransferActivity(competency as any, activity_id, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
+  // Deterministically reject known detail/trait answers to the open-ended
+  // main-idea diagnosis instead of allowing generic AI feedback to soften them.
+  if (session.competency_id === "bi_sd4_main_idea" && session.stage === "diagnose" && !selected_option) {
+    const mainIdeaCheck = evaluateMainIdeaOpenResponse(message);
+    if (mainIdeaCheck) {
+      evidenceSignal.answer_result = mainIdeaCheck.answer_result;
+      evidenceSignal.reasoning_quality = "weak";
+      evidenceSignal.evidence_quality = "none";
+      evidenceSignal.misconception_tag = mainIdeaCheck.misconception_tag;
+      evidenceSignal.indicator_id = "I1";
+    }
+  }
   // Deterministically check the short guided response against its curated expected answer.
   // A correct value without the requested place name is partial, not incorrect.
   const normalizedShortAnswer = String(message).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9/ ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -639,7 +651,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       const misconceptionHints: Record<string, string> = {
         denominator_bigger_means_bigger: "Coba bandingkan ukuran satu potong dari benda utuh yang sama. Jika dibagi menjadi lebih banyak bagian sama besar, apakah tiap potong menjadi lebih besar atau lebih kecil?",
         digit_value_equals_digit: "Jangan berhenti pada angka 2 saja. Perhatikan posisi angka 2 pada bilangan 4.271: posisi itu menentukan nilainya.",
-        tens_hundreds_confusion: "Lihat angka 7 pada bilangan 2.735. Angka itu berada di kolom ratusan, bukan puluhan.",
+        tens_hundreds_confusion: "Perhatikan kembali posisi digit yang ditanyakan pada bilangan di soal. Nilainya ditentukan oleh tempat digit itu berada, bukan hanya bentuk angkanya.",
         memilih_detail_sebagai_ide_pokok: "Pilihanmu mungkin menyebut satu kegiatan saja. Cari pilihan yang merangkum semua kegiatan dalam paragraf.",
         sequence_reversal: "Pertanyaan menanyakan kegiatan terakhir. Perhatikan penanda waktu di bagian akhir cerita, bukan kegiatan di awal.",
         choosing_first_event: "Periksa kembali kata penanda waktu pada cerita. Pertanyaan menanyakan peristiwa terakhir, bukan kegiatan pertama.",
