@@ -233,3 +233,38 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Source audit and CI are green for the current Preview HEAD.
 - Do not merge this checkpoint yet: end-to-end browser verification of Belajar/Latihan activity rendering, answer submission, feedback, retry/advance behavior, and UI/API synchronization remains outstanding.
 - No changes to main, Production, Cloudflare configuration, Workers, or databases.
+
+## Full-card browser QA — Belajar and Latihan — 2026-12-22
+
+### QA evidence
+
+- Preview alias tested: https://feat-kira-response-playgroun.kira-web-bd2.pages.dev/
+- The alternate URL with the full branch spelling returned Deployment Not Found; the alias above was the active deployment used for testing.
+- 26 Q/A interactions were performed across all four cards and both modes:
+  - Pecahan: Belajar 4 (+1 blocked), Latihan 6.
+  - Bilangan sampai 10.000: Belajar 3, Latihan 5.
+  - Ide pokok paragraf: Belajar 2, Latihan 2.
+  - Urutan peristiwa: Belajar 2, Latihan 2.
+- Positive regressions: 1/4 pizza answer recognized as correct; place value 4.271 = 200 recognized correctly and did not bleed from the prior question; wrong-answer feedback often relevant and generally did not reveal the answer; Latihan generally advanced as expected.
+
+### Blocking findings
+
+1. Repeat/mismatch: the UI sometimes repeated the same activity while tutor text referred to a different prompt. Belajar Pecahan repeated the 1/2 vs 1/4 prompt four times.
+2. Session synchronization: Pecahan Latihan Q6 returned an activity/session mismatch after the follow-up “lebih kecil”.
+3. Feedback: generic and inconsistent praise appeared frequently; some correct answers received confusing follow-up prompts.
+4. Partial-credit false positive: incomplete reasoning could be accepted as fully correct.
+
+### Preview fixes applied
+
+- Added `docs/QA_KIRA_RESPON_BELAJAR_LATIHAN_ALL_CARDS.md` with scope, findings, pass criteria, and re-test requirements.
+- Commit `0d471960db2e18a9339f38f508ea7946d20c2497`: removed generic character-count reasoning acceptance. When a required reason has no curated rubric, it now remains partial rather than being promoted to correct by length alone.
+- Commit `4cedfbd4cec707f4ef2986a798a44a45e0f22fa2`: added a regression test for incomplete generic reasoning.
+- Commit `166fbdca525e8b065cfc0dfb522efa56e3d07055`: UI now treats the API's current_activity as authoritative, clears stale activity when the API returns no next activity, and clears stale form state on activity/session mismatch.
+
+### Remaining work / release gate
+
+- The fixes above are source changes and have not yet passed the latest CI at the time of this log update.
+- Deterministic tutor feedback for same-item retry and activity transitions still needs refinement.
+- Re-run the full 26-interaction browser matrix after a new Preview build; specifically verify no repeat/mismatch, no 409 session error, correct partial scoring, and specific feedback.
+- Do not merge to main until CI and the relevant browser re-test pass.
+- No Production, Cloudflare, Worker, or database changes.
