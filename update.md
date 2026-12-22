@@ -425,3 +425,15 @@ Eight new practice activities were added (two per competency), bringing each of 
 - The earlier run `50967786227` remains a recorded failure; its uncovered valid phrase (“satu potong adalah satu dari empat bagian yang sama besar”) was addressed by the follow-up source commit.
 - CI is green for the evaluator correction, but browser QA against the resulting Preview deployment is still pending. BUG-01 remains open; do not merge until the correct `1/4` answer plus adequate part-whole reasoning is accepted and the activity advances without repeating.
 - Overall QA remains **FAIL** because this browser acceptance test and other outstanding scenarios have not yet passed. No `main`, Production, Cloudflare, Worker, or database changes.
+
+
+## BUG-01 browser QA closure — 2026-12-22
+
+- User-reported verified Preview deployment: https://d8fdfe03.kira-web-bd2.pages.dev, Cloudflare Pages project kira-web, branch feat/kira-response-playground, deployment commit e76a90f. Required evaluator commit 7f2ba8a103a83d2afa032fbf9130914d73ec8e7e is included in history; user also reports a deployment for that source commit as ff58824e.
+- P0 BUG-01: **PASS / CLOSED**. All four valid part-whole/numerator-denominator explanations for B (1/4) were accepted, received relevant feedback, advanced, and did not loop.
+- Negative regressions: tautological reason remained partial; wrong option 4/1 remained incorrect; 1/4 was rejected when prompt asked for the larger fraction; reversed numerator/denominator reasoning was not accepted as correct.
+- Session continuity: previously blocked “lebih kecil” follow-up completed without 409/activity-session mismatch.
+- Bonus observed formats: matching, multi-select, and true/false all reported PASS.
+- UX observation: end reflection appeared as tutor text without input/send control; track separately as a UX issue, not a 409/session failure.
+- Scope note: BUG-01 closure does not certify the full KIRA QA matrix. Main idea, full event-sequence regression, remaining activity variants, and explicit desktop/mobile viewport checks still need evidence.
+- QA report updated in docs/QA_KIRA_RESPON_BELAJAR_LATIHAN_ALL_CARDS.md. QA only; no source/config/database/Cloudflare/Production changes. No merge or deployment recommendation is made by this QA result.
