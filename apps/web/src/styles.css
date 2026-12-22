@@ -1484,3 +1484,229 @@ h2 { color: var(--kitapandu-navy); }
 .math-fraction { display:inline-grid; grid-template-rows:auto 1px auto; align-items:center; justify-items:center; vertical-align:-.38em; margin:0 .12em; line-height:1.05; font-size:.94em; }
 .math-fraction > span { padding:0 .12em; }
 .math-fraction > i { width:100%; min-width:1em; height:1px; background:currentColor; }
+
+
+/* Mobile-first layout guardrails for narrow screens */
+.app-shell,
+.main-area,
+.content,
+.session-page,
+.session-workspace,
+.session-chat,
+.coach-page,
+.coach-stage,
+.coach-intro {
+  min-width: 0;
+}
+img,
+video,
+canvas {
+  max-width: 100%;
+}
+.session-msg,
+.session-option,
+.coach-chat-message,
+.material-browser,
+.material-grade-group,
+.material-subject-group {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .session-page {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .session-cards,
+  .material-subject-group .session-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+}
+@media (max-width: 650px) {
+  html,
+  body,
+  #root {
+    min-width: 320px;
+    width: 100%;
+  }
+  body {
+    overflow-x: hidden;
+  }
+  .content {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+  .welcome-shell {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+  .welcome-shell .welcome {
+    min-height: 194px;
+    padding: 20px 92px 20px 72px;
+    gap: 4px;
+  }
+  .welcome-shell .welcome h1 {
+    font-size: clamp(21px, 6vw, 27px);
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+  }
+  .welcome-shell .welcome-copy {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .welcome-fullbody-avatar {
+    left: -8px;
+    bottom: -5px;
+    width: 88px;
+    height: 145px;
+  }
+  .welcome-shell .welcome-art {
+    right: 3px;
+    width: 86px;
+    height: 116px;
+  }
+  .welcome-shell .welcome-kira-avatar {
+    width: 86px;
+    height: 108px;
+  }
+  .welcome-shell .welcome-orbit {
+    left: 2px;
+    top: 14px;
+    width: 80px;
+    height: 76px;
+  }
+  .learning-grid,
+  .session-cards,
+  .material-subject-group .session-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .session-page {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 0 20px;
+  }
+  .session-heading-with-avatar {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .session-heading h1 {
+    font-size: clamp(22px, 6vw, 28px);
+    line-height: 1.2;
+  }
+  .session-kira-avatar {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+  }
+  .session-workspace {
+    width: 100%;
+    padding: 12px;
+    border-radius: 13px;
+  }
+  .session-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .session-meta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .session-chat {
+    width: 100%;
+    min-height: 180px;
+    max-height: 52vh;
+    padding: 8px 0;
+    overflow-x: hidden;
+  }
+  .session-msg {
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+  .session-answer,
+  .session-options,
+  .session-matching {
+    width: 100%;
+    min-width: 0;
+  }
+  .session-option {
+    width: 100%;
+    min-height: 44px;
+    align-items: flex-start;
+    box-sizing: border-box;
+    padding: 11px 12px;
+  }
+  .session-option > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .session-input-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 8px;
+  }
+  .session-input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .coach-stage {
+    width: 100%;
+    padding: 17px 13px;
+  }
+  .coach-chat-messages {
+    max-height: 52vh;
+    overflow-wrap: anywhere;
+  }
+  .coach-chat-message {
+    max-width: 100%;
+  }
+  .coach-chat-composer-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .coach-chat-composer-footer small {
+    max-width: 100%;
+  }
+  .coach-chat-composer-footer button {
+    justify-content: center;
+    min-height: 44px;
+  }
+  .material-browser-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .material-count {
+    margin-top: 0;
+  }
+  .bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav-item {
+    min-width: 0;
+    padding: 3px 1px;
+    font-size: clamp(9px, 2.4vw, 10px);
+    white-space: nowrap;
+  }
+  .bottom-nav-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
