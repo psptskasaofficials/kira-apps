@@ -165,7 +165,6 @@ test("choice with required but unvalidated generic reasoning stays partial", () 
   assert.equal(result.reasoning_quality, "weak");
 });
 
-import { evaluateGuidedExpectedAnswer } from "../src/evaluation.ts";
 
 test("guided expected answer preserves fraction tokens", () => {
   assert.equal(evaluateGuidedExpectedAnswer("1/4", "1/4"), "correct");
