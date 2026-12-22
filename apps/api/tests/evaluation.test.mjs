@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
@@ -168,4 +168,15 @@ test("wrong choice remains incorrect even when a reason rubric is configured", (
     reasonRubric: [["sore hari", "terakhir"]],
   });
   assert.equal(result.answer_result, "incorrect");
+});
+
+
+test("text evidence requirement downgrades correct to partial when evidence is missing", () => {
+  assert.equal(applyTextEvidenceRequirement("correct", true, false), "partial");
+  assert.equal(applyTextEvidenceRequirement("correct", true, true), "correct");
+});
+
+test("text evidence requirement never softens an incorrect answer", () => {
+  assert.equal(applyTextEvidenceRequirement("incorrect", true, false), "incorrect");
+  assert.equal(applyTextEvidenceRequirement("incorrect", true, true), "incorrect");
 });
