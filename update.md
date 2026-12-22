@@ -564,3 +564,11 @@ Eight new practice activities were added (two per competency), bringing each of 
 - CI workflow lookup for final test commit `7a1c72c` returned no push or pull-request runs. CI is **PENDING / NOT VERIFIED**; do not treat unit tests, typecheck, or build as passed.
 - Preview deployment and browser QA for all helper branches remain **PENDING**. RISK-1 must remain OPEN until CI and the targeted Preview verification pass.
 - No changes to `main`, Production, Cloudflare configuration, Workers, or databases.
+
+
+## RISK-1 CI verification update — 2026-12-22
+
+- Follow-up GitHub Actions lookup confirmed the corrected RISK-1 test commit `7a1c72cf182282aadb3a06c44832b39199b90c5a` has successful workflow runs for both push and pull-request events: run #570 (ID `51030029870`) and run #571 (ID `51030039350`). Each run's `verify` job completed with conclusion `success`.
+- Documentation commit `00bbd584a0a9caa5e55b15dee845716512e74028` also has successful push workflow run #572 (ID `51030069721`); its `verify` job completed with conclusion `success`.
+- Therefore, RISK-1 CI is **PASS** for the tested source commit. This updates the earlier pending CI status above.
+- Preview deployment and browser QA remain **PENDING**. In particular, verify all four sequence-helper branches in the deployed Preview before closing RISK-1. No merge to `main`, Production deployment, Cloudflare/Worker/database change, or other infrastructure change was made.
