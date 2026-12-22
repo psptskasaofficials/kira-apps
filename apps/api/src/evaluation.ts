@@ -84,11 +84,13 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
     };
   }
 
+  // A generic character-count threshold is not evidence of valid reasoning.
+  // Non-fraction activities remain partial until they provide a curated reasoning rubric.
   return {
-    answer_result: reason.length >= 12 ? "correct" : "partial",
-    reasoning_quality: reason.length >= 12 ? "adequate" : "weak",
+    answer_result: "partial",
+    reasoning_quality: "weak",
     misconception_tag: null,
-    confidence_signal: reason.length >= 12 ? "medium" : "low",
+    confidence_signal: "low",
   };
 }
 
