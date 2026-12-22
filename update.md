@@ -455,3 +455,14 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Workflow lookup for latest source commit returned no push or PR runs; CI is NOT VERIFIED. Browser QA of the new deployment is also pending. Do not claim these fixes pass until both are verified.
 - No edits to main, Production, Cloudflare, Workers, or database. OpenCode remains QA-only; full release gate remains FAIL / IN PROGRESS.
 - Follow-up scope correction: BI open-response misconception classifier now runs in both `diagnose` and `learn` stages (only BI main-idea, open-text, no selected option), commit `033afe2760ed40a3bfb073483c8212e995b4b0d2`. CI/browser QA still pending.
+
+
+## Partial-feedback audit and remediation — 2026-12-22
+
+- User approved implementation of the audit findings on `feat/kira-response-playground` only.
+- Confirmed root cause: `apps/api/src/index.ts` replaced every same-activity `partial` retry response with one hard-coded generic sentence, regardless of competency or misconception.
+- Added `buildPartialFeedback` in `apps/api/src/evaluation.ts` to select a focused retry prompt from the competency, misconception tag, and textual-evidence requirement. It distinguishes main-idea detail, trait guess, missing text evidence, fractions, place value, event sequence, and fallback cases.
+- Routed same-activity partial retries through the new helper rather than the repeated generic template.
+- Tightened the no-selected-option textual-evidence path: missing evidence no longer unconditionally overwrites an explicitly incorrect evaluator result as partial; it only marks a response partial when the existing result is correct or partial.
+- Added regression tests for competency-specific partial feedback, text-evidence prompts, and one-question fallback.
+- Verification has not yet been performed for this new change. CI and Preview browser QA remain required; do not merge or deploy Production. No `main`, Cloudflare, Worker, or database changes.
