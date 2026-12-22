@@ -84,3 +84,28 @@ Update this file after each meaningful implementation milestone, audit, CI/QA re
 - Verify the latest CI run for HEAD `7646ceb`.
 - Audit the wider Belajar and Latihan response/activity synchronization path; the evaluator change alone does not resolve the known tutor/UI mismatch.
 - Continue with material-specific Belajar and Latihan test packs for fractions, place value, and Bahasa Indonesia.
+
+## CI verification — 2026-12-22
+
+- Workflow run: `50950829007` (commit `7646cebddef914c9b7794d6118a23090e2c91579`).
+- Result: **PASS**.
+- Typecheck: PASS.
+- API unit tests: PASS (7 tests, including the added misconception phrase and non-fraction guard cases).
+- Web build: PASS.
+- This verifies the evaluator fix on the code commit. The subsequent `update.md` log-only commit is `f1456a4341956184d88d4331448674a5f0b7303f`; branch HEAD is now that log commit.
+
+## Source audit — Belajar / Latihan activity synchronization
+
+Reviewed `apps/api/src/index.ts` and `apps/web/src/LearningSession.tsx` on the current Preview branch.
+
+Observed safeguards:
+- The API validates the submitted `activity_id` against the active session item and returns HTTP 409 for stale/mismatched activity IDs.
+- The UI sends the currently rendered activity ID with each response and replaces its activity from the API's `current_activity` response.
+- The API keeps incomplete/incorrect Latihan answers on the same item for a guided retry.
+- When the API advances to another activity, it rewrites the transition response to refer to the next visible prompt rather than the previous question.
+
+Remaining verification gap:
+- These are source-level safeguards, not end-to-end proof. No browser/Preview session test against the configured Preview API and database was performed in this audit.
+- The evaluator unit tests do not yet cover the full API message flow, stage transitions, or UI rendering synchronization.
+- Next QA should verify correct, partial, and incorrect responses in both Belajar and Latihan, including the exact activity displayed after each response and stale activity ID handling.
+
