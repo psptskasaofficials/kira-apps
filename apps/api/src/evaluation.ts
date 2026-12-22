@@ -182,3 +182,17 @@ export function evaluateShortAnswer(submitted: unknown, acceptedAnswers: string[
   const correct = acceptedAnswers.some((value) => normalize(value) === answer);
   return { answer_result: correct ? "correct" : "incorrect", reasoning_quality: correct ? "adequate" : "weak", evidence_quality: correct ? "adequate" : "none", misconception_tag: null };
 }
+
+
+export function evaluateGuidedExpectedAnswer(message: string, expected: string): AnswerResult | null {
+  const expectedGroups = String(expected || "").toLowerCase().split(/[;,|]/).map((part) => normalize(part)).filter(Boolean);
+  const responseTokens = normalize(message).match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || [];
+  const requiredTokens = expectedGroups.flatMap((group) => group.match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || []);
+  if (!requiredTokens.length) return null;
+  const matched = requiredTokens.filter((token) => responseTokens.includes(token));
+  if (matched.length === requiredTokens.length) return "correct";
+  if (matched.length > 0) return "partial";
+  const expectsNumber = requiredTokens.some((token) => /\d/.test(token));
+  const hasNumericResponse = responseTokens.some((token) => /^\d/.test(token));
+  return expectsNumber && hasNumericResponse ? "incorrect" : null;
+}
