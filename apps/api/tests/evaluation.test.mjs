@@ -245,3 +245,22 @@ test("main idea open response: a character trait guess is incorrect, not partial
 test("main idea open response: a whole-paragraph idea is not flagged as a detail", () => {
   assert.equal(evaluateMainIdeaOpenResponse("Ide pokoknya adalah kebiasaan Rina merapikan kamar."), null);
 });
+
+
+test("partial feedback is specific to main-idea detail misconception", () => {
+  const message = buildPartialFeedback({ competencyId: "bi_sd4_main_idea", misconceptionTag: "detail_as_main_idea" });
+  assert.match(message, /satu informasi dari paragraf/);
+  assert.doesNotMatch(message, /bukti yang diminta belum lengkap/);
+});
+test("partial feedback asks for textual support when evidence is missing", () => {
+  const message = buildPartialFeedback({ competencyId: "bi_sd4_main_idea", evidenceRequired: true, evidenceProvided: false });
+  assert.match(message, /satu kalimat pada teks/);
+});
+test("partial feedback for fractions targets the concept, not generic evidence", () => {
+  const message = buildPartialFeedback({ competencyId: "math_sd4_fractions_meaning_compare" });
+  assert.match(message, /bagian sama besar/);
+});
+test("partial feedback fallback remains a single focused question", () => {
+  const message = buildPartialFeedback({ competencyId: "unknown" });
+  assert.equal((message.match(/\?/g) || []).length, 1);
+});
