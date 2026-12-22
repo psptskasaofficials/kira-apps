@@ -16,6 +16,36 @@ test("fraction: correct choice with conceptually sound reason is correct", () =>
   assert.equal(result.reasoning_quality, "adequate");
 });
 
+test("fraction: one-of-four definition is accepted for a fill-in fraction prompt", () => {
+  for (const reason of [
+    "Karena satu kue dibagi 4 bagian sama besar jadi satu potong bernilai 1/4.",
+    "Karena satu potong adalah satu dari empat bagian yang sama besar.",
+    "Pembilang 1 artinya satu bagian, penyebut 4 artinya jumlah empat bagian sama besar.",
+    "Penyebut 4 menunjukkan empat bagian sama besar dan pembilang 1 menunjukkan satu bagian.",
+  ]) {
+    const result = evaluateChoiceReason({
+      ...base,
+      prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1",
+      selectedOption: "B",
+      correctOption: "B",
+      reason,
+    });
+    assert.equal(result.answer_result, "correct", reason);
+  }
+});
+
+test("fraction: a tautological unit-fraction answer without part-whole reasoning stays partial", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1",
+    selectedOption: "B",
+    correctOption: "B",
+    reason: "Karena jawabannya 1/4.",
+  });
+  assert.equal(result.answer_result, "partial");
+});
+
+
 test("fraction: generic learning prompt is recognized from the visible option labels", () => {
   const result = evaluateChoiceReason({
     ...base,
