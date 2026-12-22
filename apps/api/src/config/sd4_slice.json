@@ -808,7 +808,15 @@
               "A": "detail_bukan_ide_pokok"
             },
             "indicator_id": "I1",
-            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)"
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+            "reason_rubric": [
+              [
+                "gagasan utama",
+                "inti paragraf",
+                "pokok pembahasan",
+                "ide pokok"
+              ]
+            ]
           },
           "rubric": {
             "correct": "B",
@@ -1252,7 +1260,15 @@
               "B": "tens_hundreds_confusion"
             },
             "indicator_id": "I2",
-            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+            "reason_rubric": [
+              [
+                "ratusan",
+                "tempat ratusan",
+                "nilai tempat",
+                "posisi angka"
+              ]
+            ]
           },
           "rubric": {
             "correct": "C",
@@ -1294,7 +1310,15 @@
               "C": "hundreds_repeated"
             },
             "indicator_id": "I4",
-            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+            "reason_rubric": [
+              [
+                "puluhan",
+                "tempat puluhan",
+                "angka puluhan",
+                "tidak ada puluhan"
+              ]
+            ]
           },
           "rubric": {
             "correct": "A",
@@ -1917,7 +1941,16 @@
               "C": "cause_marker_confusion"
             },
             "indicator_id": "I2",
-            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah.",
+            "reason_rubric": [
+              [
+                "urutan",
+                "setelah",
+                "kemudian",
+                "penanda waktu",
+                "peristiwa berikutnya"
+              ]
+            ]
           },
           "rubric": {
             "correct": "A",
