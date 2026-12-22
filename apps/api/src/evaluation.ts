@@ -143,6 +143,9 @@ export function evaluateMultipleSelect(submitted: unknown, correctOptions: strin
     return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
   }
   const selected = submitted.map((value) => value.trim().toUpperCase()).filter(Boolean);
+  if (new Set(selected).size !== selected.length) {
+    return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
+  }
   const expected = correctOptions.map((value) => value.trim().toUpperCase());
   if (selected.length === expected.length && selected.every((value) => expected.includes(value))) {
     return { answer_result: "correct", reasoning_quality: "adequate", evidence_quality: "adequate", misconception_tag: null };
@@ -172,10 +175,8 @@ export function evaluateShortAnswer(submitted: unknown, acceptedAnswers: string[
   if (typeof submitted !== "string" || !acceptedAnswers.length) {
     return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
   }
-  const clean = (value: string) => value.toLocaleLowerCase("id").normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9/ ]+/g, " ").replace(/\\s+/g, " ").trim();
-  const answer = clean(submitted);
+  const answer = normalize(submitted);
   if (!answer) return { answer_result: "incorrect", reasoning_quality: "none", evidence_quality: "none", misconception_tag: null };
-  const correct = acceptedAnswers.some((value) => clean(value) === answer);
+  const correct = acceptedAnswers.some((value) => normalize(value) === answer);
   return { answer_result: correct ? "correct" : "incorrect", reasoning_quality: correct ? "adequate" : "weak", evidence_quality: correct ? "adequate" : "none", misconception_tag: null };
 }
