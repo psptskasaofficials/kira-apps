@@ -642,7 +642,11 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       ? "Tepat. " + conceptFeedback + " Aktivitas berikutnya sudah tampil di bawah."
       : answerResult === "partial"
         ? "Sebagian jawabanmu sudah tepat. Kita lanjut ke aktivitas berikutnya yang tampil di bawah."
-        : "Terima kasih sudah mencoba. Kita lanjut ke aktivitas berikutnya yang tampil di bawah.";
+        : evidenceSignal.misconception_tag === "detail_as_main_idea"
+          ? "Belum tepat. Jawabanmu menyebut satu kegiatan, sedangkan ide pokok harus merangkum inti seluruh paragraf. Perhatikan apa yang sama dari semua kalimat."
+          : evidenceSignal.misconception_tag === "trait_guess_instead_of_main_idea"
+            ? "Belum tepat. Sifat tokoh belum menunjukkan ide pokok. Cari kegiatan atau hal yang dibahas oleh seluruh kalimat."
+            : "Terima kasih sudah mencoba. Kita lanjut ke aktivitas berikutnya yang tampil di bawah.";
     finalOut.reply_text = transitionAck;
   } else if (sameActivityNeedsRetry) {
     if (answerResult === "partial") {
