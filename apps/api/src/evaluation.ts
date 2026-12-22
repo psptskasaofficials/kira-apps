@@ -262,6 +262,11 @@ export function buildSequenceRetryFeedback(activityPrompt: string): string {
   return "Cocokkan jawabanmu dengan urutan peristiwa dan penanda waktu dalam teks.";
 }
 
+/** Compose the user-facing sequence retry response with exactly one correction prefix. */
+export function buildSequenceRetryReply(activityPrompt: string): string {
+  return "Belum tepat. " + buildSequenceRetryFeedback(activityPrompt);
+}
+
 
 export interface PartialFeedbackInput {
   competencyId?: string;
