@@ -223,8 +223,26 @@ export function evaluateGuidedExpectedAnswer(message: string, expected: string):
   if (!requiredTokens.length) return null;
   const matched = requiredTokens.filter((token) => responseTokens.includes(token));
   if (matched.length === requiredTokens.length) return "correct";
-  if (matched.length > 0) return "partial";
+  // A single generic word (e.g. "kue") must not make a contradictory event
+  // answer look partially correct. Partial requires at least half of the
+  // meaningful expected tokens; otherwise classify it as incorrect.
+  if (matched.length > 0 && matched.length / requiredTokens.length >= 0.5) return "partial";
   const expectsNumber = requiredTokens.some((token) => /\d/.test(token));
   const hasNumericResponse = responseTokens.some((token) => /^\d/.test(token));
   return expectsNumber && hasNumericResponse ? "incorrect" : null;
+}
+
+
+export function evaluateMainIdeaOpenResponse(message: string): { answer_result: AnswerResult; misconception_tag: string } | null {
+  const value = normalize(message);
+  if (!value) return null;
+  if (/\\b(siti|rina)\\s+(?:itu\\s+)?(?:rajin|baik|disiplin)\\b/.test(value) ||
+      /\\b(?:rajin|baik|disiplin)\\s+(?:sekali\\s+)?(?:siti|rina)\\b/.test(value)) {
+    return { answer_result: "incorrect", misconception_tag: "trait_guess_instead_of_main_idea" };
+  }
+  if (/(menyapu kamar|menyapu|merapikan tempat tidur|menata buku|menyiram tanaman|memberi pupuk|membersihkan daun)/.test(value) &&
+      !/(ide pokok|inti paragraf|seluruh kegiatan|semua kegiatan|merawat tanaman|merapikan kamar)/.test(value)) {
+    return { answer_result: "incorrect", misconception_tag: "detail_as_main_idea" };
+  }
+  return null;
 }
