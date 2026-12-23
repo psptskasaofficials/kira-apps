@@ -995,3 +995,10 @@ Ticket status:
 - CI status at log time: PR workflow run #726 (ID `51281880343`) QUEUED. Push workflow lookup returned no run. No CI PASS claim until the exact test commit has successful Typecheck, API tests, and Web build.
 - Preview deployment and browser QA remain pending. The observed “three questions visible but Belajar completes after two answers” needs exact-build UI retest and an activity-by-activity trace; do not assume it is a defect or intended behavior before reconciling diagnosis vs formal Learn activities.
 - No changes to `main`, Production, D1, R2, Worker bindings, Cloudflare configuration, or infrastructure.
+
+
+### Priority 1 next-step CI correction — 2026-12-23
+
+- PR workflow run #726 (ID `51281880343`) for the first implementation attempt failed at Typecheck. The exact error was TS5097: the application TypeScript import used an explicit `.ts` extension while `allowImportingTsExtensions` is not enabled.
+- Corrected the application import to the extensionless module path in commit `791a7e0ffeed47f5031e16d32169ef4c7629a2a5`. The test runner's direct `.ts` import remains unchanged because Node runs with `--experimental-strip-types`.
+- The failure was recorded and is not treated as a successful verification. New CI for the corrected branch head is required; Preview deployment and browser QA remain pending.
