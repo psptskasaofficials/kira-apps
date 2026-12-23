@@ -265,7 +265,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       </div>
 
       {pendingRecovery && !sessionId && (
-        <div className="session-recovery-notice" role="status" aria-live="polite">
+        <div role="status" aria-live="polite" style={{ margin: "12px 0", padding: 14, border: "1px solid #bfdbfe", borderRadius: 14, background: "#eff6ff", color: "#1e3a8a" }}>
           <strong>Ada sesi {pendingRecovery.data.mode === "practice" ? "Latihan" : "Belajar"} yang belum selesai.</strong>
           <p>
             Topik: {COMPETENCIES.find((item) => item.id === pendingRecovery.data.session?.competency_id)?.title || "Topik sebelumnya"}.
