@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply, buildLearnCompletionReply } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
@@ -468,4 +468,12 @@ test("rack comparison feedback is grounded in the table and chart without reveal
 test("rack comparison feedback does not match unrelated place-value activities", () => {
   assert.equal(isRackComparisonPrompt("Pada bilangan 4.271, angka 2 bernilai ..."), false);
   assert.equal(isRackComparisonPrompt("Baca paragraf berikut dan tentukan ide pokoknya."), false);
+});
+
+
+test("completed Learn response does not ask another question", () => {
+  const reply = buildLearnCompletionReply();
+  assert.match(reply, /Tahap Belajar .* selesai/i);
+  assert.match(reply, /Lihat ringkasan belajar/i);
+  assert.doesNotMatch(reply, /\?/);
 });
