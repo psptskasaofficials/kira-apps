@@ -222,11 +222,10 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       const preserveChoiceForReason = !!chosen && !reason.trim()
         && data.current_activity?.activity_id === activity?.activity_id
         && /alasan|mengapa|kenapa|jelaskan|sebab/i.test(String(data.reply?.reply_text || ""));
-      setSelectedOption(preserveChoiceForReason ? selectedOption : ""); setReason(""); setSelectedOptions([]); setTrueFalseAnswers({});
       // The API is authoritative: a missing next activity means the current
       // activity has ended. Never leave a stale prompt available for submission.
       setActivity(data.current_activity || null);
-      if (!preserveChoiceForReason) setSelectedOption("");
+      setSelectedOption(preserveChoiceForReason ? selectedOption : "");
       setReason("");
       setSelectedOptions([]);
       setTrueFalseAnswers({});
