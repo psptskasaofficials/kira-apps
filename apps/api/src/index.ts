@@ -477,7 +477,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     let conceptValid = true;
     if (session.competency_id === "math_sd4_fractions_meaning_compare") {
       conceptValid = /(lebih kecil|lebih besar)/i.test(transferReason) && /(dibagi|bagian|potong)/i.test(transferReason);
-    } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "math_sd4_place_value_10000") {
+    } else if (session.competency_id === "math_sd4_place_value_10000") {
       conceptValid = /(nilai tempat|ribuan|ratusan|puluhan|satuan|digit)/i.test(transferReason);
     }
     const transferValid = selectedCorrectly && reasonValid && evidenceValid && conceptValid;
