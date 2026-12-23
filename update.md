@@ -741,3 +741,20 @@ Ticket status:
 2. KIRA-007: test misconception-specific feedback, including fraction notation `4/1`; distinguish content/evaluator issue from prompt issue before changing code.
 3. KIRA-008: run viewport tests and safe session/reload/idempotency/account-isolation tests using synthetic accounts/data.
 4. Keep all testing on Preview. OpenCode remains QA-only; Production and infrastructure remain untouched absent explicit approval.
+## KIRA QA Sprint 2 — P1 fraction evaluator remediation (2026-12-23)
+
+- OpenCode Preview QA Sprint 2 reported KIRA-006 FAIL and KIRA-007 FAIL. Reproduced cases: wrong option 4/1 with a correct part-whole explanation was not acknowledged; 4/1 inversion, a four-part count-only answer, and a two-part misread all received the same generic hint.
+- Read-only source audit confirmed the gap: incorrect choices returned immediately with only weak/none reasoning quality; fraction misconception tags did not distinguish unit-part notation inversion or part-count errors; fraction retry feedback defaulted to a size-comparison question.
+- Implemented deterministic P1 remediation on feat/kira-response-playground:
+  - evaluateChoiceReason now classifies fraction notation inversion, count-only reasoning, and wrong part-count reasoning separately.
+  - A wrong selected option remains incorrect; when the reason explicitly demonstrates understanding that one part comes from four equal parts but reverses the notation, reasoning quality is retained as adequate. This preserves the distinction between answer correctness and conceptual evidence.
+  - A correct option with a contradictory denominator explanation remains partial and receives the relevant misconception tag.
+  - buildPartialFeedback and API retry hints now provide targeted coaching for these fraction cases rather than reusing the generic size-comparison prompt.
+- Added deterministic unit coverage for 4/1 with partial conceptual understanding, count-only reasoning, two-vs-four part confusion, correct-choice/weak-reason denominator misconception, and specific feedback.
+- Commits:
+  - 870a6db5f0018d157f2a58ba90b34ec492d7affc — fraction reasoning classifier and feedback builder.
+  - dfbee14938d1c42fe48308280c1ad1cd5abce503 — API misconception hints.
+  - 7985655c855c42a121c53b1f6d53d554951f26dd — unit tests.
+- CI and Preview QA for these commits are pending. KIRA-006 and KIRA-007 remain OPEN until CI passes and OpenCode reproduces the Sprint 2 cases on the exact new Preview deployment.
+- KIRA-008 remains OPEN / P2. Read-only UI source audit found that the client stores the session token in localStorage but does not restore the active session ID, activity, messages, or answer state on component reload. This is a source-level explanation for the observed return to the landing page, not proof that server-side session data is lost. No session recovery implementation has been made yet.
+- No database, Cloudflare configuration, Worker binding, Production, or infrastructure changes were made. No merge to main was performed.
