@@ -52,7 +52,7 @@ function classifyFractionMisconception(reason: string, prompt: string, selectedO
   const saysOneOfFour = r.includes("satu bagian dari empat bagian")
     || r.includes("satu potong dari empat bagian")
     || r.includes("satu dari empat bagian")
-    || (r.includes("empat bagian sama besar") && (r.includes("satu bagian") || r.includes("satu potong")));
+    || ((r.includes("empat bagian sama besar") || r.includes("4 bagian sama besar")) && (r.includes("satu bagian") || r.includes("satu potong") || r.includes("satu bagiannya")));
   const explicitInvertedLabels = r.includes("4 pembilang") && r.includes("1 penyebut");
 
   if (explicitInvertedLabels) return "fraction_numerator_denominator_inverted";
