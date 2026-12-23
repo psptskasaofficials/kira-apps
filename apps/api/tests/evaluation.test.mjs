@@ -579,6 +579,19 @@ test("retry count uses the greater of transcript and persisted failed-attempt ev
   assert.equal(countActivityRetryReplies(turns, 2), 2);
 });
 
+test("Bahasa Indonesia competency IDs are authoritative when prompt wording omits rubric keywords", () => {
+  const mainIdea = buildRetryEscalationFeedback({
+    competencyId: "bi_sd4_main_idea",
+    activityPrompt: "Apa pesan utama yang disampaikan penulis?",
+  }, 1);
+  const sequence = buildRetryEscalationFeedback({
+    competencyId: "bi_sd4_sequence_events",
+    activityPrompt: "Apa yang terjadi setelah adonan dituangkan?",
+  }, 1);
+  assert.match(mainIdea, /baca semua kalimat/i);
+  assert.match(sequence, /kata yang menunjukkan waktu/i);
+});
+
 test("Bahasa Indonesia retry escalation handles main-idea and sequence competencies", () => {
   const mainIdea = buildRetryEscalationFeedback({
     competencyId: "bi_sd4_main_idea",
