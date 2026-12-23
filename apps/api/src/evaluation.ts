@@ -29,7 +29,8 @@ function isFractionComparison(subject = "", prompt = ""): boolean {
   const p = normalize(prompt);
   return subject === "math" && (
     /pecahan|\b1\s*\/\s*[2-9]\b/.test(p) ||
-    /lebih besar|lebih kecil/.test(p) && /dibagi|potong|bagian/.test(p)
+    /lebih besar|lebih kecil/.test(p) && /dibagi|potong|bagian/.test(p) ||
+    /(?:empat|4) bagian sama besar/.test(p)
   );
 }
 
