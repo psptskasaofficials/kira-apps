@@ -724,7 +724,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       if (specificHint) finalOut.reply_text = currentMisconception === "sequence_reversal" ? specificHint : "Belum tepat. " + specificHint;
       else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "math_sd4_fractions_meaning_compare") {
         finalOut.reply_text = "Belum tepat. Bayangkan satu benda utuh yang sama dibagi menjadi beberapa bagian sama besar. Jika bagiannya semakin banyak, ukuran tiap bagian menjadi lebih besar atau lebih kecil?";
-      } else if (session.competency_id === "math_sd4_place_value_10000") {
+      } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "math_sd4_place_value_10000") {
         finalOut.reply_text = "Belum tepat. Perhatikan posisi digit pada bilangan yang sedang tampil. Digit tersebut berada di tempat ribuan, ratusan, puluhan, atau satuan?";
       } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "bi_sd4_main_idea") {
         finalOut.reply_text = "Belum tepat. Bandingkan pilihanmu dengan seluruh kalimat dalam paragraf. Apakah pilihan itu merangkum semuanya atau hanya satu detail?";
