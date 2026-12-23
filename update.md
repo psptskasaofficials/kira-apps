@@ -698,3 +698,46 @@ Eight new practice activities were added (two per competency), bringing each of 
 - Next priority: identify the current Preview URL and verify its deployed commit before assigning browser scenarios.
 - Safe parallel preparation: refine Belajar/Latihan test cases and acceptance criteria without opening or mutating application data.
 - Browser extension access was unavailable in the current ChatGPT browser context during this checkpoint; no browser test is claimed.
+
+
+## KIRA Preview browser QA result — 2026-12-23 (OpenCode report)
+
+This section supersedes the earlier pending Preview/browser status above.
+
+### Deployment and CI
+- OpenCode verified Cloudflare Pages Preview: `https://2a7d93aa.kira-web-bd2.pages.dev`.
+- Deployment slug: `2a7d93aa`; branch: `feat/kira-response-playground`.
+- Deployed commit: `7ce0e838fb8f7e5965b68829f07e3685d762ef8b`, matching the expected commit.
+- GitHub Actions push run #597 (`51199590017`) and PR run #598 (`51199602071`) independently checked after the report; both completed **SUCCESS**.
+- Browser screenshot was reported by OpenCode as saved locally in its session export. It is not attached to this repository log.
+
+### Browser QA decision
+Overall: **PASS WITH LIMITATIONS** for the executed scenarios.
+
+- Belajar: passed material opening for Bahasa Indonesia event sequence and Mathematics place value; grade-appropriate language observed; coaching prompts, textual evidence prompts, wrong/correct answer feedback, context retention, and no premature answer leakage passed.
+- Latihan: passed question observation, correct/wrong answer handling, retry, and feedback flow for fractions and Bahasa Indonesia event sequence.
+- Regression: passed fraction `1/4` wrong-answer/retry/correct-answer sequence; place-value `4.271 = 200` with no cross-context reference to `2.735`; Bahasa Indonesia contextual feedback; single `Belum tepat.` prefix; and activity transition/context retention.
+- Partial-credit handling: **not sufficiently exercised**; no explicit partial-credit label was observed.
+- Misconception specificity: the `4/1` fraction error was detected and retry was prompted, but feedback was generic rather than explicitly explaining the numerator/denominator misconception.
+
+### Coverage limitations and open tickets
+- Responsive viewports 390/768/1366 were not tested due to tooling limitation.
+- Grade switching across SD4–6/SMP7–9 not tested.
+- Full completion of all Latihan cards not tested.
+- Account isolation and reload/sync/double-submit/forced 409 scenarios not tested.
+- No code, database, Cloudflare, configuration, or Production changes were made by OpenCode.
+
+Ticket status:
+- KIRA-002 — Preview deployment verification: **CLOSED / PASS**.
+- KIRA-003 — Belajar browser QA: **PASS for executed scenarios**.
+- KIRA-004 — Latihan browser QA: **PASS for executed scenarios**.
+- KIRA-005 — Regression scenarios: **PASS for executed scenarios**.
+- KIRA-006 — Explicit partial-credit evaluation: **OPEN / P1**.
+- KIRA-007 — Misconception feedback specificity: **OPEN / P1**.
+- KIRA-008 — Responsive and session integrity coverage: **OPEN / P2**.
+
+### Next execution order
+1. KIRA-006: create controlled partial-credit cases and define expected scoring/feedback before implementation changes.
+2. KIRA-007: test misconception-specific feedback, including fraction notation `4/1`; distinguish content/evaluator issue from prompt issue before changing code.
+3. KIRA-008: run viewport tests and safe session/reload/idempotency/account-isolation tests using synthetic accounts/data.
+4. Keep all testing on Preview. OpenCode remains QA-only; Production and infrastructure remain untouched absent explicit approval.
