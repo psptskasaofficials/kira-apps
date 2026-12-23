@@ -384,3 +384,36 @@ export function buildLearnCompletionReply(): string {
 export function enforceLearnCompletionReply(replyText: string, learnCompleted: boolean): string {
   return learnCompleted ? buildLearnCompletionReply() : replyText;
 }
+
+
+/**
+ * Change the support strategy when the same activity-grounded feedback has
+ * already been shown. The active activity remains authoritative.
+ */
+export function buildRetryEscalationFeedback(input: PartialFeedbackInput, priorRepeatCount = 1): string {
+  const prompt = normalize(String(input.activityPrompt || ""));
+  const level = Math.max(1, Math.min(2, priorRepeatCount));
+  if (input.competencyId === "math_sd4_fractions_meaning_compare" && /pecahan|bagian sama besar|dibagi|potong/.test(prompt)) {
+    return level === 1
+      ? "Kita coba dengan perbandingan sederhana. Bayangkan satu kue dibagi menjadi 2 bagian sama besar, lalu kue lain dibagi menjadi 4 bagian sama besar. Apa yang berubah pada ukuran setiap potong?"
+      : "Gunakan contoh pada materi untuk membandingkan dua potongan dari benda utuh yang sama. Ceritakan hubungan antara jumlah potongan dan ukuran satu potong dengan kata-katamu sendiri.";
+  }
+  if (input.competencyId === "math_sd4_place_value_10000" && /nilai tempat|ribuan|ratusan|puluhan|satuan|digit/.test(prompt)) {
+    return level === 1
+      ? "Coba baca bilangan dari kanan ke kiri. Sebutkan posisi digit yang ditanyakan terlebih dahulu, lalu tentukan nilai digit pada posisi itu."
+      : "Lihat kembali tabel nilai tempat pada materi. Cocokkan digit yang ditanyakan dengan kolom posisinya, kemudian tuliskan nilainya.";
+  }
+  if (input.competencyId === "bi_sd4_main_idea" && /ide pokok|gagasan utama|paragraf/.test(prompt)) {
+    return level === 1
+      ? "Coba baca semua kalimat sekali lagi. Kelompokkan kalimat yang membahas hal serupa, lalu pilih gagasan yang mencakup kelompok itu."
+      : "Kita gunakan cara berbeda: pikirkan hal apa yang masih dibicarakan oleh sebagian besar kalimat jika satu detail kecil diabaikan.";
+  }
+  if (input.competencyId === "bi_sd4_sequence_events" && /urutan|peristiwa|cerita|waktu/.test(prompt)) {
+    return level === 1
+      ? "Cari kata yang menunjukkan waktu dalam cerita. Susun peristiwa sesuai urutan kata-kata itu, lalu periksa kembali pilihanmu."
+      : "Mulai dari peristiwa yang disebut dalam pertanyaan. Telusuri kalimat sebelum dan sesudahnya untuk menemukan urutan yang tepat.";
+  }
+  return level === 1
+    ? "Kita coba cara berbeda. Temukan satu petunjuk pada soal, lalu jelaskan bagaimana petunjuk itu mendukung jawabanmu."
+    : "Sepertinya petunjuk tadi belum membantu. Lihat kembali contoh atau materi pendukung, lalu coba jelaskan satu langkah yang kamu pahami.";
+}
