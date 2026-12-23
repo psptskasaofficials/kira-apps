@@ -7,6 +7,7 @@ export interface ChoiceEvaluationInput {
   reason: string;
   requiresReason: boolean;
   subject?: string;
+  competencyId?: string;
   prompt?: string;
   reasonRubric?: string[][];
 }
@@ -89,7 +90,10 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
   const selected = input.selectedOption.trim().toUpperCase();
   const correct = input.correctOption.trim().toUpperCase();
   const reason = input.reason.trim();
-  const fractionComparison = isFractionComparison(input.subject, input.prompt);
+  // The curated competency is authoritative; prompt matching is a fallback for
+  // legacy callers and must not disable the fraction rubric for this activity.
+  const fractionComparison = input.competencyId === "math_sd4_fractions_meaning_compare"
+    || isFractionComparison(input.subject, input.prompt);
 
   if (!selected || !correct || selected !== correct) {
     const misconception = fractionComparison
@@ -387,7 +391,10 @@ export function enforceLearnCompletionReply(replyText: string, learnCompleted: b
 
 
 /** Count tutor retries since the latest explicit transition into an activity. */
-export function countActivityRetryReplies(turns: Array<{ role?: string; content?: string }>): number {
+export function countActivityRetryReplies(
+  turns: Array<{ role?: string; content?: string }>,
+  priorFailedAttemptCount = 0,
+): number {
   const transitionPattern = /aktivitas berikutnya sudah tampil di bawah|perhatikan aktivitas berikutnya di bawah|sekarang masuk mode latihan/i;
   let transitionIndex = -1;
   for (let index = 0; index < turns.length; index += 1) {
@@ -395,8 +402,12 @@ export function countActivityRetryReplies(turns: Array<{ role?: string; content?
       transitionIndex = index;
     }
   }
-  if (transitionIndex < 0) return 0;
-  return turns.slice(transitionIndex + 1).filter((turn) => turn.role === "kira").length;
+  const transcriptCount = transitionIndex < 0
+    ? 0
+    : turns.slice(transitionIndex + 1).filter((turn) => turn.role === "kira").length;
+  // The persisted, activity-indicator evidence count is a fallback when the
+  // bounded transcript no longer contains the transition marker.
+  return Math.max(transcriptCount, Math.max(0, Math.floor(priorFailedAttemptCount)));
 }
 
 /**
@@ -405,6 +416,7 @@ export function countActivityRetryReplies(turns: Array<{ role?: string; content?
  */
 export function buildRetryEscalationFeedback(input: PartialFeedbackInput, priorRepeatCount = 1): string {
   const level = Math.max(1, Math.min(2, priorRepeatCount));
+  const prompt = normalize(String(input.activityPrompt || ""));
   if (input.competencyId === "math_sd4_fractions_meaning_compare") {
     return level === 1
       ? "Kita coba dengan perbandingan sederhana. Bayangkan satu kue dibagi menjadi 2 bagian sama besar, lalu kue lain dibagi menjadi 4 bagian sama besar. Apa yang berubah pada ukuran setiap potong?"
