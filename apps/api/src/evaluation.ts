@@ -416,7 +416,6 @@ export function countActivityRetryReplies(
  */
 export function buildRetryEscalationFeedback(input: PartialFeedbackInput, priorRepeatCount = 1): string {
   const level = Math.max(1, Math.min(2, priorRepeatCount));
-  const prompt = normalize(String(input.activityPrompt || ""));
   if (input.competencyId === "math_sd4_fractions_meaning_compare") {
     return level === 1
       ? "Kita coba dengan perbandingan sederhana. Bayangkan satu kue dibagi menjadi 2 bagian sama besar, lalu kue lain dibagi menjadi 4 bagian sama besar. Apa yang berubah pada ukuran setiap potong?"
@@ -427,12 +426,12 @@ export function buildRetryEscalationFeedback(input: PartialFeedbackInput, priorR
       ? "Coba baca bilangan dari kanan ke kiri. Sebutkan posisi digit yang ditanyakan terlebih dahulu, lalu tentukan nilai digit pada posisi itu."
       : "Lihat kembali tabel nilai tempat pada materi. Cocokkan digit yang ditanyakan dengan kolom posisinya, kemudian tuliskan nilainya.";
   }
-  if (input.competencyId === "bi_sd4_main_idea" && /ide pokok|gagasan utama|paragraf/.test(prompt)) {
+  if (input.competencyId === "bi_sd4_main_idea") {
     return level === 1
       ? "Coba baca semua kalimat sekali lagi. Kelompokkan kalimat yang membahas hal serupa, lalu pilih gagasan yang mencakup kelompok itu."
       : "Kita gunakan cara berbeda: pikirkan hal apa yang masih dibicarakan oleh sebagian besar kalimat jika satu detail kecil diabaikan.";
   }
-  if (input.competencyId === "bi_sd4_sequence_events" && /urutan|peristiwa|cerita|waktu/.test(prompt)) {
+  if (input.competencyId === "bi_sd4_sequence_events") {
     return level === 1
       ? "Cari kata yang menunjukkan waktu dalam cerita. Susun peristiwa sesuai urutan kata-kata itu, lalu periksa kembali pilihanmu."
       : "Mulai dari peristiwa yang disebut dalam pertanyaan. Telusuri kalimat sebelum dan sesudahnya untuk menemukan urutan yang tepat.";
