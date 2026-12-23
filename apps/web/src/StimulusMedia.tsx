@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import FractionVisual from "./FractionVisual";
 
 type CuratedImageSource = { title: string; url: string; license: string; attribution: string };
@@ -79,7 +80,7 @@ function isApprovedMedia(value: any): value is StimulusMediaAsset {
 }
 
 function MediaCard({ media, modeLabel }: { media: StimulusMediaAsset; modeLabel: string }) {
-  const frame: React.CSSProperties = { margin: "12px 0", padding: 12, border: "1px solid #e5e7eb", borderRadius: 14, background: "#fff" };
+  const frame: CSSProperties = { margin: "12px 0", padding: 12, border: "1px solid #e5e7eb", borderRadius: 14, background: "#fff" };
   const provenance = media.origin === "synthetic_data"
     ? <div style={{ marginTop: 7, fontSize: 11, color: "#64748b" }}>{media.data_note || "Data simulasi untuk latihan, bukan statistik nyata."}</div>
     : media.origin === "curated_data" || media.origin === "curated_source"
