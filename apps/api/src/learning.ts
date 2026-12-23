@@ -1,5 +1,5 @@
 import sliceConfig from "./config/sd4_slice.json";
-import { buildCompetencyNextStep } from "./next-step.ts";
+import { buildCompetencyNextStep } from "./next-step";
 
 export type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 export type Subject = "math" | "bahasa_indonesia";
