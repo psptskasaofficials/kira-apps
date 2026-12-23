@@ -859,3 +859,33 @@ Ticket status:
 - Existing practice retry selection already restores the active item and has a same-activity feedback path in the current branch; retain it and add regression verification rather than duplicating logic.
 - The activity card remains in place. UI consolidation/removal is deferred until question content can be represented without losing stimulus or answer controls.
 - CI, Preview deployment identity, and browser QA are pending. No Production or infrastructure changes.
+
+
+## KIRA-010 — Preview regression QA result (2026-12-23)
+
+### Deployment and CI evidence
+- OpenCode read-only QA verified Preview: https://cf080151.kira-web-bd2.pages.dev.
+- Cloudflare Pages project: kira-web; environment: Preview; branch: feat/kira-response-playground.
+- Deployed commit: a73737c58c3dc3945ec3d2611142894ba8680251 (Document KIRA-010 question consistency remediation).
+- User-provided Actions verification: CI #690 (5516913), #691 (a73737c), #689, and #692 all SUCCESS.
+- QA used live browser UI with synthetic data and read-only fetch-response interception to record activity_id, prompt, and reply. No code, configuration, database, Cloudflare, or Production changes were made.
+
+### Scenario results
+- A — Belajar question consistency: PASS. The active card and opening prompt matched; after the Rak C / 1.332 response, the next active question was 4.271 place value and chat did not introduce a conflicting 1.332 follow-up.
+- B — Latihan retry: PASS. An incorrect 1/6 selection retained the same activity and received same-item guidance; a correct 1/3 response advanced to the next configured item.
+- C — stale response: PASS WITH METHOD LIMITATION. An 8-second JavaScript fetch delay was simulated; after changing topic, the late response did not overwrite the catalogue. This was not DevTools/network-level throttling.
+- D — Belajar and session recovery: PASS WITH LIMITATIONS. The active question and progress restored correctly, and no next-question leak was observed. However, an incorrect answer to the Rak question received feedback about place value; restored chat also included a generic reflection that was not fully aligned with the active MCQ.
+- E — interaction controls: PASS PARTIALLY OBSERVED. MCQ, stimulus/context, reason input, and activity_id alignment were observed. Matching was not retested and remains unverified in this run.
+
+### Decision and residual tickets
+- KIRA-010 primary defects — conflicting follow-up question, retry next-question leak, and stale-response overwrite — are **VERIFIED PASS for the scenarios executed**.
+- New residual issue P2: incorrect-answer feedback for the Rak table/chart question can be off-topic (place-value hint while the Rak activity remains active). Track as a separate feedback-quality defect; do not conflate it with the primary KIRA-010 question-sync fix.
+- P3: restored chat history can differ from the original transcript and may include a generic reflection beside an active MCQ. Track as a separate restore/chat consistency issue.
+- Matching coverage remains not retested. Stale-response coverage is limited to JavaScript fetch-delay simulation.
+
+### Next priority and release gate
+1. Record KIRA-010 primary fix as PASS for executed scenarios; keep the above limitations explicit.
+2. Investigate and fix the P2 off-topic Belajar feedback with a targeted deterministic regression test; do not broaden the generic question-suppression guard without evidence.
+3. Address P3 restore transcript consistency after the P2 fix, with a focused restore regression test.
+4. Retest matching and, if tooling permits, repeat stale-response testing under browser network throttling. OpenCode remains read-only QA.
+5. Keep changes on feat/kira-response-playground. No merge to main until the applicable CI and remaining required QA gates are green. No Production or infrastructure changes without explicit approval.
