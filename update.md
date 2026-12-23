@@ -913,3 +913,32 @@ Ticket status:
 - Verification after correction: commit exists on `feat/kira-response-playground`; no Actions run was returned at the time of this log update. CI is therefore PENDING/NOT YET OBSERVED, not passed. Preview still must be verified against the eventual passing HEAD before browser regression.
 - No Production, infrastructure, database, Cloudflare configuration, or Worker changes. No merge to `main`.
 - Next gate: confirm CI for `24b773c` is SUCCESS; if it fails, inspect the exact failing job before further edits. Then verify a Preview deployment with the exact passing HEAD SHA and resume OpenCode regression QA.
+
+
+## KIRA-010 P2 Preview regression QA — 2026-12-23
+
+### Deployment and CI evidence
+- OpenCode verified Preview URL: https://fffb2ed5.kira-web-bd2.pages.dev.
+- Cloudflare Pages project: `kira-web`; environment: Preview; branch: `feat/kira-response-playground`.
+- Deployed SHA and origin HEAD both match: `8fe32a11a9220275088d4ba30c4824c18c6cb904`.
+- User-provided CI evidence: #708 (commit `24b773c`) SUCCESS; #709 PR sync SUCCESS; #710 (HEAD `8fe32a1`) SUCCESS; #711 PR sync SUCCESS.
+- Browser regression was performed against the exact deployed HEAD.
+
+### Scenario results
+- PASS: 11 scenarios — 4.271 place-value feedback; fraction 1/4 conceptual-partial correction and correct-answer recognition; activity-grounded competency guard; Belajar question/chat consistency; Latihan retry/progression; cross-mode recovery choice; table/chart stimulus; fraction illustration; matching interaction; basic answer/reason/navigation smoke.
+- PASS WITH LIMITATIONS: 2 scenarios — Rak/table-chart wrong-answer feedback did not leak place-value guidance but remained generic; home/catalog/refresh/recovery smoke passed without a comprehensive console/network audit.
+- FAIL: 0.
+- BLOCKED / NOT TESTED: 8 — stale-response retest on this deployment; two-account isolation and duplicate-submit/idempotency; real viewport responsive checks; full restore transcript comparison; BI off-topic feedback; failed-image fallback; all answer-format coverage.
+- Note: the submitted report's summary counts (11 / 3 / 0 / 10) do not match its scenario table. The table contains 11 PASS, 2 PASS WITH LIMITATIONS, 0 FAIL, and 8 BLOCKED/NOT TESTED across 21 scenarios. The table-level counts are recorded here.
+
+### New finding
+- KIRA-010-P2A (P2): on the Rak/table-chart question, the incorrect response “Rak A dengan 1.200 buku” received a generic prompt asking which clue supports the answer. It no longer leaks place-value feedback, but it does not direct the learner explicitly to compare the table/chart values or rack totals.
+- Expected behavior: guide the learner to compare the displayed quantities and use the table/chart as evidence without revealing the correct rack or value.
+
+### Decision and next gates
+- QA decision: **PASS WITH LIMITATIONS**. This is not a full release/merge gate because multiple P1/P2 scenarios remain blocked or untested.
+- Next implementation priority: improve Rak/table-chart wrong-answer feedback with a stimulus-grounded deterministic hint and regression tests; preserve the existing activity-grounding guard.
+- In parallel, prepare safe synthetic-account isolation/idempotency QA and identify a browser/tooling path for actual 390/768/1366 viewport checks. Do not perform duplicate-submit tests against real accounts or data.
+- After implementation: require CI SUCCESS, verify exact Preview SHA, then retest Rak feedback and the 4.271 non-regression control.
+- Further QA: repeat stale-response on this exact build; test restore transcript, BI feedback, failed-image fallback, console/network, and all answer formats as tooling permits.
+- No merge to `main`, Production deployment, database mutation, Cloudflare configuration, Worker binding, or infrastructure change was made.
