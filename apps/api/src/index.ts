@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { buildSessionRestorePayload } from "./session-restore";
 import { withTimeout } from "./timeout";
@@ -732,6 +732,9 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       }
     }
   }
+
+  // Completion is authoritative: later feedback/transition guards must not append a new question.
+  finalOut.reply_text = enforceLearnCompletionReply(finalOut.reply_text, learnCompleted);
 
   await saveTurn(env.DB, session.id, child_id, "kira", finalOut.reply_text);
   await cleanupConversationTurns(env.DB, session.id);
