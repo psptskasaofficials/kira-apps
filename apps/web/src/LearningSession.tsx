@@ -308,6 +308,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                 <div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Cerita / konteks</div>
                 <div style={{fontSize:14, color:'#111827', lineHeight:1.7}}><MathText text={String(learnContent.stimulus || 'Perhatikan materi berikut.')} /></div>
               </div>
+              {(learnContent.visual || learnContent.media) && <StimulusMedia visualId={learnContent.visual} media={learnContent.media} competencyId={selected?.id ?? null} mode={mode} />}
               {learnContent.modeling && <div style={{background:'#fff', borderRadius:10, padding:12, lineHeight:1.7, fontSize:14, color:'#374151'}}><div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Contoh / konsep</div><MathText text={String(learnContent.modeling)} /></div>}
               <div style={{marginTop:10, fontSize:12, color:'#1d4ed8'}}>Setelah baca materi, jawab pertanyaan pemandu dari KIRA di bawah.</div>
             </div>
@@ -324,7 +325,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
               <div style={{fontSize:12, fontWeight:700, color:'#c2410c', marginBottom:6}}>Bantuan visual / penjelasan</div>
               {supportMaterial.explanation && <div style={{fontSize:14, color:'#7c2d12', lineHeight:1.7, marginBottom:8}}><MathText text={String(supportMaterial.explanation)} /></div>}
               {supportMaterial.example && <div style={{background:'#fff', borderRadius:10, padding:10, fontSize:13, color:'#374151', lineHeight:1.7, marginBottom:8}}><strong>Contoh:</strong> <MathText text={String(supportMaterial.example).replace(/^Contoh:\s*/i,'')} /></div>}
-              {supportMaterial.visual && <StimulusMedia visualId={supportMaterial.visual} competencyId={selected?.id ?? null} mode={mode} />}
+              {(supportMaterial.visual || supportMaterial.media) && <StimulusMedia visualId={supportMaterial.visual} media={supportMaterial.media} competencyId={selected?.id ?? null} mode={mode} />}
               {supportMaterial.prompt_hint && <div style={{fontSize:12, color:'#9a3412', marginTop:8}}><MathText text={String(supportMaterial.prompt_hint)} /></div>}
             </div>
           )}          <div className="session-chat" aria-live="polite">
@@ -359,6 +360,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                   <strong>Pertanyaan:</strong> {activity.prompt}
                 </div>
               )}
+              {(activity?.visual || activity?.media) && <StimulusMedia visualId={activity.visual} media={activity.media} competencyId={selected?.id ?? null} mode={mode} />}
               {activity?.type === "true_false" && activity?.statements?.length > 0 && (
                 <div className="session-options" style={{display:"grid",gap:10,marginBottom:12}}>
                   {activity.statements.map((item:any)=>(
