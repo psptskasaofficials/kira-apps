@@ -1,10 +1,11 @@
 import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
+import { buildSessionRestorePayload } from "./session-restore";
 import { withTimeout } from "./timeout";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
-  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns, decideNextStage, buildSessionRestorePayload,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns, decideNextStage,
 } from "./learning";
 
 interface Env {
@@ -219,7 +220,9 @@ async function handleRestoreSession(request: Request, env: Env, cors: Headers): 
   if (!session) return json({ error: "Sesi aktif tidak ditemukan atau token tidak cocok." }, 404, cors);
   const turns = await getRecentTurns(env.DB, session.id, 60);
   const evidence = await getEvidenceBySession(env.DB, session.id);
-  const restored = buildSessionRestorePayload(session as any, turns, evidence);
+  const competency = getCompetency(String(session.competency_id));
+  if (!competency) return json({ error: "Kompetensi sesi tidak ditemukan." }, 500, cors);
+  const restored = buildSessionRestorePayload(session as any, turns, evidence, competency as any);
   if (!restored.recoverable) return json({ recoverable: false, message: restored.reason }, 409, cors);
   return json(restored, 200, cors);
 }
