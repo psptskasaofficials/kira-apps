@@ -373,3 +373,9 @@ export function buildPartialFeedback(input: PartialFeedbackInput): string {
   }
   return "Ada bagian jawaban yang sudah mengarah. Petunjuk mana pada soal yang paling kuat mendukung bagian tersebut?";
 }
+
+
+/** Final Belajar response must agree with the completed activity state. */
+export function buildLearnCompletionReply(): string {
+  return "Benar, jawabanmu sudah tepat. Tahap Belajar untuk topik ini selesai. Pilih tombol Lihat ringkasan belajar untuk melihat rangkuman dan langkah berikutnya.";
+}
