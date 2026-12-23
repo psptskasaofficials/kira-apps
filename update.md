@@ -825,6 +825,7 @@ Ticket status:
 - `610b45e14db9172025064dc6effa206c3c5ec63c` — changed the SD4 place-value guided question to ask learners to use the displayed rack table and bar chart, expecting Rak C and 1.332 books.
 - `e48a3f245f2809288323db028a4f9e63157cb276` — added an explicit text fallback when requested visual media is unavailable or fails approval checks.
 - `65caddc1e1ccc91ae470d35ac95260a9f68b10bf` — styled the cross-mode recovery notice.
+- `73a3621a7e1903bfdf77578464df4d2ce0b98484` — aligned the session page heading and description with the restored session mode.
 
 ### Verification and constraints
 - Push CI #661 and pull-request CI #662 for the earlier deployed checkpoint `184884b` both completed SUCCESS. These results do not validate the remediation commits above.
