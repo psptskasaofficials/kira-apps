@@ -43,6 +43,38 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [trueFalseAnswers, setTrueFalseAnswers] = useState<Record<string,boolean>>({});
   const [searchQuery, setSearchQuery] = useState("");
+  const [pendingRecovery, setPendingRecovery] = useState<{ data: any; token: string } | null>(null);
+
+  function applyRecoveredSession(data: any, token: string) {
+    const competency = COMPETENCIES.find((item) => item.id === data?.session?.competency_id);
+    if (!competency || !data?.session?.id) {
+      setError("Topik sesi sebelumnya tidak tersedia pada versi ini. Pilih topik lain untuk memulai sesi baru.");
+      setPendingRecovery(null);
+      return;
+    }
+    setSelected(competency);
+    setSessionId(data.session.id);
+    setSessionToken(token);
+    setStage(data.session.stage || "learn");
+    setMode(data.mode === "practice" ? "practice" : "learn");
+    setMessages(Array.isArray(data.messages) ? data.messages : []);
+    setActivity(data.current_activity || null);
+    setLearnContent(data.learn_content || null);
+    setSupportMaterial(data.support_material || null);
+    setSummary(data.summary || null);
+    setSelectedOption("");
+    setReason("");
+    setMatchingAnswers({});
+    setSelectedOptions([]);
+    setTrueFalseAnswers({});
+    setInput("");
+    setPendingRecovery(null);
+    setError(null);
+  }
+
+  function continueRecoveredSession() {
+    if (pendingRecovery) applyRecoveredSession(pendingRecovery.data, pendingRecovery.token);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -70,27 +102,11 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           setError(data?.message || "Sesi sebelumnya belum dapat dipulihkan dengan aman. Mulai sesi baru.");
           return;
         }
-        const competency = COMPETENCIES.find((item) => item.id === data.session.competency_id);
-        if (!competency) {
-          setError("Topik sesi sebelumnya tidak tersedia pada versi ini. Pilih topik untuk memulai sesi baru.");
+        if ((data.mode === "practice" ? "practice" : "learn") !== initialMode) {
+          setPendingRecovery({ data, token });
           return;
         }
-        setSelected(competency);
-        setSessionId(data.session.id);
-        setSessionToken(token);
-        setStage(data.session.stage || "learn");
-        setMode(data.mode === "practice" ? "practice" : "learn");
-        setMessages(Array.isArray(data.messages) ? data.messages : []);
-        setActivity(data.current_activity || null);
-        setLearnContent(data.learn_content || null);
-        setSupportMaterial(data.support_material || null);
-        setSummary(data.summary || null);
-        setSelectedOption("");
-        setReason("");
-        setMatchingAnswers({});
-        setSelectedOptions([]);
-        setTrueFalseAnswers({});
-        setInput("");
+        applyRecoveredSession(data, token);
       } catch {
         if (!cancelled) setError("Koneksi untuk memulihkan sesi belum tersedia. Periksa jaringan lalu muat ulang halaman.");
       }
@@ -229,7 +245,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     finally { setLoading(false); }
   }
 
-  function reset() { setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); setMatchingAnswers({}); }
+  function reset() { try { window.localStorage.removeItem("kira:session-token:" + childId); } catch {} setPendingRecovery(null); setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); setMatchingAnswers({}); }
 
   return (
     <section className="session-page" aria-labelledby="session-title">
@@ -247,6 +263,19 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           className="session-kira-avatar"
         />
       </div>
+
+      {pendingRecovery && !sessionId && (
+        <div className="session-recovery-notice" role="status" aria-live="polite">
+          <strong>Ada sesi {pendingRecovery.data.mode === "practice" ? "Latihan" : "Belajar"} yang belum selesai.</strong>
+          <p>
+            Topik: {COMPETENCIES.find((item) => item.id === pendingRecovery.data.session?.competency_id)?.title || "Topik sebelumnya"}.
+            Sesi ini berbeda dari mode yang sedang dibuka. Progres lama tidak akan diganti otomatis.
+          </p>
+          <button type="button" className="session-card-cta" onClick={continueRecoveredSession}>
+            Lanjutkan sesi {pendingRecovery.data.mode === "practice" ? "Latihan" : "Belajar"}
+          </button>
+        </div>
+      )}
 
       {!sessionId && (
         <section className="material-browser" aria-label="Pilih materi belajar">
