@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply, buildRetryEscalationFeedback } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { buildSessionRestorePayload } from "./session-restore";
 import { withTimeout } from "./timeout";
@@ -730,6 +730,24 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       } else {
         finalOut.reply_text = "Belum tepat. Perhatikan kembali informasi pada soal yang sedang tampil, lalu gunakan data atau petunjuk yang tersedia untuk mencoba lagi.";
       }
+    }
+  }
+
+  // If identical retry feedback was already shown, change the support strategy.
+  // Keep the same activity visible; only the hint is escalated.
+  if (!learnCompleted && sameActivityNeedsRetry) {
+    const normalizeReply = (value: unknown) => String(value || "").toLocaleLowerCase("id").replace(/\s+/g, " ").trim();
+    const currentReply = normalizeReply(finalOut.reply_text);
+    const priorRepeatCount = recentTurns.filter((turn: any) => turn.role === "kira" && normalizeReply(turn.content) === currentReply).length;
+    if (priorRepeatCount > 0) {
+      finalOut.reply_text = buildRetryEscalationFeedback({
+        competencyId: session.competency_id,
+        misconceptionTag: evidenceSignal.misconception_tag,
+        activityPrompt: String(nextActivity?.prompt || nextActivity?.context || ""),
+        answerText: message,
+        evidenceRequired,
+        evidenceProvided,
+      }, priorRepeatCount);
     }
   }
 
