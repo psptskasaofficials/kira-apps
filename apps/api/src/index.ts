@@ -406,7 +406,19 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         requiresReason: diagActivity.ask_reason === true && !evidenceRequired,
         reasonRubric: diagActivity.reason_rubric || activePracticeItem?.rubric?.reason_rubric || [],
         subject: session.subject,
+        competencyId: session.competency_id,
         prompt: [diagActivity.prompt, diagActivity.context, ...(diagActivity.options || []).map((option: any) => option.label)].filter(Boolean).join(" ") || String(activePracticeItem?.prompt || ""),
+      });
+      // Log only decision metadata; never log the child's answer or free-text reason.
+      console.info("[kira-api] choice evaluation", {
+        competency_id: session.competency_id,
+        activity_id: activity_id || null,
+        subject: session.subject,
+        requires_reason: diagActivity.ask_reason === true && !evidenceRequired,
+        reason_present: !!reason.trim(),
+        selected_matches_key: selected_option === String(diagActivity.correct_option || ""),
+        answer_result: evaluated.answer_result,
+        reasoning_quality: evaluated.reasoning_quality,
       });
       evidenceSignal.answer_result = evaluated.answer_result;
       evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
@@ -730,7 +742,24 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   // Escalate by the number of tutor retries since this activity became active.
   // Counting identical strings fails once level-one feedback differs from the base prompt.
   if (!learnCompleted && sameActivityNeedsRetry) {
-    const retryAttempt = countActivityRetryReplies(recentTurns);
+    // Learn check activities have a stable indicator ID. Count only prior failed
+    // evidence for that active check as a deterministic fallback to transcript
+    // markers, which may fall outside the bounded recent-turn window.
+    const priorFailedCheckAttempts = session.stage === "learn" && activity_id === checkActivityId
+      ? evidence.filter((item: any) =>
+          item.indicator_id === (activeActivity?.indicator_id || diagActivity?.indicator_id)
+          && (item.answer_result === "partial" || item.answer_result === "incorrect")
+        ).length
+      : 0;
+    const retryAttempt = countActivityRetryReplies(recentTurns, priorFailedCheckAttempts);
+    console.info("[kira-api] retry escalation", {
+      competency_id: session.competency_id,
+      activity_id: activity_id || null,
+      transcript_retry_count: countActivityRetryReplies(recentTurns),
+      prior_failed_check_attempts: priorFailedCheckAttempts,
+      retry_attempt: retryAttempt,
+      escalation_applied: retryAttempt > 0,
+    });
     if (retryAttempt > 0) {
       finalOut.reply_text = buildRetryEscalationFeedback({
         competencyId: session.competency_id,
