@@ -1500,7 +1500,31 @@
           {
             "id": "stimulus",
             "type": "stimulus",
-            "text": "Di ruang baca ada 3.482 buku. Kita dapat melihat bilangan itu melalui ribuan, ratusan, puluhan, dan satuan."
+            "text": "Di ruang baca ada 3.482 buku. Kita dapat melihat bilangan itu melalui ribuan, ratusan, puluhan, dan satuan.",
+            "media": [
+              {
+                "kind": "table",
+                "origin": "synthetic_data",
+                "review_status": "approved",
+                "title": "Jumlah buku pada setiap rak",
+                "alt": "Tabel simulasi jumlah buku pada tiga rak. Rak A 1.200 buku, Rak B 950 buku, Rak C 1.332 buku.",
+                "columns": ["Rak", "Jumlah buku"],
+                "rows": [["Rak A", "1.200"], ["Rak B", "950"], ["Rak C", "1.332"]],
+                "caption": "Amati nilai pada setiap rak dan bandingkan jumlahnya.",
+                "data_note": "Data simulasi untuk latihan. Jumlah seluruh rak adalah 3.482 buku."
+              },
+              {
+                "kind": "bar_chart",
+                "origin": "synthetic_data",
+                "review_status": "approved",
+                "title": "Perbandingan jumlah buku per rak",
+                "alt": "Grafik batang simulasi: Rak A 1.200 buku, Rak B 950 buku, Rak C 1.332 buku.",
+                "data": [{"label": "Rak A", "value": 1200}, {"label": "Rak B", "value": 950}, {"label": "Rak C", "value": 1332}],
+                "unit": "buku",
+                "caption": "Rak dengan batang paling panjang memiliki jumlah buku terbanyak.",
+                "data_note": "Data simulasi; bukan hasil pendataan perpustakaan nyata."
+              }
+            ]
           },
           {
             "id": "modeling",
