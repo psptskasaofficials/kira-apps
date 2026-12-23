@@ -1,4 +1,4 @@
-import sliceConfig from "./config/sd4_slice.json";
+import sliceConfig from "./config/sd4_slice.json" with { type: "json" };
 
 export type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 export type Subject = "math" | "bahasa_indonesia";
