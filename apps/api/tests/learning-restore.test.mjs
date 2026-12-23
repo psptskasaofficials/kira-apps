@@ -104,3 +104,39 @@ test("restore keeps the final learning check active after an incorrect check res
   assert.equal(result.recoverable, true);
   assert.equal(result.current_activity.activity_id, check.id || "learn_check");
 });
+
+test("restore counts completed items rather than raw turns after multiple retries", () => {
+  const comp = competency();
+  const turns = [
+    { role: "child", content: "Jawaban salah pertama" },
+    { role: "kira", content: "Coba lagi." },
+    { role: "child", content: "Jawaban parsial" },
+    { role: "kira", content: "Lengkapi alasanmu." },
+    { role: "child", content: "Jawaban benar" },
+    { role: "kira", content: "Tepat. Lanjut." },
+  ];
+  const result = buildSessionRestorePayload(session(), turns, [
+    { answer_result: "incorrect" },
+    { answer_result: "partial" },
+    { answer_result: "correct" },
+  ], comp);
+  assert.equal(result.recoverable, true);
+  assert.equal(result.current_activity.activity_id, comp.practice_items[1].id);
+});
+
+test("restore advances from guided learning after an initial wrong attempt and later correct answer", () => {
+  const comp = competency();
+  const turns = [
+    { role: "child", content: "Belum tahu" },
+    { role: "kira", content: "Coba perhatikan lagi." },
+    { role: "child", content: "1/4" },
+    { role: "kira", content: "Tepat." },
+  ];
+  const result = buildSessionRestorePayload(session("learn"), turns, [
+    { answer_result: "incorrect" },
+    { answer_result: "correct" },
+  ], comp);
+  const check = comp.learn_flow.steps.find((step) => step.type === "check_understanding");
+  assert.equal(result.recoverable, true);
+  assert.equal(result.current_activity.activity_id, check.id || "learn_check");
+});
