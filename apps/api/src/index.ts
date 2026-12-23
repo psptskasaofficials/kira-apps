@@ -294,7 +294,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       ? (activeLearnStep?.type === "guided_question"
           ? { type: "guided_prompt", activity_id: guidedActivityId, prompt: activeLearnStep.prompt, context: learnStimulusForValidation, expected: activeLearnStep.expected || null, indicator_id: activeLearnStep.indicator_id || "I1" }
           : activeLearnStep?.activity
-            ? { ...activeLearnStep.activity, activity_id: checkActivityId, context: activeLearnStep.activity.context || learnStimulusForValidation }
+            ? { ...activeLearnStep.activity, activity_id: checkActivityId, indicator_id: activeLearnStep.indicator_id || activeLearnStep.activity.indicator_id || null, context: activeLearnStep.activity.context || learnStimulusForValidation }
             : null)
       : (competency as any)?.diagnosis?.activity;
   const diagActivity = activeActivity || (competency as any)?.diagnosis?.activity;
@@ -416,6 +416,8 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         subject: session.subject,
         requires_reason: diagActivity.ask_reason === true && !evidenceRequired,
         reason_present: !!reason.trim(),
+        reason_length: reason.trim().length,
+        fraction_competency_match: session.competency_id === "math_sd4_fractions_meaning_compare",
         selected_matches_key: selected_option === String(diagActivity.correct_option || ""),
         answer_result: evaluated.answer_result,
         reasoning_quality: evaluated.reasoning_quality,
@@ -616,13 +618,13 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       (session as any).stage = "progress";
       nextActivity = null;
     } else if (guidedIsActive && evidenceSignal.answer_result === "correct" && check?.activity) {
-      nextActivity = { ...check.activity, activity_id: checkId };
+      nextActivity = { ...check.activity, activity_id: checkId, indicator_id: check.indicator_id || check.activity.indicator_id || null };
     } else if (activeActivity?.activity_id) {
       // Keep the exact active learning prompt visible until its answer is correct.
       // This also prevents the UI from clearing the question after a partial response.
       nextActivity = activeActivity;
     } else if (check?.activity) {
-      nextActivity = { ...check.activity, activity_id: checkId };
+      nextActivity = { ...check.activity, activity_id: checkId, indicator_id: check.indicator_id || check.activity.indicator_id || null };
     }
   } else if ((session.stage as any) === 'practice') {
     if (prevStage !== 'practice') {
@@ -745,9 +747,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     // Learn check activities have a stable indicator ID. Count only prior failed
     // evidence for that active check as a deterministic fallback to transcript
     // markers, which may fall outside the bounded recent-turn window.
-    const priorFailedCheckAttempts = session.stage === "learn" && activity_id === checkActivityId
+    const retryIndicatorId = activeActivity?.indicator_id || diagActivity?.indicator_id || evidenceSignal.indicator_id || null;
+    const priorFailedCheckAttempts = activity_id === checkActivityId && retryIndicatorId
       ? evidence.filter((item: any) =>
-          item.indicator_id === (activeActivity?.indicator_id || diagActivity?.indicator_id)
+          String(item.indicator_id || "") === String(retryIndicatorId)
           && (item.answer_result === "partial" || item.answer_result === "incorrect")
         ).length
       : 0;
@@ -755,6 +758,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     console.info("[kira-api] retry escalation", {
       competency_id: session.competency_id,
       activity_id: activity_id || null,
+      active_indicator_id: retryIndicatorId,
       transcript_retry_count: countActivityRetryReplies(recentTurns),
       prior_failed_check_attempts: priorFailedCheckAttempts,
       retry_attempt: retryAttempt,
