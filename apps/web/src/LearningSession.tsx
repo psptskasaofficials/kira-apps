@@ -219,13 +219,15 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       if (data.learn_content) setLearnContent(data.learn_content);
       if (data.support_material) setSupportMaterial(data.support_material);
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
-      const preserveChoiceForReason = !!chosen && !reason.trim()
-        && data.current_activity?.activity_id === activity?.activity_id
-        && /alasan|mengapa|kenapa|jelaskan|sebab/i.test(String(data.reply?.reply_text || ""));
-      // The API is authoritative: a missing next activity means the current
-      // activity has ended. Never leave a stale prompt available for submission.
+      // Keep the learner's selected option while the server confirms that
+      // the same activity is still active, regardless of the wording of its hint
+      // or whether a reason was already supplied.
+      const sameActivityRemains = !!data.current_activity
+        && data.current_activity.activity_id === activity?.activity_id;
+      // The API is authoritative: a missing or different activity clears stale
+      // selection state so an answer cannot be submitted against another item.
       setActivity(data.current_activity || null);
-      setSelectedOption(preserveChoiceForReason ? selectedOption : "");
+      setSelectedOption(sameActivityRemains && chosen ? selectedOption : "");
       setReason("");
       setSelectedOptions([]);
       setTrueFalseAnswers({});
