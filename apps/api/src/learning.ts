@@ -1,4 +1,5 @@
 import sliceConfig from "./config/sd4_slice.json";
+import { buildCompetencyNextStep } from "./next-step.ts";
 
 export type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 export type Subject = "math" | "bahasa_indonesia";
@@ -425,19 +426,7 @@ export function buildSummaryAndNextStep(competency: Competency, agg: any) {
   const weak = (agg.subcompetencies || []).find((s:any)=>["belum_cukup_bukti","pengenalan","berkembang"].includes(s.level));
   const weakName = weak ? weak.title : null;
   const summary = `Pada ${ (competency as any).title }, kamu ${label}.` + (weakName ? ` Yang masih perlu dilatih: ${weakName}.` : " Kamu sudah menunjukkan pemahaman yang cukup stabil pada slice ini.");
-  let next = "Coba ulangi latihan singkat untuk memperkuat pemahaman.";
-  if ((competency as any).subject === "math") {
-    if (!weak || ["belum_cukup_bukti","pengenalan"].includes(weak.level)) next = `Latihan lagi makna pecahan dengan contoh benda utuh yang dibagi sama${weakName?` (${weakName})`:""}.`;
-    else if (weak.level === "berkembang") next = "Coba 1 soal perbandingan pecahan baru dan jelaskan alasannya.";
-    else if (weak.level === "cakap") next = "Coba soal transfer pecahan yang lebih bervariasi tanpa bantuan.";
-    else next = "Lanjut ke materi pecahan berikutnya dengan soal cerita sederhana.";
-  } else {
-    if (!weak || ["belum_cukup_bukti","pengenalan"].includes(weak.level)) next = `Latihan menemukan inti paragraf dengan bantuan contoh${weakName?` (${weakName})`:""}.`;
-    else if (weak.level === "berkembang") next = "Coba tentukan ide pokok lalu tunjukkan 1 kalimat bukti.";
-    else if (weak.level === "cakap") next = "Coba paragraf lebih panjang dan jelaskan bukti ide pokoknya.";
-    else next = "Lanjut ke latihan menentukan ide pokok pada teks yang lebih panjang.";
-  }
-  return { summary_text: summary, next_step: next };
+  const next = buildCompetencyNextStep(competency as any, weak);  return { summary_text: summary, next_step: next };
 }
 
 export function buildLearningMessages(args: {
