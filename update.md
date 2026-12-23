@@ -952,3 +952,30 @@ Ticket status:
 - Commits: implementation `1f9805b48c544efffdd4431a104cc2d01cd9ca15`; tests `8079a11cef86b4b652bd52da4186064149de8b26`.
 - Verification status at log time: branch HEAD `8079a11cef86b4b652bd52da4186064149de8b26`; GitHub Actions #714 (implementation commit) and #715 (test commit / HEAD) were QUEUED. CI outcome, Preview deployment identity, and browser QA are pending; no PASS claim is made.
 - Next gate: wait for CI on exact HEAD. If successful, verify Preview deployed SHA, then retest Rak feedback and 4.271 non-regression. No Production, infrastructure, database, or `main` changes.
+
+
+## KIRA-010-P2A — Preview QA PASS — 2026-12-23
+
+### Prerequisites and deployment identity
+- OpenCode read-only QA verified branch `feat/kira-response-playground`, origin HEAD `a52b909f6b014e84cf13c94b8854007e9874463f`.
+- GitHub Actions #714 (implementation), #715 (test), #716 (PR sync), #717 (HEAD), and #718 (PR sync) all reported SUCCESS.
+- Cloudflare Pages Preview: https://c40db7a5.kira-web-bd2.pages.dev, project `kira-web`, branch `feat/kira-response-playground`.
+- Deployed SHA `a52b909f6b014e84cf13c94b8854007e9874463f` matches origin HEAD. Prerequisites: PASS.
+
+### Browser scenario results
+- P2A-01 — Rak/table/chart wrong answer: PASS. The learner was directed to compare rack quantities in the table, inspect the longest chart bar, and use table values as evidence. Feedback did not reveal Rak C / 1.332 and did not leak 4.271 place-value hints. The active guided prompt remained unchanged.
+- P2A-02 — 4.271 place-value wrong answer: PASS. Feedback remained relevant to digit position/place value; no Rak/table/chart hint appeared.
+- P2A-03 — Bahasa Indonesia main-idea wrong answer: PASS. Feedback remained relevant to summarizing the paragraph; no Rak or place-value hint appeared.
+- P2A-04 — retry/progression: PASS. Wrong answers retained the active activity; a correct Rak answer advanced to the configured 4.271 check activity.
+- Overall decision: **PASS for P2A-01 through P2A-04**.
+
+### Limitations
+- Console/network were not audited separately; no blocking error was observed in the main flow.
+- Screenshot artifact was saved by OpenCode but was not visually reviewed by the model.
+- These limitations do not change the scoped PASS decision; they do not imply a full-system or release-wide PASS.
+
+### Next priority / scope
+- Close KIRA-010-P2A for the four tested scenarios; do not reopen the rack feedback fix absent new evidence.
+- Continue remaining KIRA-010 verification in dependency order: (1) stale-response retest on exact current Preview SHA, (2) restore transcript consistency and BI feedback, (3) safe synthetic-account isolation/idempotency, (4) actual responsive viewport checks and failed-image fallback, then broader answer-format and console/network coverage.
+- Independent read-only audits may run in parallel only where they do not share mutable browser session state. Account-isolation/idempotency must use isolated synthetic accounts and remain blocked if safe fixtures are unavailable.
+- No merge to `main`, Production deployment, database/Worker/binding/Cloudflare configuration change, or infrastructure mutation was performed or authorized by this QA result.
