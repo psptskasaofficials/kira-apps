@@ -902,3 +902,14 @@ Ticket status:
 - Implementation commits: `940c79d`, `4b2246d`, `bcdfda7`, `b57efad`, `f39d540`.
 - Verification status: code and regression assertions added; GitHub Actions run #701 was observed in progress before the final guard commit. CI for the final branch head and Preview browser retest are still pending. No Production or infrastructure changes.
 - Next gate: require CI SUCCESS, then verify exact Preview deployment SHA and ask OpenCode to retest the P2 Rak incorrect-answer scenario plus the 4.271 control scenario. Keep P3 restore transcript consistency separate.
+
+
+### KIRA-010 P2 CI failure analysis and test correction — 2026-12-23
+
+- Inspected failed GitHub Actions runs #706 (push) and #707 (PR sync) for HEAD `d707547baa17722a7465c9750a15de0b2ee84e44`.
+- Both runs passed dependency installation and Typecheck, then failed in API unit tests: 61/62 passed; the sole failure was `partial feedback for fractions targets the concept, not generic evidence` at `apps/api/tests/evaluation.test.mjs:357`.
+- Root cause: the test called `buildPartialFeedback` with only a competency ID, while the new activity-grounding contract intentionally requires the actual activity prompt before returning a competency-specific hint. Production retry/transition call sites provide `nextActivityPrompt`.
+- Corrected the regression test to pass a representative fraction activity prompt, preserving the prompt-match guard and testing the intended contract. Commit: `24b773c04e2404c0c2bfe33e6e387c8d14b1bb52`.
+- Verification after correction: commit exists on `feat/kira-response-playground`; no Actions run was returned at the time of this log update. CI is therefore PENDING/NOT YET OBSERVED, not passed. Preview still must be verified against the eventual passing HEAD before browser regression.
+- No Production, infrastructure, database, Cloudflare configuration, or Worker changes. No merge to `main`.
+- Next gate: confirm CI for `24b773c` is SUCCESS; if it fails, inspect the exact failing job before further edits. Then verify a Preview deployment with the exact passing HEAD SHA and resume OpenCode regression QA.
