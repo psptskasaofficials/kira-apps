@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply, buildRetryEscalationFeedback } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply, buildRetryEscalationFeedback, countActivityRetryReplies } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { buildSessionRestorePayload } from "./session-restore";
 import { withTimeout } from "./timeout";
@@ -626,12 +626,6 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         : (next?.prompt ? { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : null);
     }
   }
-  // The deterministic activity card remains authoritative in Learn mode.
-  // Do not let free-form tutor text introduce a second, conflicting question.
-  if ((session.stage as any) === "learn" && nextActivity?.activity_id === activity_id && nextActivity?.prompt && String(replyText || "").includes("?")) {
-    replyText = "Terima kasih sudah menjelaskan pemikiranmu. Pertanyaan aktif tetap sama. Silakan jawab pertanyaan yang tampil pada bagian soal di bawah.";
-  }
-
   // In practice, an incorrect or incomplete response stays on the same item for a guided retry.
   if ((session.stage as any) === 'practice' && activity_id && finalOutNeedsRetry(evidenceSignal.answer_result)) {
     const active = practiceItems.find((item: any) => item.id === activity_id);
@@ -733,13 +727,11 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     }
   }
 
-  // If identical retry feedback was already shown, change the support strategy.
-  // Keep the same activity visible; only the hint is escalated.
+  // Escalate by the number of tutor retries since this activity became active.
+  // Counting identical strings fails once level-one feedback differs from the base prompt.
   if (!learnCompleted && sameActivityNeedsRetry) {
-    const normalizeReply = (value: unknown) => String(value || "").toLocaleLowerCase("id").replace(/\s+/g, " ").trim();
-    const currentReply = normalizeReply(finalOut.reply_text);
-    const priorRepeatCount = recentTurns.filter((turn: any) => turn.role === "kira" && normalizeReply(turn.content) === currentReply).length;
-    if (priorRepeatCount > 0) {
+    const retryAttempt = countActivityRetryReplies(recentTurns);
+    if (retryAttempt > 0) {
       finalOut.reply_text = buildRetryEscalationFeedback({
         competencyId: session.competency_id,
         misconceptionTag: evidenceSignal.misconception_tag,
@@ -747,7 +739,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         answerText: message,
         evidenceRequired,
         evidenceProvided,
-      }, priorRepeatCount);
+      }, retryAttempt);
     }
   }
 
