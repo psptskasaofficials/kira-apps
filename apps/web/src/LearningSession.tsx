@@ -252,21 +252,39 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
 
   async function completeSession() {
     if (!sessionId || !sessionToken || loading) return;
+    const requestId = requestGeneration.current;
+    const requestSessionId = sessionId;
     setLoading(true); setError(null);
     try {
-      const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/complete`, {
+      const r = await fetch(`${API_URL}/v1/learning/sessions/${requestSessionId}/complete`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ child_id: childId, session_token: sessionToken }),
       });
       const data = await r.json();
+      if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
       if (!r.ok) throw new Error(data?.error || "Gagal menyelesaikan sesi.");
       setStage("progress");
       setSummary({ summary_text: data.summary_text, next_step: data.next_step, level: data.mastery?.level });
-    } catch (e: any) { setError(e.message || "Gagal menyelesaikan sesi."); }
-    finally { setLoading(false); }
+    } catch (e: any) {
+      if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
+      setError(e.message || "Gagal menyelesaikan sesi.");
+    } finally {
+      if (requestId === requestGeneration.current && requestSessionId === sessionId) setLoading(false);
+    }
   }
 
-  function reset() { requestGeneration.current += 1; try { window.localStorage.removeItem("kira:session-token:" + childId); } catch {} setPendingRecovery(null); setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); setMatchingAnswers({}); }
+  function reset() {
+    // Invalidate in-flight work before clearing loading so stale finally blocks
+    // cannot keep the catalog locked or clear a newer request's loading state.
+    requestGeneration.current += 1;
+    setLoading(false);
+    try { window.localStorage.removeItem("kira:session-token:" + childId); } catch {}
+    setPendingRecovery(null); setSessionId(null); setSessionToken(null); setMessages([]);
+    setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput("");
+    setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode);
+    setSelectedOption(""); setReason(""); setMatchingAnswers({}); setSelectedOptions([]);
+    setTrueFalseAnswers({});
+  }
 
   return (
     <section className="session-page" aria-labelledby="session-title">
