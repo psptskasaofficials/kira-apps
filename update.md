@@ -782,3 +782,29 @@ Ticket status:
 - KIRA-006 and KIRA-007 remain OPEN pending a fresh exact-commit Preview deployment and OpenCode browser retest. Unit-test success does not replace browser evidence.
 - KIRA-008 remains OPEN / P2. No session recovery implementation has been made; next step is to define a safe read-only session-state restoration contract, including session ownership, token handling, and which persisted state can actually be reconstructed.
 - No merge to `main`, Production deployment, database mutation, Cloudflare configuration, Worker binding, or infrastructure change was made.
+
+
+## KIRA Sprint 2 — Session recovery and visual/data stimuli (2026-12-23)
+
+### KIRA-008 — Authenticated learning-session recovery
+- Added `GET /v1/learning/sessions/restore?child_id=...`; the session token is accepted only through `x-session-token`, hashed server-side, and matched with the child ID and an active session row. The endpoint does not return or expose the token.
+- Added a separate pure restore-state builder in `apps/api/src/session-restore.ts` and wired automatic restore on LearningSession mount using the existing local token key.
+- Restore reconstructs the conversation, learning content, support material, and current activity from stored turns/evidence and the curated competency configuration.
+- Recovery fails closed (HTTP 409) if child/KIRA turns or evidence counts do not align, rather than guessing a potentially incorrect activity.
+- Practice item position is reconstructed from the count of correctly completed evidence entries, not raw message count; incorrect/partial attempts remain on the same item. Learning check restoration accounts for an earlier incorrect guided attempt followed by a correct response.
+- Added deterministic tests for initial state, retry retention, correct progression, interrupted turn refusal, and learning-check restoration.
+- Important limitation: current response form selections/input drafts that have not been submitted are not persisted; restore returns the last server-confirmed activity. OpenCode must verify this UX and ensure no submitted answer is duplicated.
+
+### KIRA-009 — Visual and data-supported learning stimuli
+- Extended `StimulusMedia` to render approved image assets, the existing curated fraction illustration, accessible data tables, and horizontal bar charts.
+- Added strict client-side checks: images require approved status and safe URL/provenance; curated data requires source metadata; synthetic data must be explicitly labeled as simulation and approved; chart values must be finite and non-negative; table rows must match the column count.
+- Wired stimulus media into the learning material, support-material, and activity presentation paths.
+- Added a synthetic table and bar-chart pair to SD4 place-value learning stimulus. Rak A 1,200 + Rak B 950 + Rak C 1,332 = 3,482, consistent with the surrounding text; these values are labeled as simulated data, not real library statistics.
+- Capability boundary: there is still no dynamic external image search/retrieval or image-generation service in KIRA. The current image path displays pre-curated approved assets; KIRA-009 must separately verify this limitation and not claim live retrieval.
+
+### CI and QA checkpoint
+- Push run #655 and PR run #656 passed Typecheck, API unit tests, and Web build for commit `7e70cb08c7791f0f6c8a2bbaa71241f9d6cd6499`.
+- Push run #657 passed Typecheck, API unit tests, and Web build for `cfd649012af85a622a699248b05909f93280cf96`, including retry-safe session reconstruction.
+- Latest test addition commit `e559c1e5151bebd119eb147bec5e145524ae9d5a` is awaiting its own push/PR CI result at time of this log entry. Do not treat prior green CI as validation of this latest test-only commit.
+- Preview deployment for the new feature set has not yet been verified. OpenCode must first confirm the exact deployed commit, then run browser QA for KIRA-006/007 fraction regressions, KIRA-008 reload/restore, and KIRA-009 image/table/chart rendering and stimulus accuracy.
+- No merge to `main`, Production deployment, D1/database mutation, Cloudflare configuration, Worker binding, or infrastructure change was made.
