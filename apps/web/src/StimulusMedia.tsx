@@ -133,12 +133,20 @@ function MediaCard({ media, modeLabel }: { media: StimulusMediaAsset; modeLabel:
 export default function StimulusMedia({ visualId, media, competencyId, mode }: Props) {
   const modeLabel = mode === "learn" ? "Visual untuk memahami konsep" : "Visual untuk tantangan latihan";
   const approved = (Array.isArray(media) ? media : media ? [media] : []).filter(isApprovedMedia);
+  const hasFractionVisual = visualId === "fraction_pizza_1_2_1_4" && competencyId === "math_sd4_fractions_meaning_compare";
+  const visualRequested = Boolean(visualId) || Boolean(media);
+  const unavailable = visualRequested && approved.length === 0 && !hasFractionVisual;
   return (
     <section aria-label={modeLabel} style={{ margin: "12px 0" }}>
       {visualId === "fraction_pizza_1_2_1_4" && competencyId === "math_sd4_fractions_meaning_compare" && (
         <div><div style={{ fontSize: 12, fontWeight: 700, color: "#53657b", marginBottom: 6 }}>{modeLabel}</div><FractionVisual competencyId={competencyId} /></div>
       )}
       {approved.map((item, index) => <MediaCard key={index} media={item} modeLabel={modeLabel} />)}
+      {unavailable && (
+        <p role="note" style={{ margin: "10px 0", padding: 12, border: "1px solid #e2e8f0", borderRadius: 10, background: "#f8fafc", color: "#475569", fontSize: 13 }}>
+          Visual belum tersedia atau belum lolos pemeriksaan. KIRA tetap dapat melanjutkan penjelasan menggunakan teks.
+        </p>
+      )}
     </section>
   );
 }
