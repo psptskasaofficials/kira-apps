@@ -4,7 +4,7 @@ import { withTimeout } from "./timeout";
 import {
   createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
-  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns, decideNextStage,
+  aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns, decideNextStage, buildSessionRestorePayload,
 } from "./learning";
 
 interface Env {
@@ -202,6 +202,26 @@ async function handleStartSession(request: Request, env: Env, cors: Headers): Pr
   const result = await createSession(env.DB, child_id, subject, competency_id, mode);
   if ("error" in result) return json({ error: result.error }, result.status, cors);
   return json(result.body, 201, cors);
+}
+
+async function handleRestoreSession(request: Request, env: Env, cors: Headers): Promise<Response> {
+  if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
+  if (isRateLimited(`restore:${getIp(request)}`)) return json({ error: "Terlalu banyak permintaan pemulihan. Tunggu sebentar sebelum mencoba lagi." }, 429, cors);
+  const url = new URL(request.url);
+  const child_id = (url.searchParams.get("child_id") || "").trim();
+  const session_token = request.headers.get("x-session-token") || "";
+  if (!child_id || child_id.length > 80) return json({ error: "child_id wajib." }, 400, cors);
+  if (!session_token || session_token.length > 200) return json({ error: "Token sesi wajib untuk memulihkan latihan." }, 401, cors);
+  const tokenHash = await sha256Hex(session_token);
+  const session = await env.DB.prepare(`SELECT * FROM learning_sessions
+    WHERE child_id=?1 AND session_token_hash=?2 AND status='active'
+    ORDER BY created_at DESC LIMIT 1`).bind(child_id, tokenHash).first<any>();
+  if (!session) return json({ error: "Sesi aktif tidak ditemukan atau token tidak cocok." }, 404, cors);
+  const turns = await getRecentTurns(env.DB, session.id, 60);
+  const evidence = await getEvidenceBySession(env.DB, session.id);
+  const restored = buildSessionRestorePayload(session as any, turns, evidence);
+  if (!restored.recoverable) return json({ recoverable: false, message: restored.reason }, 409, cors);
+  return json(restored, 200, cors);
 }
 
 async function handleSessionMessage(request: Request, env: Env, cors: Headers, sessionId: string): Promise<Response> {
@@ -772,6 +792,9 @@ export default {
       // Learning session endpoints (preview)
       if (request.method === "POST" && url.pathname === "/v1/learning/sessions/start") {
         return await handleStartSession(request, env, cors);
+      }
+      if (request.method === "GET" && url.pathname === "/v1/learning/sessions/restore") {
+        return await handleRestoreSession(request, env, cors);
       }
       const mMsg = url.pathname.match(/^\/v1\/learning\/sessions\/([^/]+)\/message$/);
       if (request.method === "POST" && mMsg) {
