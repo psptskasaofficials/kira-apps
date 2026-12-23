@@ -346,9 +346,8 @@ export function buildSessionRestorePayload(session: SessionRow, turns: { role: s
         ? { type: "free_response", activity_id: item.id, indicator_id: item.indicator_id || null, prompt: item.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." }
         : null;
   } else if (session.stage === "learn" || session.stage === "diagnose") {
-    const lastEvidence = evidence[evidence.length - 1];
-    const lastWasCorrect = lastEvidence?.answer_result === "correct";
-    const useCheck = childTurns.length > 0 && lastWasCorrect && !!check?.activity;
+    const guidedWasPassed = evidence[0]?.answer_result === "correct";
+    const useCheck = childTurns.length > 0 && guidedWasPassed && !!check?.activity;
     current_activity = useCheck
       ? { ...check.activity, activity_id: check.id || "learn_check" }
       : guided
@@ -377,7 +376,7 @@ export function buildSessionRestorePayload(session: SessionRow, turns: { role: s
     current_activity,
     learn_content,
     support_material,
-    summary: session.stage === "progress" ? { summary_text: session.summary_text || "Tahap belajar telah selesai.", next_step: "Lihat ringkasan dan pilih langkah belajar berikutnya." } : null,
+    summary: null,
   };
 }
 
