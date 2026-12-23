@@ -252,8 +252,8 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       <div className="session-heading session-heading-with-avatar">
         <div className="session-heading-copy">
           <span className="coach-kicker">SLICE MVP</span>
-          <h1 id="session-title">{initialMode === 'learn' ? 'Belajar dengan KIRA' : 'Latihan dengan KIRA'}</h1>
-          <p>{initialMode === 'learn'
+          <h1 id="session-title">{mode === 'learn' ? 'Belajar dengan KIRA' : 'Latihan dengan KIRA'}</h1>
+          <p>{mode === 'learn'
             ? 'Mulai dari materi dulu. Pahami konsepnya, lalu jawab pertanyaan pemandu dengan kata-katamu.'
             : 'Coba terapkan pemahamanmu lewat soal. Jawab sendiri dulu, KIRA akan memberi umpan balik.'}</p>
         </div>
