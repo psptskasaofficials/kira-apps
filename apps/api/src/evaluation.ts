@@ -60,7 +60,7 @@ function classifyFractionMisconception(reason: string, prompt: string, selectedO
 
   if (explicitInvertedLabels) return "fraction_numerator_denominator_inverted";
   if (asksOneOfFour && saysTwoParts) return "fraction_wrong_part_count";
-  if (asksOneOfFour && saysOneOfFour && (selectedIsFourOverOne || /4\\s*\\/\\s*1/.test(r))) {
+  if (asksOneOfFour && saysOneOfFour && (selectedIsFourOverOne || /4\s*\/\s*1/.test(r))) {
     return "fraction_numerator_denominator_inverted";
   }
   if (asksOneOfFour && /(?:ada|terdapat) (?:empat|4) bagian/.test(r)) {
