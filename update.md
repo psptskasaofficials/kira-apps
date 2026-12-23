@@ -843,3 +843,9 @@ Ticket status:
 - Same-mode recovery behavior remains automatic.
 - This is an implementation checkpoint only. CI, Preview deployment identity, and browser QA are pending. KIRA-008 remains OPEN until exact-commit Preview tests pass; account isolation and duplicate-submit scenarios remain separate required evidence.
 - No merge to `main`, Production deployment, database mutation, Cloudflare configuration, Worker binding, or infrastructure change was made.
+
+### KIRA-008 implementation correction — 2026-12-23
+
+- CI run #681 (`51255698690`) for implementation commit `724aa86442eddf3b32b7f348fc0655b66697a4da` failed Typecheck: JSX referenced `chooseNewSession`, but the handler had not been inserted; the recovery-check completion state also needed explicit handling for the no-token and request-finalization paths.
+- Corrected both paths in commit `96afc0c9d2d53971e91bfc45bd5fda18a7c60934`: added the explicit new-session choice handler and ensure the recovery check is marked complete whether there is no token, the restore request succeeds, or it errors.
+- CI for the correction is pending. Do not deploy or browser-test until CI passes and a Preview deployment serving the exact branch commit is confirmed.
