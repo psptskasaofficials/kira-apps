@@ -486,3 +486,29 @@ test("final Learn completion guard overrides a later model question only when co
   assert.doesNotMatch(completedReply, /\?/);
   assert.equal(enforceLearnCompletionReply(modelReply, false), modelReply);
 });
+
+
+test("repeated partial feedback escalates instead of repeating the same fraction follow-up", async () => {
+  const { buildRetryEscalationFeedback } = await import("../src/evaluation.ts");
+  const input = {
+    competencyId: "math_sd4_fractions_meaning_compare",
+    activityPrompt: "Jelaskan bagaimana banyaknya bagian sama besar memengaruhi ukuran setiap bagian.",
+  };
+  const firstEscalation = buildRetryEscalationFeedback(input, 1);
+  const secondEscalation = buildRetryEscalationFeedback(input, 2);
+  assert.notEqual(firstEscalation, secondEscalation);
+  assert.match(firstEscalation, /2 bagian sama besar/);
+  assert.match(secondEscalation, /jumlah potongan dan ukuran satu potong/);
+});
+
+test("repeated place-value feedback changes to a different scaffold", async () => {
+  const { buildRetryEscalationFeedback } = await import("../src/evaluation.ts");
+  const input = {
+    competencyId: "math_sd4_place_value_10000",
+    activityPrompt: "Tentukan nilai digit pada posisi ratusan.",
+  };
+  assert.notEqual(
+    buildRetryEscalationFeedback(input, 1),
+    buildRetryEscalationFeedback(input, 2),
+  );
+});
