@@ -808,3 +808,27 @@ Ticket status:
 - Latest test addition commit `e559c1e5151bebd119eb147bec5e145524ae9d5a` is awaiting its own push/PR CI result at time of this log entry. Do not treat prior green CI as validation of this latest test-only commit.
 - Preview deployment for the new feature set has not yet been verified. OpenCode must first confirm the exact deployed commit, then run browser QA for KIRA-006/007 fraction regressions, KIRA-008 reload/restore, and KIRA-009 image/table/chart rendering and stimulus accuracy.
 - No merge to `main`, Production deployment, D1/database mutation, Cloudflare configuration, Worker binding, or infrastructure change was made.
+
+## KIRA Preview QA checkpoint and follow-up remediation — 2026-12-23
+
+### OpenCode Preview evidence
+- Latest verified Preview reported by OpenCode: `https://aadcc7a9.kira-web-bd2.pages.dev`, branch `feat/kira-response-playground`, deployment slug `aadcc7a9`, deployed SHA `184884b1199106b04520bb628a2eb55903fd27a0`.
+- OpenCode QA decision: KIRA-006 **FAIL**, KIRA-007 **FAIL**, KIRA-008 **BLOCKED**, KIRA-009 **FAIL**.
+- KIRA-006/007 defect: the verbal explanation “satu kue dibagi 4 bagian sama besar jadi itu satu bagian dari empat bagian” was not acknowledged when the learner selected the reversed notation. Count-only and two-part misconceptions were distinguished correctly in the other retested cases.
+- KIRA-008: restore scenarios A–D passed. Token mismatch/account isolation, duplicate submission, and cross-session history isolation were not fully verified and remain BLOCKED. QA also observed that restoring a Latihan session while opening Belajar could override the requested mode.
+- KIRA-009: curated fraction illustration, synthetic table, and bar chart rendered. The guided question still asked about place value instead of the displayed table/chart; dynamic image retrieval is not implemented. Responsive/mobile and failed-image behavior were not fully tested.
+
+### Remediation after the report
+- `9329450dcefb40edbd9fc01a5bf438d901ef8e55` — relaxed the fraction inversion classifier so a verbal one-of-four explanation is recognized even when the prompt payload omits the visible option labels.
+- `7f9894795754a5a1eaa6d2add157671f30ad4a8d` — added a regression test using the exact QA phrasing, asserting the answer remains incorrect while reasoning quality is adequate and the targeted inversion feedback is selected.
+- `ee1f6fd3b516e62878d05c9422b0c0b911ba6689` — made cross-mode session recovery explicit: a session from the other mode is held for user choice instead of silently replacing the currently selected Belajar/Latihan mode.
+- `610b45e14db9172025064dc6effa206c3c5ec63c` — changed the SD4 place-value guided question to ask learners to use the displayed rack table and bar chart, expecting Rak C and 1.332 books.
+- `e48a3f245f2809288323db028a4f9e63157cb276` — added an explicit text fallback when requested visual media is unavailable or fails approval checks.
+- `65caddc1e1ccc91ae470d35ac95260a9f68b10bf` — styled the cross-mode recovery notice.
+
+### Verification and constraints
+- Push CI #661 and pull-request CI #662 for the earlier deployed checkpoint `184884b` both completed SUCCESS. These results do not validate the remediation commits above.
+- CI for the remediation tip is pending/not yet observed. OpenCode must not test until a fresh Preview deployment is confirmed to serve the exact new branch tip.
+- Required retest: KIRA-006/007 exact verbal inversion case plus count-only/two-part regressions; KIRA-008 same-mode auto-restore and cross-mode choice; KIRA-009 guided table/chart response and explicit visual-unavailable fallback.
+- KIRA-008 security/isolation/idempotency remains BLOCKED until safe synthetic-account evidence is available. KIRA-009 dynamic image retrieval remains a separate capability proposal; do not claim it exists.
+- No database, Cloudflare, Worker, binding, Production, or infrastructure changes were made. No merge to `main` was performed.
