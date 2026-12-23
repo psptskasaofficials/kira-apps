@@ -89,7 +89,7 @@ test("restore selects the final learning check after a correct guided response",
 });
 
 test("restore keeps the final learning check active after an incorrect check response", () => {
-  const comp = getCompetency("math_sd4_fractions_meaning_compare");
+  const comp = competency();
   const turns = [
     { role: "child", content: "1/4" },
     { role: "kira", content: "Tepat. Lanjut ke pemeriksaan." },
