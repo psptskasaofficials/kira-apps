@@ -1002,3 +1002,19 @@ Ticket status:
 - PR workflow run #726 (ID `51281880343`) for the first implementation attempt failed at Typecheck. The exact error was TS5097: the application TypeScript import used an explicit `.ts` extension while `allowImportingTsExtensions` is not enabled.
 - Corrected the application import to the extensionless module path in commit `791a7e0ffeed47f5031e16d32169ef4c7629a2a5`. The test runner's direct `.ts` import remains unchanged because Node runs with `--experimental-strip-types`.
 - The failure was recorded and is not treated as a successful verification. New CI for the corrected branch head is required; Preview deployment and browser QA remain pending.
+
+
+## Priority 1 follow-up — completion chat/state consistency (2026-12-23)
+
+- Read-only QA report for Preview `25616c44.kira-web-bd2.pages.dev`, deployed SHA `2bce079`, CI #730/#731/#732 SUCCESS: next-step scenarios A (place value), B (event sequence), and C (fractions) PASS. Scenario D confirmed two formal Learn answer activities and PASS WITH LIMITATIONS because the chat appended a further question after the API had set `current_activity=null` and stage `progress`.
+- Source audit found the ordering defect: the reply was prepared and saved before the final check-understanding branch set `learnCompleted`, moved the session to `progress`, and cleared `nextActivity`. Thus the structured state completed correctly while the LLM free-form reply could still ask another question.
+- Fix on `feat/kira-response-playground`:
+  - Added deterministic `buildLearnCompletionReply()` in `apps/api/src/evaluation.ts`.
+  - On a correct final Learn check, the API now sets `finalOut.reply_text` to a completion message directing the child to “Lihat ringkasan belajar”.
+  - Moved conversation-turn persistence, cleanup, and evidence persistence to after final activity/state/reply resolution, so stored chat history matches the final response.
+  - Added a regression test asserting the completion reply identifies Belajar as finished, directs to the summary, and contains no new question.
+- Commits:
+  - `380a9db2705df65e50c9be9dc63f46bbe70910c9` helper.
+  - `41ee485877c7c17302d5923c3cac6bb0f2fe481e` API integration and persistence ordering.
+  - `c0b14b464a8f853dd6e4a161c5ed2795588179b1` regression test.
+- CI, Preview deployment, and browser retest are pending for the final branch head. No Production, `main`, DB, Worker, Cloudflare, or infrastructure changes.
