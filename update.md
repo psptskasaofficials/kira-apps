@@ -758,3 +758,27 @@ Ticket status:
 - CI and Preview QA for these commits are pending. KIRA-006 and KIRA-007 remain OPEN until CI passes and OpenCode reproduces the Sprint 2 cases on the exact new Preview deployment.
 - KIRA-008 remains OPEN / P2. Read-only UI source audit found that the client stores the session token in localStorage but does not restore the active session ID, activity, messages, or answer state on component reload. This is a source-level explanation for the observed return to the landing page, not proof that server-side session data is lost. No session recovery implementation has been made yet.
 - No database, Cloudflare configuration, Worker binding, Production, or infrastructure changes were made. No merge to main was performed.
+
+
+## KIRA QA Sprint 2 — Fraction misconception follow-up remediation (2026-12-23)
+
+- OpenCode verified Preview deployment `c0be6e7a.kira-web-bd2.pages.dev` was serving exact commit `451edc0f46e55b5ef7f4c54fb3814fe26eaa04f4`. Retest results: KIRA-006 and KIRA-007 remain FAIL; KIRA-008 reload recovery FAIL with responsive/double-submit coverage BLOCKED.
+- Confirmed source-level causes from the report:
+  - The inversion classifier required the literal text `4/1` inside the student's explanation, even though the selected option itself was C = 4/1 and the explanation described one part from four equal parts in words.
+  - The two-part classifier required “dua bagian/potong” adjacent in the reason and missed the natural phrasing “dipotong menjadi dua”.
+  - The pembilang/penyebut inversion wording “4 pembilang dan 1 penyebut” had no dedicated tag.
+- Implemented a follow-up deterministic classifier update on `feat/kira-response-playground`:
+  - Uses the selected option and prompt to identify the selected `4/1` notation while preserving `answer_result: incorrect`.
+  - Recognizes verbal one-of-four conceptual evidence and tags the notation inversion.
+  - Recognizes “dipotong menjadi dua” as wrong part-count reasoning.
+  - Tags explicitly reversed pembilang/penyebut labels so a correct choice with a contradictory reason remains partial and receives targeted feedback.
+- Added unit tests for all three observed variants. The final implementation/test commits are:
+  - `9dcad6db60d1d29148bb07318d288bd5485d64d9` — initial classifier follow-up.
+  - `642cad3f173a6e10f99d8230a055dd2c3cb4821c` — regex correction.
+  - `e83f6063cab0036b7de339ed128212819a3901e1` — follow-up regex escaping correction; PR CI run #614 failed Typecheck on this intermediate commit.
+  - `176c137944d69709a593ffacc1acbe516e49258e` — final regex correction; push CI run #615 passed Typecheck, API unit tests, and web build.
+  - `66164d872b405a84cc42218733612cdc869697ab` — added regression tests.
+- CI evidence: push run #615 (ID `51228363691`) completed SUCCESS for `176c137`. PR run #614 (ID `51228348750`) failed Typecheck on the preceding intermediate commit `e83f606`; this is not the final branch head. No PR-run success is claimed for the final head yet.
+- KIRA-006 and KIRA-007 remain OPEN pending a fresh exact-commit Preview deployment and OpenCode browser retest. Unit-test success does not replace browser evidence.
+- KIRA-008 remains OPEN / P2. No session recovery implementation has been made; next step is to define a safe read-only session-state restoration contract, including session ownership, token handling, and which persisted state can actually be reconstructed.
+- No merge to `main`, Production deployment, database mutation, Cloudflare configuration, Worker binding, or infrastructure change was made.
