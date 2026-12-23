@@ -41,24 +41,31 @@ function hasDenominatorMisconception(reason: string): boolean {
   );
 }
 
-function classifyFractionMisconception(reason: string, prompt: string): string | null {
+function classifyFractionMisconception(reason: string, prompt: string, selectedOption = ""): string | null {
   const r = normalize(reason);
   const p = normalize(prompt);
   const asksOneOfFour = /(?:empat|4) bagian/.test(p);
+  const selected = selectedOption.trim().toUpperCase();
+  const selectedIsFourOverOne = !!selected &&
+    new RegExp(`(?:^|\\\\s)${selected}\\\\s*4\\\\s*\\\\/\\\\s*1(?:$|\\\\s)`).test(p);
+  const saysTwoParts = /(?:dipotong|dibagi|dipotong menjadi|dibagi menjadi).{0,35}(?:dua|2)(?:\\\\s+bagian)?/.test(r) ||
+    /(?:dua|2)\\\\s+(?:bagian|potong)/.test(r);
+  const saysOneOfFour = /(?:satu|1)\\\\s+(?:bagian|potong).{0,35}(?:dari|per)\\\\s+(?:empat|4)\\\\s+bagian/.test(r) ||
+    /(?:satu|1)\\\\s+dari\\\\s+(?:empat|4)\\\\s+bagian/.test(r) ||
+    /(?:dibagi|dipotong|membagi).{0,60}(?:empat|4)\\\\s+bagian\\\\s+sama\\\\s+besar/.test(r) &&
+      /(?:satu|1)\\\\s+(?:bagian|potong)/.test(r);
+  const explicitInvertedLabels =
+    /(?:4|empat).{0,25}(?:sebagai\\\\s+)?pembilang/.test(r) &&
+    /(?:1|satu).{0,25}(?:sebagai\\\\s+)?penyebut/.test(r);
 
-  if (
-    /4\s*\/\s*1/.test(r) &&
-    /(?:satu|1).{0,50}(?:bagian|potong)|(?:bagian|potong).{0,50}(?:satu|1)/.test(r)
-  ) return "fraction_numerator_denominator_inverted";
-
+  if (explicitInvertedLabels) return "fraction_numerator_denominator_inverted";
+  if (asksOneOfFour && saysTwoParts) return "fraction_wrong_part_count";
+  if (asksOneOfFour && saysOneOfFour && (selectedIsFourOverOne || /4\\\\s*\\\\/\\\\s*1/.test(r))) {
+    return "fraction_numerator_denominator_inverted";
+  }
   if (asksOneOfFour && /(?:ada|terdapat) (?:empat|4) bagian/.test(r)) {
     return "fraction_count_not_unit_part";
   }
-
-  if (asksOneOfFour && /(?:dua|2) (?:bagian|potong)/.test(r)) {
-    return "fraction_wrong_part_count";
-  }
-
   if (hasDenominatorMisconception(reason)) return "denominator_bigger_means_bigger";
   return null;
 }
@@ -88,7 +95,7 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
 
   if (!selected || !correct || selected !== correct) {
     const misconception = fractionComparison
-      ? classifyFractionMisconception(reason, input.prompt || "")
+      ? classifyFractionMisconception(reason, input.prompt || "", selected)
       : null;
     const demonstratesUnitPartUnderstanding =
       misconception === "fraction_numerator_denominator_inverted" &&
