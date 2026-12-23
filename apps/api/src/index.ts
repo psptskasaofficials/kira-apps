@@ -565,6 +565,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     explanation: supportCfg.explanation || null,
     example: supportCfg.example || null,
     visual: supportCfg.visual || null,
+    media: supportCfg.media || null,
     prompt_hint: supportCfg.prompt_hint || null,
   } : null;
   const finalOut = { ...finalResponse, reply_text: replyText };
