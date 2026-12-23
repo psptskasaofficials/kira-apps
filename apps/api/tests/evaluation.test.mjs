@@ -355,7 +355,10 @@ test("partial feedback distinguishes wrong part count", () => {
 });
 
 test("partial feedback for fractions targets the concept, not generic evidence", () => {
-  const message = buildPartialFeedback({ competencyId: "math_sd4_fractions_meaning_compare" });
+  const message = buildPartialFeedback({
+    competencyId: "math_sd4_fractions_meaning_compare",
+    activityPrompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ...",
+  });
   assert.match(message, /bagian sama besar/);
 });
 test("partial feedback fallback remains a single focused question", () => {
