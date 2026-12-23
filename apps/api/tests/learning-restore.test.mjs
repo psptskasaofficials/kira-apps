@@ -68,3 +68,20 @@ test("restore selects the final learning check after a correct guided response",
   assert.equal(result.current_activity.activity_id, check.id || "learn_check");
   assert.equal(result.learn_content.visual, "fraction_pizza_1_2_1_4");
 });
+
+test("restore keeps the final learning check active after an incorrect check response", () => {
+  const comp = getCompetency("math_sd4_fractions_meaning_compare");
+  const turns = [
+    { role: "child", content: "1/4" },
+    { role: "kira", content: "Tepat. Lanjut ke pemeriksaan." },
+    { role: "child", content: "Jawaban pemeriksaan yang belum tepat" },
+    { role: "kira", content: "Coba periksa lagi." },
+  ];
+  const result = buildSessionRestorePayload(session("learn"), turns, [
+    { answer_result: "correct" },
+    { answer_result: "incorrect" },
+  ]);
+  const check = comp.learn_flow.steps.find((step) => step.type === "check_understanding");
+  assert.equal(result.recoverable, true);
+  assert.equal(result.current_activity.activity_id, check.id || "learn_check");
+});
