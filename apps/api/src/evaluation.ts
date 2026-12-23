@@ -311,6 +311,24 @@ export interface PartialFeedbackInput {
   evidenceProvided?: boolean;
 }
 
+/** Return whether a competency-level hint actually matches the active question. */
+export function isCompetencyPrompt(competencyId: string, activityPrompt = ""): boolean {
+  const prompt = normalize(activityPrompt);
+  if (!prompt) return false;
+  switch (competencyId) {
+    case "math_sd4_fractions_meaning_compare":
+      return /pecahan|1\s*\/\s*[2-9]|bagian sama besar|lebih besar|lebih kecil/.test(prompt);
+    case "math_sd4_place_value_10000":
+      return /nilai tempat|angka\s+\d+\s+bernilai|posisi digit|tempat (ribuan|ratusan|puluhan|satuan)/.test(prompt);
+    case "bi_sd4_main_idea":
+      return /ide pokok|gagasan utama|paragraf/.test(prompt);
+    case "bi_sd4_sequence_events":
+      return /urutan|peristiwa|cerita|penanda waktu/.test(prompt);
+    default:
+      return false;
+  }
+}
+
 /** Build a focused retry prompt from the reason an answer is partial. */
 export function buildPartialFeedback(input: PartialFeedbackInput): string {
   const tag = String(input.misconceptionTag || "");
@@ -332,16 +350,16 @@ export function buildPartialFeedback(input: PartialFeedbackInput): string {
   if (tag === "jawaban_tanpa_bukti" || (input.evidenceRequired && !input.evidenceProvided)) {
     return "Pilihanmu sudah tercatat. Sekarang cari satu kalimat pada teks yang paling langsung mendukung pilihan itu. Kalimat mana yang menjadi bukti?";
   }
-  if (input.competencyId === "math_sd4_fractions_meaning_compare") {
+  if (input.competencyId === "math_sd4_fractions_meaning_compare" && isCompetencyPrompt(input.competencyId, input.activityPrompt)) {
     return "Kamu sudah menentukan pilihan. Untuk melengkapi alasan, jelaskan bagaimana banyaknya bagian sama besar memengaruhi ukuran setiap bagian.";
   }
-  if (input.competencyId === "math_sd4_place_value_10000") {
+  if (input.competencyId === "math_sd4_place_value_10000" && isCompetencyPrompt(input.competencyId, input.activityPrompt)) {
     return "Kamu sudah mencoba menentukan nilainya. Perhatikan posisi digit yang ditanyakan: berada di tempat ribuan, ratusan, puluhan, atau satuan?";
   }
-  if (input.competencyId === "bi_sd4_sequence_events") {
+  if (input.competencyId === "bi_sd4_sequence_events" && isCompetencyPrompt(input.competencyId, input.activityPrompt)) {
     return "Jawabanmu belum menunjukkan urutan waktunya secara lengkap. Petunjuk waktu atau kalimat mana dalam cerita yang mendukung urutan pilihanmu?";
   }
-  if (input.competencyId === "bi_sd4_main_idea") {
+  if (input.competencyId === "bi_sd4_main_idea" && isCompetencyPrompt(input.competencyId, input.activityPrompt)) {
     return "Jawabanmu sudah memberi petunjuk awal. Coba cocokkan dengan seluruh paragraf: apakah jawaban itu merangkum semua kalimat atau hanya satu bagian?";
   }
   return "Ada bagian jawaban yang sudah mengarah. Petunjuk mana pada soal yang paling kuat mendukung bagian tersebut?";
