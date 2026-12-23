@@ -889,3 +889,16 @@ Ticket status:
 3. Address P3 restore transcript consistency after the P2 fix, with a focused restore regression test.
 4. Retest matching and, if tooling permits, repeat stale-response testing under browser network throttling. OpenCode remains read-only QA.
 5. Keep changes on feat/kira-response-playground. No merge to main until the applicable CI and remaining required QA gates are green. No Production or infrastructure changes without explicit approval.
+
+
+## 2026-12-23 — KIRA-010 P2 activity-grounded feedback remediation
+
+- Addressed the QA finding where an incorrect response to the SD4 Bilangan rack/table-chart guided question received a place-value hint.
+- Added `isCompetencyPrompt` so competency-level hints are only used when the active question text actually matches that competency. Applied this guard to partial feedback and incorrect-answer retry fallbacks.
+- Added a neutral, question-grounded retry fallback when no competency-specific hint matches the active activity.
+- Guarded transition acknowledgements too, so a competency summary is not attached to a different kind of next activity.
+- Added regression tests proving the Rak prompt does not receive place-value guidance and a real 4.271 place-value prompt still does.
+- Files changed: `apps/api/src/evaluation.ts`, `apps/api/src/index.ts`, `apps/api/tests/evaluation.test.mjs`.
+- Implementation commits: `940c79d`, `4b2246d`, `bcdfda7`, `b57efad`, `f39d540`.
+- Verification status: code and regression assertions added; GitHub Actions run #701 was observed in progress before the final guard commit. CI for the final branch head and Preview browser retest are still pending. No Production or infrastructure changes.
+- Next gate: require CI SUCCESS, then verify exact Preview deployment SHA and ask OpenCode to retest the P2 Rak incorrect-answer scenario plus the 4.271 control scenario. Keep P3 restore transcript consistency separate.
