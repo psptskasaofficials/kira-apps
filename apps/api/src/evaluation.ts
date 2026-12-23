@@ -41,6 +41,28 @@ function hasDenominatorMisconception(reason: string): boolean {
   );
 }
 
+function classifyFractionMisconception(reason: string, prompt: string): string | null {
+  const r = normalize(reason);
+  const p = normalize(prompt);
+  const asksOneOfFour = /(?:empat|4) bagian/.test(p);
+
+  if (
+    /4\s*\/\s*1/.test(r) &&
+    /(?:satu|1).{0,50}(?:bagian|potong)|(?:bagian|potong).{0,50}(?:satu|1)/.test(r)
+  ) return "fraction_numerator_denominator_inverted";
+
+  if (asksOneOfFour && /(?:ada|terdapat) (?:empat|4) bagian/.test(r)) {
+    return "fraction_count_not_unit_part";
+  }
+
+  if (asksOneOfFour && /(?:dua|2) (?:bagian|potong)/.test(r)) {
+    return "fraction_wrong_part_count";
+  }
+
+  if (hasDenominatorMisconception(reason)) return "denominator_bigger_means_bigger";
+  return null;
+}
+
 function hasFractionReason(reason: string): boolean {
   const r = normalize(reason);
   if (hasDenominatorMisconception(reason)) return false;
@@ -65,12 +87,19 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
   const fractionComparison = isFractionComparison(input.subject, input.prompt);
 
   if (!selected || !correct || selected !== correct) {
+    const misconception = fractionComparison
+      ? classifyFractionMisconception(reason, input.prompt || "")
+      : null;
+    const demonstratesUnitPartUnderstanding =
+      misconception === "fraction_numerator_denominator_inverted" &&
+      /(?:satu|1).{0,50}(?:bagian|potong)/.test(normalize(reason)) &&
+      /(?:empat|4).{0,50}bagian|bagian.{0,50}(?:empat|4)/.test(normalize(reason));
     return {
       answer_result: "incorrect",
-      reasoning_quality: reason ? "weak" : "none",
-      misconception_tag: fractionComparison && hasDenominatorMisconception(reason)
-        ? "denominator_bigger_means_bigger"
-        : null,
+      // The selected notation remains incorrect, while the explanation can
+      // still demonstrate an adequate part-whole concept.
+      reasoning_quality: demonstratesUnitPartUnderstanding ? "adequate" : reason ? "weak" : "none",
+      misconception_tag: misconception,
       confidence_signal: "medium",
     };
   }
@@ -88,7 +117,7 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
     return {
       answer_result: valid ? "correct" : "partial",
       reasoning_quality: valid ? "adequate" : "weak",
-      misconception_tag: null,
+      misconception_tag: valid ? null : classifyFractionMisconception(reason, input.prompt || ""),
       confidence_signal: valid ? "high" : "medium",
     };
   }
@@ -285,6 +314,15 @@ export function buildPartialFeedback(input: PartialFeedbackInput): string {
   }
   if (tag === "trait_guess_instead_of_main_idea") {
     return "Kamu menyebut sifat tokoh, tetapi pertanyaannya meminta gagasan utama. Hal atau kegiatan apa yang dibahas oleh sebagian besar kalimat?";
+  }
+  if (tag === "fraction_numerator_denominator_inverted") {
+    return "Kamu sudah memahami bahwa satu bagian berasal dari empat bagian sama besar. Yang perlu diperbaiki adalah urutan penulisannya: angka 1 menunjukkan satu bagian, sedangkan angka 4 menunjukkan jumlah seluruh bagian. Jadi, satu bagian ditulis 1/4. Coba jelaskan arti angka 1 dan 4 pada pecahan itu.";
+  }
+  if (tag === "fraction_count_not_unit_part") {
+    return "Kamu sudah menangkap bahwa kue dibagi menjadi empat bagian. Pertanyaannya meminta nilai satu potong, bukan jumlah seluruh bagian. Bagaimana menuliskan satu bagian dari empat bagian sama besar?";
+  }
+  if (tag === "fraction_wrong_part_count") {
+    return "Kamu sudah memperhatikan jumlah potongan, tetapi pada soal ini kue dibagi menjadi empat bagian sama besar, bukan dua. Jika diambil satu potong, bagaimana menuliskan satu bagian dari empat?";
   }
   if (tag === "jawaban_tanpa_bukti" || (input.evidenceRequired && !input.evidenceProvided)) {
     return "Pilihanmu sudah tercatat. Sekarang cari satu kalimat pada teks yang paling langsung mendukung pilihan itu. Kalimat mana yang menjadi bukti?";
