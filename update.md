@@ -849,3 +849,13 @@ Ticket status:
 - CI run #681 (`51255698690`) for implementation commit `724aa86442eddf3b32b7f348fc0655b66697a4da` failed Typecheck: JSX referenced `chooseNewSession`, but the handler had not been inserted; the recovery-check completion state also needed explicit handling for the no-token and request-finalization paths.
 - Corrected both paths in commit `96afc0c9d2d53971e91bfc45bd5fda18a7c60934`: added the explicit new-session choice handler and ensure the recovery check is marked complete whether there is no token, the restore request succeeds, or it errors.
 - CI for the correction is pending. Do not deploy or browser-test until CI passes and a Preview deployment serving the exact branch commit is confirmed.
+
+
+## KIRA-010 — Canonical active question and stale-response protection (2026-12-23)
+
+- Read-only audit confirmed that the activity card is the canonical deterministic question used for evaluation, while chat text is a separate tutor reply. Removing the card outright would hide context, prompts, options, and matching controls.
+- Implemented a first safety pass: Learn-mode model follow-up questions are replaced with a neutral instruction when the same deterministic guided activity remains active, preventing a conflicting second question from appearing in chat.
+- Added a client request-generation guard around start-session and message requests. Responses from an older topic/session are ignored; reset invalidates outstanding requests.
+- Existing practice retry selection already restores the active item and has a same-activity feedback path in the current branch; retain it and add regression verification rather than duplicating logic.
+- The activity card remains in place. UI consolidation/removal is deferred until question content can be represented without losing stimulus or answer controls.
+- CI, Preview deployment identity, and browser QA are pending. No Production or infrastructure changes.
