@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { buildSessionRestorePayload } from "./session-restore";
 import { withTimeout } from "./timeout";
@@ -573,10 +573,6 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   } : null;
   const finalOut = { ...finalResponse, reply_text: replyText };
 
-  await saveTurn(env.DB, session.id, child_id, "kira", finalOut.reply_text);
-  await cleanupConversationTurns(env.DB, session.id);
-  await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
-
   const childTurnsCount = recentTurns.filter((t: any) => t.role === "child").length;
   const prevStage = session.stage as any;
   const activePracticeIndexForStage = practiceItemsForValidation.findIndex((item: any) => item.id === activity_id);
@@ -601,6 +597,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     const checkWasAnsweredCorrectly = activeActivity?.activity_id === checkId && evidenceSignal.answer_result === "correct";
     if (checkWasAnsweredCorrectly) {
       learnCompleted = true;
+      finalOut.reply_text = buildLearnCompletionReply();
       // A correct final understanding check completes the Belajar flow.
       // Do not return the same check activity, which caused an endless repeat loop.
       await env.DB.prepare(`UPDATE learning_sessions SET stage='progress' WHERE id=?1`).bind(session.id).run();
@@ -735,6 +732,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       }
     }
   }
+
+  await saveTurn(env.DB, session.id, child_id, "kira", finalOut.reply_text);
+  await cleanupConversationTurns(env.DB, session.id);
+  await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
 
   return json({
     session_id: session.id,
