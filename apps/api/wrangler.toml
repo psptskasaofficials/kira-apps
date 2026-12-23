@@ -17,3 +17,9 @@ enabled = true
 
 [previews.ai]
 binding = "AI"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "kira-learning-qa-011"
+database_id = "ad4c28a2-240d-427b-84e1-c7c528574182"
+migrations_dir = "migrations"

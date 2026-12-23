@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply, buildRetryEscalationFeedback, countActivityRetryReplies } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { buildSessionRestorePayload } from "./session-restore";
 import { withTimeout } from "./timeout";
@@ -294,7 +294,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       ? (activeLearnStep?.type === "guided_question"
           ? { type: "guided_prompt", activity_id: guidedActivityId, prompt: activeLearnStep.prompt, context: learnStimulusForValidation, expected: activeLearnStep.expected || null, indicator_id: activeLearnStep.indicator_id || "I1" }
           : activeLearnStep?.activity
-            ? { ...activeLearnStep.activity, activity_id: checkActivityId, context: activeLearnStep.activity.context || learnStimulusForValidation }
+            ? { ...activeLearnStep.activity, activity_id: checkActivityId, indicator_id: activeLearnStep.indicator_id || activeLearnStep.activity.indicator_id || null, context: activeLearnStep.activity.context || learnStimulusForValidation }
             : null)
       : (competency as any)?.diagnosis?.activity;
   const diagActivity = activeActivity || (competency as any)?.diagnosis?.activity;
@@ -406,7 +406,21 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         requiresReason: diagActivity.ask_reason === true && !evidenceRequired,
         reasonRubric: diagActivity.reason_rubric || activePracticeItem?.rubric?.reason_rubric || [],
         subject: session.subject,
+        competencyId: session.competency_id,
         prompt: [diagActivity.prompt, diagActivity.context, ...(diagActivity.options || []).map((option: any) => option.label)].filter(Boolean).join(" ") || String(activePracticeItem?.prompt || ""),
+      });
+      // Log only decision metadata; never log the child's answer or free-text reason.
+      console.info("[kira-api] choice evaluation", {
+        competency_id: session.competency_id,
+        activity_id: activity_id || null,
+        subject: session.subject,
+        requires_reason: diagActivity.ask_reason === true && !evidenceRequired,
+        reason_present: !!reason.trim(),
+        reason_length: reason.trim().length,
+        fraction_competency_match: session.competency_id === "math_sd4_fractions_meaning_compare",
+        selected_matches_key: selected_option === String(diagActivity.correct_option || ""),
+        answer_result: evaluated.answer_result,
+        reasoning_quality: evaluated.reasoning_quality,
       });
       evidenceSignal.answer_result = evaluated.answer_result;
       evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
@@ -604,13 +618,13 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       (session as any).stage = "progress";
       nextActivity = null;
     } else if (guidedIsActive && evidenceSignal.answer_result === "correct" && check?.activity) {
-      nextActivity = { ...check.activity, activity_id: checkId };
+      nextActivity = { ...check.activity, activity_id: checkId, indicator_id: check.indicator_id || check.activity.indicator_id || null };
     } else if (activeActivity?.activity_id) {
       // Keep the exact active learning prompt visible until its answer is correct.
       // This also prevents the UI from clearing the question after a partial response.
       nextActivity = activeActivity;
     } else if (check?.activity) {
-      nextActivity = { ...check.activity, activity_id: checkId };
+      nextActivity = { ...check.activity, activity_id: checkId, indicator_id: check.indicator_id || check.activity.indicator_id || null };
     }
   } else if ((session.stage as any) === 'practice') {
     if (prevStage !== 'practice') {
@@ -626,12 +640,6 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         : (next?.prompt ? { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : null);
     }
   }
-  // The deterministic activity card remains authoritative in Learn mode.
-  // Do not let free-form tutor text introduce a second, conflicting question.
-  if ((session.stage as any) === "learn" && nextActivity?.activity_id === activity_id && nextActivity?.prompt && String(replyText || "").includes("?")) {
-    replyText = "Terima kasih sudah menjelaskan pemikiranmu. Pertanyaan aktif tetap sama. Silakan jawab pertanyaan yang tampil pada bagian soal di bawah.";
-  }
-
   // In practice, an incorrect or incomplete response stays on the same item for a guided retry.
   if ((session.stage as any) === 'practice' && activity_id && finalOutNeedsRetry(evidenceSignal.answer_result)) {
     const active = practiceItems.find((item: any) => item.id === activity_id);
@@ -730,6 +738,41 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       } else {
         finalOut.reply_text = "Belum tepat. Perhatikan kembali informasi pada soal yang sedang tampil, lalu gunakan data atau petunjuk yang tersedia untuk mencoba lagi.";
       }
+    }
+  }
+
+  // Escalate by the number of tutor retries since this activity became active.
+  // Counting identical strings fails once level-one feedback differs from the base prompt.
+  if (!learnCompleted && sameActivityNeedsRetry) {
+    // Learn check activities have a stable indicator ID. Count only prior failed
+    // evidence for that active check as a deterministic fallback to transcript
+    // markers, which may fall outside the bounded recent-turn window.
+    const retryIndicatorId = activeActivity?.indicator_id || diagActivity?.indicator_id || evidenceSignal.indicator_id || null;
+    const priorFailedCheckAttempts = activity_id === checkActivityId && retryIndicatorId
+      ? evidence.filter((item: any) =>
+          String(item.indicator_id || "") === String(retryIndicatorId)
+          && (item.answer_result === "partial" || item.answer_result === "incorrect")
+        ).length
+      : 0;
+    const retryAttempt = countActivityRetryReplies(recentTurns, priorFailedCheckAttempts);
+    console.info("[kira-api] retry escalation", {
+      competency_id: session.competency_id,
+      activity_id: activity_id || null,
+      active_indicator_id: retryIndicatorId,
+      transcript_retry_count: countActivityRetryReplies(recentTurns),
+      prior_failed_check_attempts: priorFailedCheckAttempts,
+      retry_attempt: retryAttempt,
+      escalation_applied: retryAttempt > 0,
+    });
+    if (retryAttempt > 0) {
+      finalOut.reply_text = buildRetryEscalationFeedback({
+        competencyId: session.competency_id,
+        misconceptionTag: evidenceSignal.misconception_tag,
+        activityPrompt: String(nextActivity?.prompt || nextActivity?.context || ""),
+        answerText: message,
+        evidenceRequired,
+        evidenceProvided,
+      }, retryAttempt);
     }
   }
 

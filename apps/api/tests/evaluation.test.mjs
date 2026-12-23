@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply, buildLearnCompletionReply, enforceLearnCompletionReply } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply, buildLearnCompletionReply, enforceLearnCompletionReply, buildRetryEscalationFeedback, countActivityRetryReplies } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
@@ -9,6 +9,39 @@ const base = {
   subject: "math",
   prompt: "Mana yang lebih besar, 1/2 atau 1/4?",
 };
+
+test("fraction comparison accepts natural Indonesian explanation that more pieces are smaller", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Mana yang lebih besar? A. 1/2 B. 1/4",
+    selectedOption: "A",
+    correctOption: "A",
+    reason: "Semakin banyak potongan, semakin kecil ukurannya.",
+  });
+  assert.equal(result.answer_result, "correct");
+  assert.equal(result.reasoning_quality, "adequate");
+});
+
+test("retry count advances even when escalation text differs from base feedback", () => {
+  const turns = [
+    { role: "kira", content: "Aktivitas berikutnya sudah tampil di bawah." },
+    { role: "child", content: "Pilihan A tanpa alasan." },
+    { role: "kira", content: "Umpan balik awal." },
+    { role: "child", content: "Alasan masih belum lengkap." },
+    { role: "kira", content: "Hint eskalasi level satu." },
+  ];
+  assert.equal(countActivityRetryReplies(turns), 2);
+  const first = buildRetryEscalationFeedback({ competencyId: "math_sd4_fractions_meaning_compare", activityPrompt: "Mana yang lebih besar?" }, 1);
+  const second = buildRetryEscalationFeedback({ competencyId: "math_sd4_fractions_meaning_compare", activityPrompt: "Mana yang lebih besar?" }, 2);
+  assert.notEqual(first, second);
+});
+
+test("place-value escalation is competency-aware even when prompt omits place-value keywords", () => {
+  const first = buildRetryEscalationFeedback({ competencyId: "math_sd4_place_value_10000", activityPrompt: "Pada bilangan 4.271, angka 2 bernilai ..." }, 1);
+  const second = buildRetryEscalationFeedback({ competencyId: "math_sd4_place_value_10000", activityPrompt: "Pada bilangan 4.271, angka 2 bernilai ..." }, 2);
+  assert.notEqual(first, second);
+  assert.match(first, /posisi digit/i);
+});
 
 test("fraction: correct choice with conceptually sound reason is correct", () => {
   const result = evaluateChoiceReason({ ...base, reason: "Karena satu benda dibagi 2 bagian sama besar, potongannya lebih besar." });
@@ -485,4 +518,89 @@ test("final Learn completion guard overrides a later model question only when co
   assert.match(completedReply, /Lihat ringkasan belajar/i);
   assert.doesNotMatch(completedReply, /\?/);
   assert.equal(enforceLearnCompletionReply(modelReply, false), modelReply);
+});
+
+
+test("repeated partial feedback escalates instead of repeating the same fraction follow-up", async () => {
+  const { buildRetryEscalationFeedback } = await import("../src/evaluation.ts");
+  const input = {
+    competencyId: "math_sd4_fractions_meaning_compare",
+    activityPrompt: "Jelaskan bagaimana banyaknya bagian sama besar memengaruhi ukuran setiap bagian.",
+  };
+  const firstEscalation = buildRetryEscalationFeedback(input, 1);
+  const secondEscalation = buildRetryEscalationFeedback(input, 2);
+  assert.notEqual(firstEscalation, secondEscalation);
+  assert.match(firstEscalation, /2 bagian sama besar/);
+  assert.match(secondEscalation, /jumlah potongan dan ukuran satu potong/);
+});
+
+test("repeated place-value feedback changes to a different scaffold", async () => {
+  const { buildRetryEscalationFeedback } = await import("../src/evaluation.ts");
+  const input = {
+    competencyId: "math_sd4_place_value_10000",
+    activityPrompt: "Tentukan nilai digit pada posisi ratusan.",
+  };
+  assert.notEqual(
+    buildRetryEscalationFeedback(input, 1),
+    buildRetryEscalationFeedback(input, 2),
+  );
+});
+
+
+test("fraction comparison uses the curated competency even when runtime prompt text is generic", () => {
+  const result = evaluateChoiceReason({
+    selectedOption: "A",
+    correctOption: "A",
+    requiresReason: true,
+    subject: "math",
+    competencyId: "math_sd4_fractions_meaning_compare",
+    prompt: "Mana yang lebih besar?",
+    reason: "Semakin banyak potongan, semakin kecil ukurannya.",
+  });
+  assert.equal(result.answer_result, "correct");
+  assert.equal(result.reasoning_quality, "adequate");
+});
+
+test("retry count falls back to prior failed evidence when transition marker is absent", () => {
+  const turns = [
+    { role: "child", content: "Pilihan A." },
+    { role: "kira", content: "Petunjuk awal." },
+  ];
+  assert.equal(countActivityRetryReplies(turns, 1), 1);
+  assert.equal(countActivityRetryReplies(turns, 2), 2);
+});
+
+test("retry count uses the greater of transcript and persisted failed-attempt evidence", () => {
+  const turns = [
+    { role: "kira", content: "Aktivitas berikutnya sudah tampil di bawah." },
+    { role: "child", content: "Pilihan A." },
+    { role: "kira", content: "Petunjuk pertama." },
+  ];
+  assert.equal(countActivityRetryReplies(turns, 2), 2);
+});
+
+test("Bahasa Indonesia competency IDs are authoritative when prompt wording omits rubric keywords", () => {
+  const mainIdea = buildRetryEscalationFeedback({
+    competencyId: "bi_sd4_main_idea",
+    activityPrompt: "Apa pesan utama yang disampaikan penulis?",
+  }, 1);
+  const sequence = buildRetryEscalationFeedback({
+    competencyId: "bi_sd4_sequence_events",
+    activityPrompt: "Apa yang terjadi setelah adonan dituangkan?",
+  }, 1);
+  assert.match(mainIdea, /baca semua kalimat/i);
+  assert.match(sequence, /kata yang menunjukkan waktu/i);
+});
+
+test("Bahasa Indonesia retry escalation handles main-idea and sequence competencies", () => {
+  const mainIdea = buildRetryEscalationFeedback({
+    competencyId: "bi_sd4_main_idea",
+    activityPrompt: "Apa gagasan utama paragraf ini?",
+  }, 1);
+  const sequence = buildRetryEscalationFeedback({
+    competencyId: "bi_sd4_sequence_events",
+    activityPrompt: "Apa yang terjadi setelah adonan dituangkan?",
+  }, 1);
+  assert.match(mainIdea, /baca semua kalimat/i);
+  assert.match(sequence, /kata yang menunjukkan waktu/i);
 });

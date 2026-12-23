@@ -7,6 +7,7 @@ export interface ChoiceEvaluationInput {
   reason: string;
   requiresReason: boolean;
   subject?: string;
+  competencyId?: string;
   prompt?: string;
   reasonRubric?: string[][];
 }
@@ -73,7 +74,7 @@ function hasFractionReason(reason: string): boolean {
   if (hasDenominatorMisconception(reason)) return false;
 
   const explainsParts = /(potongan|bagian|dibagi|membagi|utuh|sama besar|ukuran)/.test(r);
-  const explainsComparison = /(lebih kecil|lebih besar|lebih sedikit|lebih banyak|ukuran.*kecil|ukuran.*besar)/.test(r);
+  const explainsComparison = /(lebih kecil|lebih besar|lebih sedikit|lebih banyak|ukuran.*kecil|ukuran.*besar|semakin kecil|semakin besar|makin kecil|makin besar)/.test(r);
   // A unit-fraction definition is valid reasoning even when the task asks
   // what one piece is called rather than comparing two fraction sizes.
   const explainsOneOfFour =
@@ -89,7 +90,10 @@ export function evaluateChoiceReason(input: ChoiceEvaluationInput): ChoiceEvalua
   const selected = input.selectedOption.trim().toUpperCase();
   const correct = input.correctOption.trim().toUpperCase();
   const reason = input.reason.trim();
-  const fractionComparison = isFractionComparison(input.subject, input.prompt);
+  // The curated competency is authoritative; prompt matching is a fallback for
+  // legacy callers and must not disable the fraction rubric for this activity.
+  const fractionComparison = input.competencyId === "math_sd4_fractions_meaning_compare"
+    || isFractionComparison(input.subject, input.prompt);
 
   if (!selected || !correct || selected !== correct) {
     const misconception = fractionComparison
@@ -383,4 +387,56 @@ export function buildLearnCompletionReply(): string {
 /** Keep the final tutor message aligned with the authoritative Learn completion state. */
 export function enforceLearnCompletionReply(replyText: string, learnCompleted: boolean): string {
   return learnCompleted ? buildLearnCompletionReply() : replyText;
+}
+
+
+/** Count tutor retries since the latest explicit transition into an activity. */
+export function countActivityRetryReplies(
+  turns: Array<{ role?: string; content?: string }>,
+  priorFailedAttemptCount = 0,
+): number {
+  const transitionPattern = /aktivitas berikutnya sudah tampil di bawah|perhatikan aktivitas berikutnya di bawah|sekarang masuk mode latihan/i;
+  let transitionIndex = -1;
+  for (let index = 0; index < turns.length; index += 1) {
+    if (turns[index]?.role === "kira" && transitionPattern.test(String(turns[index]?.content || ""))) {
+      transitionIndex = index;
+    }
+  }
+  const transcriptCount = transitionIndex < 0
+    ? 0
+    : turns.slice(transitionIndex + 1).filter((turn) => turn.role === "kira").length;
+  // The persisted, activity-indicator evidence count is a fallback when the
+  // bounded transcript no longer contains the transition marker.
+  return Math.max(transcriptCount, Math.max(0, Math.floor(priorFailedAttemptCount)));
+}
+
+/**
+ * Change the support strategy when the same activity-grounded feedback has
+ * already been shown. The active activity remains authoritative.
+ */
+export function buildRetryEscalationFeedback(input: PartialFeedbackInput, priorRepeatCount = 1): string {
+  const level = Math.max(1, Math.min(2, priorRepeatCount));
+  if (input.competencyId === "math_sd4_fractions_meaning_compare") {
+    return level === 1
+      ? "Kita coba dengan perbandingan sederhana. Bayangkan satu kue dibagi menjadi 2 bagian sama besar, lalu kue lain dibagi menjadi 4 bagian sama besar. Apa yang berubah pada ukuran setiap potong?"
+      : "Gunakan contoh pada materi untuk membandingkan dua potongan dari benda utuh yang sama. Ceritakan hubungan antara jumlah potongan dan ukuran satu potong dengan kata-katamu sendiri.";
+  }
+  if (input.competencyId === "math_sd4_place_value_10000") {
+    return level === 1
+      ? "Coba baca bilangan dari kanan ke kiri. Sebutkan posisi digit yang ditanyakan terlebih dahulu, lalu tentukan nilai digit pada posisi itu."
+      : "Lihat kembali tabel nilai tempat pada materi. Cocokkan digit yang ditanyakan dengan kolom posisinya, kemudian tuliskan nilainya.";
+  }
+  if (input.competencyId === "bi_sd4_main_idea") {
+    return level === 1
+      ? "Coba baca semua kalimat sekali lagi. Kelompokkan kalimat yang membahas hal serupa, lalu pilih gagasan yang mencakup kelompok itu."
+      : "Kita gunakan cara berbeda: pikirkan hal apa yang masih dibicarakan oleh sebagian besar kalimat jika satu detail kecil diabaikan.";
+  }
+  if (input.competencyId === "bi_sd4_sequence_events") {
+    return level === 1
+      ? "Cari kata yang menunjukkan waktu dalam cerita. Susun peristiwa sesuai urutan kata-kata itu, lalu periksa kembali pilihanmu."
+      : "Mulai dari peristiwa yang disebut dalam pertanyaan. Telusuri kalimat sebelum dan sesudahnya untuk menemukan urutan yang tepat.";
+  }
+  return level === 1
+    ? "Kita coba cara berbeda. Temukan satu petunjuk pada soal, lalu jelaskan bagaimana petunjuk itu mendukung jawabanmu."
+    : "Sepertinya petunjuk tadi belum membantu. Lihat kembali contoh atau materi pendukung, lalu coba jelaskan satu langkah yang kamu pahami.";
 }
