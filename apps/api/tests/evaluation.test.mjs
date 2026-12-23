@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply, buildLearnCompletionReply, enforceLearnCompletionReply } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply, buildLearnCompletionReply, enforceLearnCompletionReply, buildRetryEscalationFeedback, countActivityRetryReplies } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
@@ -9,6 +9,39 @@ const base = {
   subject: "math",
   prompt: "Mana yang lebih besar, 1/2 atau 1/4?",
 };
+
+test("fraction comparison accepts natural Indonesian explanation that more pieces are smaller", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Mana yang lebih besar? A. 1/2 B. 1/4",
+    selectedOption: "A",
+    correctOption: "A",
+    reason: "Semakin banyak potongan, semakin kecil ukurannya.",
+  });
+  assert.equal(result.answer_result, "correct");
+  assert.equal(result.reasoning_quality, "adequate");
+});
+
+test("retry count advances even when escalation text differs from base feedback", () => {
+  const turns = [
+    { role: "kira", content: "Aktivitas berikutnya sudah tampil di bawah." },
+    { role: "child", content: "Pilihan A tanpa alasan." },
+    { role: "kira", content: "Umpan balik awal." },
+    { role: "child", content: "Alasan masih belum lengkap." },
+    { role: "kira", content: "Hint eskalasi level satu." },
+  ];
+  assert.equal(countActivityRetryReplies(turns), 2);
+  const first = buildRetryEscalationFeedback({ competencyId: "math_sd4_fractions_meaning_compare", activityPrompt: "Mana yang lebih besar?" }, 1);
+  const second = buildRetryEscalationFeedback({ competencyId: "math_sd4_fractions_meaning_compare", activityPrompt: "Mana yang lebih besar?" }, 2);
+  assert.notEqual(first, second);
+});
+
+test("place-value escalation is competency-aware even when prompt omits place-value keywords", () => {
+  const first = buildRetryEscalationFeedback({ competencyId: "math_sd4_place_value_10000", activityPrompt: "Pada bilangan 4.271, angka 2 bernilai ..." }, 1);
+  const second = buildRetryEscalationFeedback({ competencyId: "math_sd4_place_value_10000", activityPrompt: "Pada bilangan 4.271, angka 2 bernilai ..." }, 2);
+  assert.notEqual(first, second);
+  assert.match(first, /posisi digit/i);
+});
 
 test("fraction: correct choice with conceptually sound reason is correct", () => {
   const result = evaluateChoiceReason({ ...base, reason: "Karena satu benda dibagi 2 bagian sama besar, potongannya lebih besar." });
