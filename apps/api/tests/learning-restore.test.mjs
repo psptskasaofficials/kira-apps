@@ -51,7 +51,7 @@ test("restore keeps the same practice item after an incorrect or partial answer"
     { role: "kira", content: "Belum tepat. Coba perhatikan ukuran bagian." },
   ];
   const result = buildSessionRestorePayload(session(), turns, [{ answer_result: "incorrect" }], competency());
-  const first = getCompetency("math_sd4_fractions_meaning_compare").practice_items[0];
+  const first = competency().practice_items[0];
   assert.equal(result.recoverable, true);
   assert.equal(result.current_activity.activity_id, first.id);
 });
@@ -76,7 +76,7 @@ test("restore refuses to guess when the latest child turn has no saved KIRA repl
 });
 
 test("restore selects the final learning check after a correct guided response", () => {
-  const comp = getCompetency("math_sd4_fractions_meaning_compare");
+  const comp = competency();
   const turns = [
     { role: "child", content: "1/4" },
     { role: "kira", content: "Tepat." },
@@ -99,7 +99,7 @@ test("restore keeps the final learning check active after an incorrect check res
   const result = buildSessionRestorePayload(session("learn"), turns, [
     { answer_result: "correct" },
     { answer_result: "incorrect" },
-  ]);
+  ], competency());
   const check = comp.learn_flow.steps.find((step) => step.type === "check_understanding");
   assert.equal(result.recoverable, true);
   assert.equal(result.current_activity.activity_id, check.id || "learn_check");
