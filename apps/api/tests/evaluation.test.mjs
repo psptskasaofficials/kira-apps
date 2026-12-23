@@ -427,3 +427,24 @@ test("fraction: reversed numerator and denominator labels remain partial with ex
   assert.equal(result.misconception_tag, "fraction_numerator_denominator_inverted");
   assert.match(buildPartialFeedback({ misconceptionTag: result.misconception_tag }), /urutan penulisannya/);
 });
+
+
+import { isCompetencyPrompt } from "../src/evaluation.ts";
+
+test("activity-grounded feedback does not apply place-value hints to an unrelated rack question", () => {
+  const prompt = "Berdasarkan tabel dan grafik jumlah buku pada setiap rak, rak mana yang memiliki buku terbanyak? Sebutkan jumlahnya sebagai bukti.";
+  assert.equal(isCompetencyPrompt("math_sd4_place_value_10000", prompt), false);
+  assert.doesNotMatch(
+    buildPartialFeedback({ competencyId: "math_sd4_place_value_10000", activityPrompt: prompt }),
+    /nilai digit|tempat ribuan|tempat ratusan|tempat puluhan|tempat satuan/i,
+  );
+});
+
+test("activity-grounded feedback keeps place-value hints for an actual place-value question", () => {
+  const prompt = "Pada bilangan 4.271, angka 2 bernilai ...";
+  assert.equal(isCompetencyPrompt("math_sd4_place_value_10000", prompt), true);
+  assert.match(
+    buildPartialFeedback({ competencyId: "math_sd4_place_value_10000", activityPrompt: prompt }),
+    /posisi digit/i,
+  );
+});
