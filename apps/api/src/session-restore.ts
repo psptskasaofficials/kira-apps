@@ -34,9 +34,9 @@ export function buildSessionRestorePayload(session: RestoreSession, turns: { rol
   let current_activity: any = null;
   if (session.stage === "practice") {
     const items: any[] = competency.practice_items || competency.practice_flow?.items || [];
-    const lastEvidence = evidence[evidence.length - 1];
-    const lastNeedsRetry = lastEvidence && ["incorrect", "partial"].includes(String(lastEvidence.answer_result));
-    const activeIndex = childTurns.length === 0 ? 0 : childTurns.length - (lastNeedsRetry ? 1 : 0);
+    // Only a correct response advances to the next practice item. Incorrect and
+    // partial responses are retries, so child-turn count alone would skip items.
+    const activeIndex = evidence.filter((item) => item.answer_result === "correct").length;
     const item = items[activeIndex];
     current_activity = item?.activity
       ? { ...item.activity, activity_id: item.id, indicator_id: item.indicator_id || item.activity.indicator_id || null, context: item.prompt || null }
@@ -44,7 +44,7 @@ export function buildSessionRestorePayload(session: RestoreSession, turns: { rol
         ? { type: "free_response", activity_id: item.id, indicator_id: item.indicator_id || null, prompt: item.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." }
         : null;
   } else if (session.stage === "learn" || session.stage === "diagnose") {
-    const guidedWasPassed = evidence[0]?.answer_result === "correct";
+    const guidedWasPassed = evidence.some((item) => item.answer_result === "correct");
     const useCheck = childTurns.length > 0 && guidedWasPassed && !!check?.activity;
     current_activity = useCheck
       ? { ...check.activity, activity_id: check.id || "learn_check" }
