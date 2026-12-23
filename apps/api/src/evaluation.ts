@@ -73,7 +73,7 @@ function hasFractionReason(reason: string): boolean {
   if (hasDenominatorMisconception(reason)) return false;
 
   const explainsParts = /(potongan|bagian|dibagi|membagi|utuh|sama besar|ukuran)/.test(r);
-  const explainsComparison = /(lebih kecil|lebih besar|lebih sedikit|lebih banyak|ukuran.*kecil|ukuran.*besar)/.test(r);
+  const explainsComparison = /(lebih kecil|lebih besar|lebih sedikit|lebih banyak|ukuran.*kecil|ukuran.*besar|semakin kecil|semakin besar|makin kecil|makin besar)/.test(r);
   // A unit-fraction definition is valid reasoning even when the task asks
   // what one piece is called rather than comparing two fraction sizes.
   const explainsOneOfFour =
@@ -386,6 +386,19 @@ export function enforceLearnCompletionReply(replyText: string, learnCompleted: b
 }
 
 
+/** Count tutor retries since the latest explicit transition into an activity. */
+export function countActivityRetryReplies(turns: Array<{ role?: string; content?: string }>): number {
+  const transitionPattern = /aktivitas berikutnya sudah tampil di bawah|perhatikan aktivitas berikutnya di bawah|sekarang masuk mode latihan/i;
+  let transitionIndex = -1;
+  for (let index = 0; index < turns.length; index += 1) {
+    if (turns[index]?.role === "kira" && transitionPattern.test(String(turns[index]?.content || ""))) {
+      transitionIndex = index;
+    }
+  }
+  if (transitionIndex < 0) return 0;
+  return turns.slice(transitionIndex + 1).filter((turn) => turn.role === "kira").length;
+}
+
 /**
  * Change the support strategy when the same activity-grounded feedback has
  * already been shown. The active activity remains authoritative.
@@ -393,12 +406,12 @@ export function enforceLearnCompletionReply(replyText: string, learnCompleted: b
 export function buildRetryEscalationFeedback(input: PartialFeedbackInput, priorRepeatCount = 1): string {
   const prompt = normalize(String(input.activityPrompt || ""));
   const level = Math.max(1, Math.min(2, priorRepeatCount));
-  if (input.competencyId === "math_sd4_fractions_meaning_compare" && /pecahan|bagian sama besar|dibagi|potong/.test(prompt)) {
+  if (input.competencyId === "math_sd4_fractions_meaning_compare") {
     return level === 1
       ? "Kita coba dengan perbandingan sederhana. Bayangkan satu kue dibagi menjadi 2 bagian sama besar, lalu kue lain dibagi menjadi 4 bagian sama besar. Apa yang berubah pada ukuran setiap potong?"
       : "Gunakan contoh pada materi untuk membandingkan dua potongan dari benda utuh yang sama. Ceritakan hubungan antara jumlah potongan dan ukuran satu potong dengan kata-katamu sendiri.";
   }
-  if (input.competencyId === "math_sd4_place_value_10000" && /nilai tempat|ribuan|ratusan|puluhan|satuan|digit/.test(prompt)) {
+  if (input.competencyId === "math_sd4_place_value_10000") {
     return level === 1
       ? "Coba baca bilangan dari kanan ke kiri. Sebutkan posisi digit yang ditanyakan terlebih dahulu, lalu tentukan nilai digit pada posisi itu."
       : "Lihat kembali tabel nilai tempat pada materi. Cocokkan digit yang ditanyakan dengan kolom posisinya, kemudian tuliskan nilainya.";
