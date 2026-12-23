@@ -379,3 +379,8 @@ export function buildPartialFeedback(input: PartialFeedbackInput): string {
 export function buildLearnCompletionReply(): string {
   return "Benar, jawabanmu sudah tepat. Tahap Belajar untuk topik ini selesai. Pilih tombol Lihat ringkasan belajar untuk melihat rangkuman dan langkah berikutnya.";
 }
+
+/** Keep the final tutor message aligned with the authoritative Learn completion state. */
+export function enforceLearnCompletionReply(replyText: string, learnCompleted: boolean): string {
+  return learnCompleted ? buildLearnCompletionReply() : replyText;
+}
