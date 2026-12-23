@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, BookOpen, Brain, GraduationCap, X, ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import MathText from "./MathText";
 import StimulusMedia from "./StimulusMedia";
@@ -44,6 +44,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [trueFalseAnswers, setTrueFalseAnswers] = useState<Record<string,boolean>>({});
   const [searchQuery, setSearchQuery] = useState("");
   const [pendingRecovery, setPendingRecovery] = useState<{ data: any; token: string } | null>(null);
+  const [recoveryCheckComplete, setRecoveryCheckComplete] = useState(false);
 
   function applyRecoveredSession(data: any, token: string) {
     const competency = COMPETENCIES.find((item) => item.id === data?.session?.competency_id);
@@ -265,19 +266,28 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       </div>
 
       {pendingRecovery && !sessionId && (
-        <div role="status" aria-live="polite" style={{ margin: "12px 0", padding: 14, border: "1px solid #bfdbfe", borderRadius: 14, background: "#eff6ff", color: "#1e3a8a" }}>
-          <strong>Ada sesi {pendingRecovery.data.mode === "practice" ? "Latihan" : "Belajar"} yang belum selesai.</strong>
-          <p>
+        <div role="alertdialog" aria-modal="true" aria-labelledby="recovery-choice-title" aria-describedby="recovery-choice-description" style={{ margin: "12px 0", padding: 16, border: "1px solid #bfdbfe", borderRadius: 14, background: "#eff6ff", color: "#1e3a8a" }}>
+          <strong id="recovery-choice-title">Ada sesi {pendingRecovery.data.mode === "practice" ? "Latihan" : "Belajar"} yang belum selesai.</strong>
+          <p id="recovery-choice-description">
             Topik: {COMPETENCIES.find((item) => item.id === pendingRecovery.data.session?.competency_id)?.title || "Topik sebelumnya"}.
-            Sesi ini berbeda dari mode yang sedang dibuka. Progres lama tidak akan diganti otomatis.
+            Kamu sedang membuka mode {initialMode === "learn" ? "Belajar" : "Latihan"}. Pilih apakah ingin melanjutkan sesi lama atau memulai sesi baru. Progres sesi lama tidak akan dihapus.
           </p>
-          <button type="button" className="session-card-cta" onClick={continueRecoveredSession}>
-            Lanjutkan sesi {pendingRecovery.data.mode === "practice" ? "Latihan" : "Belajar"}
-          </button>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <button type="button" className="session-card-cta" onClick={continueRecoveredSession}>
+              Lanjutkan sesi {pendingRecovery.data.mode === "practice" ? "Latihan" : "Belajar"}
+            </button>
+            <button type="button" className="session-card-cta" onClick={chooseNewSession}>
+              Mulai sesi {initialMode === "learn" ? "Belajar" : "Latihan"} baru
+            </button>
+          </div>
         </div>
       )}
 
-      {!sessionId && (
+      {!sessionId && !recoveryCheckComplete && (
+        <p role="status" aria-live="polite" className="session-loading">Memeriksa sesi sebelumnya...</p>
+      )}
+
+      {!sessionId && recoveryCheckComplete && !pendingRecovery && (
         <section className="material-browser" aria-label="Pilih materi belajar">
           <div className="material-browser-heading">
             <div>
