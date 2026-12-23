@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Search, BookOpen, Brain, GraduationCap, X, ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import MathText from "./MathText";
 import StimulusMedia from "./StimulusMedia";
@@ -43,6 +43,61 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [trueFalseAnswers, setTrueFalseAnswers] = useState<Record<string,boolean>>({});
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    async function restorePreviousSession() {
+      let token = "";
+      try { token = window.localStorage.getItem("kira:session-token:" + childId) || ""; } catch {}
+      if (!token) return;
+      try {
+        const response = await fetch(`${API_URL}/v1/learning/sessions/restore?child_id=${encodeURIComponent(childId)}`, {
+          method: "GET",
+          headers: { "x-session-token": token },
+        });
+        const data = await response.json();
+        if (cancelled) return;
+        if (!response.ok) {
+          if (response.status === 409) {
+            setError(data?.message || "Sesi sebelumnya belum dapat dipulihkan dengan aman. Mulai sesi baru agar progres tidak keliru.");
+          }
+          if (response.status === 404 || response.status === 401) {
+            try { window.localStorage.removeItem("kira:session-token:" + childId); } catch {}
+          }
+          return;
+        }
+        if (!data?.recoverable || !data?.session?.id) {
+          setError(data?.message || "Sesi sebelumnya belum dapat dipulihkan dengan aman. Mulai sesi baru.");
+          return;
+        }
+        const competency = COMPETENCIES.find((item) => item.id === data.session.competency_id);
+        if (!competency) {
+          setError("Topik sesi sebelumnya tidak tersedia pada versi ini. Pilih topik untuk memulai sesi baru.");
+          return;
+        }
+        setSelected(competency);
+        setSessionId(data.session.id);
+        setSessionToken(token);
+        setStage(data.session.stage || "learn");
+        setMode(data.mode === "practice" ? "practice" : "learn");
+        setMessages(Array.isArray(data.messages) ? data.messages : []);
+        setActivity(data.current_activity || null);
+        setLearnContent(data.learn_content || null);
+        setSupportMaterial(data.support_material || null);
+        setSummary(data.summary || null);
+        setSelectedOption("");
+        setReason("");
+        setMatchingAnswers({});
+        setSelectedOptions([]);
+        setTrueFalseAnswers({});
+        setInput("");
+      } catch {
+        if (!cancelled) setError("Koneksi untuk memulihkan sesi belum tersedia. Periksa jaringan lalu muat ulang halaman.");
+      }
+    }
+    void restorePreviousSession();
+    return () => { cancelled = true; };
+  }, [childId]);
 
   const visibleCompetencies = useMemo(() => {
     const q = searchQuery.trim().toLocaleLowerCase("id");
