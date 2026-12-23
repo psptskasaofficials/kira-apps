@@ -85,6 +85,56 @@ test("fraction: incorrect choice tags common denominator misconception phrasings
   }
 });
 
+
+test("fraction: wrong 4/1 notation preserves correct part-whole understanding", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1",
+    selectedOption: "C",
+    correctOption: "B",
+    reason: "Karena satu kue dibagi 4 bagian sama besar, jadi satu bagiannya disebut 4/1.",
+  });
+  assert.equal(result.answer_result, "incorrect");
+  assert.equal(result.reasoning_quality, "adequate");
+  assert.equal(result.misconception_tag, "fraction_numerator_denominator_inverted");
+});
+
+test("fraction: four-part count without unit-part reasoning gets a distinct tag", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1",
+    selectedOption: "C",
+    correctOption: "B",
+    reason: "Karena ada 4 bagian.",
+  });
+  assert.equal(result.answer_result, "incorrect");
+  assert.equal(result.misconception_tag, "fraction_count_not_unit_part");
+});
+
+test("fraction: confusing two parts with the four parts in the prompt gets a distinct tag", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1",
+    selectedOption: "A",
+    correctOption: "B",
+    reason: "Karena kue dipotong jadi dua bagian.",
+  });
+  assert.equal(result.answer_result, "incorrect");
+  assert.equal(result.misconception_tag, "fraction_wrong_part_count");
+});
+
+test("fraction: correct choice with denominator misconception keeps a specific partial tag", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1",
+    selectedOption: "B",
+    correctOption: "B",
+    reason: "Karena angka 4 lebih besar.",
+  });
+  assert.equal(result.answer_result, "partial");
+  assert.equal(result.misconception_tag, "denominator_bigger_means_bigger");
+});
+
 test("non-fraction prompt does not receive a fraction misconception tag", () => {
   const result = evaluateChoiceReason({
     ...base,
@@ -279,6 +329,17 @@ test("partial feedback asks for textual support when evidence is missing", () =>
   const message = buildPartialFeedback({ competencyId: "bi_sd4_main_idea", evidenceRequired: true, evidenceProvided: false });
   assert.match(message, /satu kalimat pada teks/);
 });
+test("partial feedback explains inverted fraction notation and acknowledges the correct concept", () => {
+  const message = buildPartialFeedback({ competencyId: "math_sd4_fractions_meaning_compare", misconceptionTag: "fraction_numerator_denominator_inverted" });
+  assert.match(message, /satu bagian berasal dari empat bagian sama besar/);
+  assert.match(message, /angka 1 menunjukkan satu bagian/);
+});
+
+test("partial feedback distinguishes wrong part count", () => {
+  const message = buildPartialFeedback({ competencyId: "math_sd4_fractions_meaning_compare", misconceptionTag: "fraction_wrong_part_count" });
+  assert.match(message, /empat bagian sama besar, bukan dua/);
+});
+
 test("partial feedback for fractions targets the concept, not generic evidence", () => {
   const message = buildPartialFeedback({ competencyId: "math_sd4_fractions_meaning_compare" });
   assert.match(message, /bagian sama besar/);
