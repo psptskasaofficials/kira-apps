@@ -404,7 +404,6 @@ export function countActivityRetryReplies(turns: Array<{ role?: string; content?
  * already been shown. The active activity remains authoritative.
  */
 export function buildRetryEscalationFeedback(input: PartialFeedbackInput, priorRepeatCount = 1): string {
-  const prompt = normalize(String(input.activityPrompt || ""));
   const level = Math.max(1, Math.min(2, priorRepeatCount));
   if (input.competencyId === "math_sd4_fractions_meaning_compare") {
     return level === 1
