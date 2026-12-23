@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply, buildLearnCompletionReply } from "../src/evaluation.ts";
+import { evaluateChoiceReason, applyTextEvidenceRequirement, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, buildPartialFeedback, buildSequenceRetryFeedback, buildSequenceRetryReply, buildLearnCompletionReply, enforceLearnCompletionReply } from "../src/evaluation.ts";
 
 const base = {
   selectedOption: "A",
@@ -476,4 +476,13 @@ test("completed Learn response does not ask another question", () => {
   assert.match(reply, /Tahap Belajar .* selesai/i);
   assert.match(reply, /Lihat ringkasan belajar/i);
   assert.doesNotMatch(reply, /\?/);
+});
+
+test("final Learn completion guard overrides a later model question only when complete", () => {
+  const modelReply = "Benar. Menurutmu, apa nilai angka 7 berikutnya?";
+  const completedReply = enforceLearnCompletionReply(modelReply, true);
+  assert.match(completedReply, /Tahap Belajar .* selesai/i);
+  assert.match(completedReply, /Lihat ringkasan belajar/i);
+  assert.doesNotMatch(completedReply, /\?/);
+  assert.equal(enforceLearnCompletionReply(modelReply, false), modelReply);
 });
