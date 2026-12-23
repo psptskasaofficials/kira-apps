@@ -451,3 +451,21 @@ test("activity-grounded feedback keeps place-value hints for an actual place-val
     /posisi digit/i,
   );
 });
+
+
+import { isRackComparisonPrompt } from "../src/evaluation.ts";
+
+test("rack comparison feedback is grounded in the table and chart without revealing the answer", () => {
+  const prompt = "Berdasarkan tabel dan grafik jumlah buku pada setiap rak, rak mana yang memiliki buku terbanyak? Sebutkan jumlahnya sebagai bukti.";
+  assert.equal(isRackComparisonPrompt(prompt), true);
+  const feedback = buildPartialFeedback({ competencyId: "math_sd4_place_value_10000", activityPrompt: prompt });
+  assert.match(feedback, /bandingkan jumlah buku/i);
+  assert.match(feedback, /grafik/i);
+  assert.match(feedback, /tabel/i);
+  assert.doesNotMatch(feedback, /Rak C|1\.332/i);
+});
+
+test("rack comparison feedback does not match unrelated place-value activities", () => {
+  assert.equal(isRackComparisonPrompt("Pada bilangan 4.271, angka 2 bernilai ..."), false);
+  assert.equal(isRackComparisonPrompt("Baca paragraf berikut dan tentukan ide pokoknya."), false);
+});
