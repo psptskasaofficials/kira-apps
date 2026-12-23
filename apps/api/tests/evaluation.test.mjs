@@ -99,6 +99,20 @@ test("fraction: wrong 4/1 notation preserves correct part-whole understanding", 
   assert.equal(result.misconception_tag, "fraction_numerator_denominator_inverted");
 });
 
+test("fraction: verbal one-of-four explanation is recognized when option text is not in prompt", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ...",
+    selectedOption: "C",
+    correctOption: "B",
+    reason: "Karena satu kue dibagi 4 bagian sama besar jadi itu satu bagian dari empat bagian.",
+  });
+  assert.equal(result.answer_result, "incorrect");
+  assert.equal(result.reasoning_quality, "adequate");
+  assert.equal(result.misconception_tag, "fraction_numerator_denominator_inverted");
+  assert.match(buildPartialFeedback({ misconceptionTag: result.misconception_tag }), /urutan penulisannya/);
+});
+
 test("fraction: four-part count without unit-part reasoning gets a distinct tag", () => {
   const result = evaluateChoiceReason({
     ...base,
