@@ -671,7 +671,11 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       });
     } else {
       const misconceptionHints: Record<string, string> = {
-        denominator_bigger_means_bigger: "Coba bandingkan ukuran satu potong dari benda utuh yang sama. Jika dibagi menjadi lebih banyak bagian sama besar, apakah tiap potong menjadi lebih besar atau lebih kecil?",
+        denominator_bigger_means_bigger: "Angka penyebut menunjukkan banyaknya bagian sama besar. Jika jumlah bagian bertambah, ukuran setiap bagian justru mengecil. Coba jelaskan hubungan jumlah bagian dan ukuran satu potong.",
+        fraction_numerator_denominator_inverted: "Kamu sudah memahami bahwa satu bagian berasal dari empat bagian sama besar. Yang perlu diperbaiki adalah urutan penulisannya: angka 1 menunjukkan satu bagian, sedangkan angka 4 menunjukkan jumlah seluruh bagian. Jadi, satu bagian ditulis 1/4. Coba jelaskan arti angka 1 dan 4 pada pecahan itu.",
+        fraction_count_not_unit_part: "Kamu sudah menangkap bahwa kue dibagi menjadi empat bagian. Pertanyaannya meminta nilai satu potong, bukan jumlah seluruh bagian. Bagaimana menuliskan satu bagian dari empat bagian sama besar?",
+        fraction_wrong_part_count: "Kamu sudah memperhatikan jumlah potongan, tetapi pada soal ini kue dibagi menjadi empat bagian sama besar, bukan dua. Jika diambil satu potong, bagaimana menuliskan satu bagian dari empat?"
+
         digit_value_equals_digit: "Jangan berhenti pada angka 2 saja. Perhatikan posisi angka 2 pada bilangan 4.271: posisi itu menentukan nilainya.",
         tens_hundreds_confusion: "Perhatikan kembali posisi digit yang ditanyakan pada bilangan di soal. Nilainya ditentukan oleh tempat digit itu berada, bukan hanya bentuk angkanya.",
         memilih_detail_sebagai_ide_pokok: "Pilihanmu mungkin menyebut satu kegiatan saja. Cari pilihan yang merangkum semua kegiatan dalam paragraf.",
