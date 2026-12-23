@@ -1018,3 +1018,17 @@ Ticket status:
   - `41ee485877c7c17302d5923c3cac6bb0f2fe481e` API integration and persistence ordering.
   - `c0b14b464a8f853dd6e4a161c5ed2795588179b1` regression test.
 - CI, Preview deployment, and browser retest are pending for the final branch head. No Production, `main`, DB, Worker, Cloudflare, or infrastructure changes.
+
+
+## Priority 1 — final Learn completion reply guard (2026-12-23)
+
+- Follow-up to Preview QA on `2bce079`: scenarios A–C passed; D was PASS WITH LIMITATIONS because the chat still asked a new question after `current_activity=null` and stage `progress`.
+- Audit found that the earlier completion reply was set when the final check was correct, but later feedback/transition logic could overwrite it before the API response and conversation turn were saved.
+- Added `enforceLearnCompletionReply(replyText, learnCompleted)` and applied it immediately before conversation persistence/response return. A completed Learn state now takes precedence over any later model-generated question; non-completed replies are preserved.
+- Added a regression test using a model reply that contains a new question, asserting it is replaced only when `learnCompleted=true`.
+- Commits on `feat/kira-response-playground`:
+  - `285bfee` — add final completion reply guard helper.
+  - `ad33d81` — enforce completion after all reply-rewriting logic.
+  - `2f4a9ae` — add regression coverage for completed and non-completed states.
+- CI, Preview deployment, and browser retest for `2f4a9ae` are pending. Do not treat this implementation as passed until all CI checks succeed and the exact Preview SHA is verified.
+- Scope: Preview branch only. No changes to `main`, Production, D1/database, Worker, Cloudflare configuration, or infrastructure. OpenCode remains read-only QA.
