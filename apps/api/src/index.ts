@@ -730,6 +730,8 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         finalOut.reply_text = "Belum tepat. Bandingkan pilihanmu dengan seluruh kalimat dalam paragraf. Apakah pilihan itu merangkum semuanya atau hanya satu detail?";
       } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "bi_sd4_sequence_events") {
         finalOut.reply_text = "Belum tepat. Cocokkan pilihanmu dengan penanda waktu pada teks. Apakah pilihan itu terjadi sebelum atau sesudah peristiwa yang disebut dalam pertanyaan?";
+      } else {
+        finalOut.reply_text = "Belum tepat. Perhatikan kembali informasi pada soal yang sedang tampil, lalu gunakan data atau petunjuk yang tersedia untuk mencoba lagi.";
       }
     }
   }
