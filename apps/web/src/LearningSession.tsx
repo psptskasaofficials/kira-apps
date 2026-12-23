@@ -197,7 +197,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     const matchingDisplay = isMatching ? 'Jodohkan: ' + (activity.left||[]).map((l:any)=>{ const rr=(activity.right||[]).find((x:any)=>x.id===matchingAnswers[l.id]); return `${l.label} → ${rr ? rr.label : '?'}`; }).join('; ') : '';
     const multiDisplay = activity?.type === "multi_select" ? `Pilihan: ${selectedOptions.join(", ")}` : "";
     const tfDisplay = activity?.type === "true_false" ? (activity.statements || []).map((s:any)=>`${s.id}: ${trueFalseAnswers[s.id] ? "Benar" : "Salah"}`).join("; ") : "";
-    const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : ""}${text ? `\nCatatan: ${text}` : ""}` : (isMatching ? matchingDisplay : (multiDisplay || tfDisplay || text));
+    const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : (text ? `\nAlasan: ${text}` : "")}` : (isMatching ? matchingDisplay : (multiDisplay || tfDisplay || text));
     setInput(""); setError(null); setLoading(true);
     setMessages((m) => [...m, { role: "child", text: display }]);
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -206,7 +206,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       timer = setTimeout(() => ctrl.abort(), 25000);
       const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ child_id: childId, session_token: sessionToken, activity_id: activity?.activity_id, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() } : {}), ...(isMatching ? { matching_answer: matchingAnswers } : {}), ...(activity?.type === "multi_select" ? { selected_options: selectedOptions } : {}), ...(activity?.type === "true_false" ? { true_false_answers: trueFalseAnswers } : {}), ...(activity?.type === "short_answer" ? { text_answer: text } : {}) }),
+        body: JSON.stringify({ child_id: childId, session_token: sessionToken, activity_id: activity?.activity_id, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() || text } : {}), ...(isMatching ? { matching_answer: matchingAnswers } : {}), ...(activity?.type === "multi_select" ? { selected_options: selectedOptions } : {}), ...(activity?.type === "true_false" ? { true_false_answers: trueFalseAnswers } : {}), ...(activity?.type === "short_answer" ? { text_answer: text } : {}) }),
       signal: ctrl.signal,
       });
       clearTimeout(timer);
@@ -219,11 +219,14 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       if (data.learn_content) setLearnContent(data.learn_content);
       if (data.support_material) setSupportMaterial(data.support_material);
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
-      setSelectedOption(""); setReason(""); setSelectedOptions([]); setTrueFalseAnswers({});
+      const preserveChoiceForReason = !!chosen && !reason.trim()
+        && data.current_activity?.activity_id === activity?.activity_id
+        && /alasan|mengapa|kenapa|jelaskan|sebab/i.test(String(data.reply?.reply_text || ""));
+      setSelectedOption(preserveChoiceForReason ? selectedOption : ""); setReason(""); setSelectedOptions([]); setTrueFalseAnswers({});
       // The API is authoritative: a missing next activity means the current
       // activity has ended. Never leave a stale prompt available for submission.
       setActivity(data.current_activity || null);
-      setSelectedOption("");
+      if (!preserveChoiceForReason) setSelectedOption("");
       setReason("");
       setSelectedOptions([]);
       setTrueFalseAnswers({});
