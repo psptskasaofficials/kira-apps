@@ -979,3 +979,19 @@ Ticket status:
 - Continue remaining KIRA-010 verification in dependency order: (1) stale-response retest on exact current Preview SHA, (2) restore transcript consistency and BI feedback, (3) safe synthetic-account isolation/idempotency, (4) actual responsive viewport checks and failed-image fallback, then broader answer-format and console/network coverage.
 - Independent read-only audits may run in parallel only where they do not share mutable browser session state. Account-isolation/idempotency must use isolated synthetic accounts and remain blocked if safe fixtures are unavailable.
 - No merge to `main`, Production deployment, database/Worker/binding/Cloudflare configuration change, or infrastructure mutation was performed or authorized by this QA result.
+
+
+## Priority 1 implementation — competency-aware next-step recommendation (2026-12-23)
+
+- Baseline branch commit: `05913852d4a67e3486f85ef5e4006a4165a4e872`; GitHub Actions run #719 completed SUCCESS.
+- Source audit confirmed `buildSummaryAndNextStep()` used subject-wide hardcoded recommendations: all Mathematics competencies could receive fraction advice, and all Bahasa Indonesia competencies could receive main-idea advice. This could send a learner studying place value or event sequence to an unrelated next step.
+- Implemented a small dependency-free helper `apps/api/src/next-step.ts`. Recommendations now use the active competency title and weakest subcompetency title/level, without subject-specific cross-topic fallbacks.
+- Updated `apps/api/src/learning.ts` to call the helper.
+- Added `apps/api/tests/next-step.test.mjs` with regression cases for place value (must not mention fractions), event sequence (must not mention main idea/paragraph), and a no-weak-subcompetency continuation.
+- Commits on `feat/kira-response-playground`:
+  - `1e511eff66d0263db6cbc8d0cb58f8fbc0b53e29` — add helper.
+  - `ecee8bed015d8517187dd3e780656ffcf3cb53ce` — integrate helper.
+  - `eb50543983aa23ef24495653cb8dc8b76f2ed120` — add regression tests.
+- CI status at log time: PR workflow run #726 (ID `51281880343`) QUEUED. Push workflow lookup returned no run. No CI PASS claim until the exact test commit has successful Typecheck, API tests, and Web build.
+- Preview deployment and browser QA remain pending. The observed “three questions visible but Belajar completes after two answers” needs exact-build UI retest and an activity-by-activity trace; do not assume it is a defect or intended behavior before reconciling diagnosis vs formal Learn activities.
+- No changes to `main`, Production, D1, R2, Worker bindings, Cloudflare configuration, or infrastructure.
