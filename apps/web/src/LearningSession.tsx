@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, BookOpen, Brain, GraduationCap, X, ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import MathText from "./MathText";
 import StimulusMedia from "./StimulusMedia";
@@ -45,6 +45,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [searchQuery, setSearchQuery] = useState("");
   const [pendingRecovery, setPendingRecovery] = useState<{ data: any; token: string } | null>(null);
   const [recoveryCheckComplete, setRecoveryCheckComplete] = useState(false);
+  const requestGeneration = useRef(0);
 
   function applyRecoveredSession(data: any, token: string) {
     const competency = COMPETENCIES.find((item) => item.id === data?.session?.competency_id);
@@ -155,6 +156,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   }, [sessionId, sessionToken, input, loading, summary, activity, selectedOption, matchingAnswers, selectedOptions, trueFalseAnswers]);
 
   async function startSession(comp: typeof COMPETENCIES[number], chosenMode: 'learn'|'practice' = initialMode) {
+    const requestId = ++requestGeneration.current;
     setError(null); setLoading(true); setSummary(null); setMessages([]); setSelected(comp); setMode(chosenMode);
     try {
       const r = await fetch(`${API_URL}/v1/learning/sessions/start`, {
@@ -162,6 +164,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
         body: JSON.stringify({ child_id: childId, subject: comp.subject, competency_id: comp.id, mode: chosenMode }),
       });
       const data = await r.json();
+      if (requestId !== requestGeneration.current) return;
       if (!r.ok) throw new Error(data?.error || "Gagal memulai sesi.");
       if (!data?.session?.id || !data?.session_token || !data?.tutor_opening?.reply_text) {
         throw new Error(data?.error || "Respons awal sesi tidak lengkap. Coba mulai lagi.");
@@ -176,15 +179,18 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       setLearnContent(data.learn_content || null);
       setSelectedOption(""); setReason(""); setMatchingAnswers({}); setSelectedOptions([]); setTrueFalseAnswers({});
     } catch (e: any) {
+      if (requestId !== requestGeneration.current) return;
       setSessionId(null);
       setSessionToken(null);
       setError(e?.name === "AbortError" ? "Memulai sesi terlalu lama. Periksa koneksi lalu coba lagi." : (e.message || "Gagal memulai sesi."));
     }
-    finally { setLoading(false); }
+    finally { if (requestId === requestGeneration.current) setLoading(false); }
   }
 
   async function sendMessage() {
     if (!canSend || !sessionId || !sessionToken) return;
+    const requestId = requestGeneration.current;
+    const requestSessionId = sessionId;
     const text = input.trim();
     const chosen = activity?.options?.find((o:any)=>o.id===selectedOption);
     const isMatching = activity?.type === 'matching' && activity?.left?.length;
@@ -206,6 +212,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       clearTimeout(timer);
       timer = null;
       const data = await r.json();
+      if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
       if (!r.ok) throw new Error(data?.error || "Gagal mengirim pesan.");
       setStage(data.stage || stage);
       setMode(data.mode || ((data.stage || stage) === "practice" ? "practice" : "learn"));
@@ -222,6 +229,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
       setTrueFalseAnswers({});
       setMatchingAnswers({});
     } catch (e: any) {
+      if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
       setMessages((m) => m.slice(0, -1));
       setInput(text);
       if (/Aktivitas tidak cocok|Aktivitas belajar sudah berubah/i.test(e?.message || "")) {
@@ -238,7 +246,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     }
     finally {
       if (timer) clearTimeout(timer);
-      setLoading(false);
+      if (requestId === requestGeneration.current) setLoading(false);
     }
   }
 
@@ -258,7 +266,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     finally { setLoading(false); }
   }
 
-  function reset() { try { window.localStorage.removeItem("kira:session-token:" + childId); } catch {} setPendingRecovery(null); setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); setMatchingAnswers({}); }
+  function reset() { requestGeneration.current += 1; try { window.localStorage.removeItem("kira:session-token:" + childId); } catch {} setPendingRecovery(null); setSessionId(null); setSessionToken(null); setMessages([]); setSelected(null); setSummary(null); setError(null); setStage("diagnose"); setInput(""); setLearnContent(null); setSupportMaterial(null); setActivity(null); setMode(initialMode); setSelectedOption(""); setReason(""); setMatchingAnswers({}); }
 
   return (
     <section className="session-page" aria-labelledby="session-title">
