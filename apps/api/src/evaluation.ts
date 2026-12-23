@@ -329,6 +329,12 @@ export function isCompetencyPrompt(competencyId: string, activityPrompt = ""): b
   }
 }
 
+/** Match the guided library-rack comparison activity without matching place-value items. */
+export function isRackComparisonPrompt(activityPrompt = ""): boolean {
+  const prompt = normalize(activityPrompt);
+  return /rak/.test(prompt) && /tabel|grafik/.test(prompt) && /jumlah buku|buku/.test(prompt) && /terbanyak|paling banyak|membandingkan/.test(prompt);
+}
+
 /** Build a focused retry prompt from the reason an answer is partial. */
 export function buildPartialFeedback(input: PartialFeedbackInput): string {
   const tag = String(input.misconceptionTag || "");
@@ -346,6 +352,9 @@ export function buildPartialFeedback(input: PartialFeedbackInput): string {
   }
   if (tag === "fraction_wrong_part_count") {
     return "Kamu sudah memperhatikan jumlah potongan, tetapi pada soal ini kue dibagi menjadi empat bagian sama besar, bukan dua. Jika diambil satu potong, bagaimana menuliskan satu bagian dari empat?";
+  }
+  if (isRackComparisonPrompt(input.activityPrompt)) {
+    return "Coba bandingkan jumlah buku pada setiap rak di tabel. Pada grafik, perhatikan batang yang paling panjang. Data mana yang menunjukkan jumlah paling banyak? Gunakan angka pada tabel sebagai bukti.";
   }
   if (tag === "jawaban_tanpa_bukti" || (input.evidenceRequired && !input.evidenceProvided)) {
     return "Pilihanmu sudah tercatat. Sekarang cari satu kalimat pada teks yang paling langsung mendukung pilihan itu. Kalimat mana yang menjadi bukti?";
