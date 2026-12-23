@@ -545,3 +545,49 @@ test("repeated place-value feedback changes to a different scaffold", async () =
     buildRetryEscalationFeedback(input, 2),
   );
 });
+
+
+test("fraction comparison uses the curated competency even when runtime prompt text is generic", () => {
+  const result = evaluateChoiceReason({
+    selectedOption: "A",
+    correctOption: "A",
+    requiresReason: true,
+    subject: "math",
+    competencyId: "math_sd4_fractions_meaning_compare",
+    prompt: "Mana yang lebih besar?",
+    reason: "Semakin banyak potongan, semakin kecil ukurannya.",
+  });
+  assert.equal(result.answer_result, "correct");
+  assert.equal(result.reasoning_quality, "adequate");
+});
+
+test("retry count falls back to prior failed evidence when transition marker is absent", () => {
+  const turns = [
+    { role: "child", content: "Pilihan A." },
+    { role: "kira", content: "Petunjuk awal." },
+  ];
+  assert.equal(countActivityRetryReplies(turns, 1), 1);
+  assert.equal(countActivityRetryReplies(turns, 2), 2);
+});
+
+test("retry count uses the greater of transcript and persisted failed-attempt evidence", () => {
+  const turns = [
+    { role: "kira", content: "Aktivitas berikutnya sudah tampil di bawah." },
+    { role: "child", content: "Pilihan A." },
+    { role: "kira", content: "Petunjuk pertama." },
+  ];
+  assert.equal(countActivityRetryReplies(turns, 2), 2);
+});
+
+test("Bahasa Indonesia retry escalation handles main-idea and sequence competencies", () => {
+  const mainIdea = buildRetryEscalationFeedback({
+    competencyId: "bi_sd4_main_idea",
+    activityPrompt: "Apa gagasan utama paragraf ini?",
+  }, 1);
+  const sequence = buildRetryEscalationFeedback({
+    competencyId: "bi_sd4_sequence_events",
+    activityPrompt: "Apa yang terjadi setelah adonan dituangkan?",
+  }, 1);
+  assert.match(mainIdea, /baca semua kalimat/i);
+  assert.match(sequence, /kata yang menunjukkan waktu/i);
+});
