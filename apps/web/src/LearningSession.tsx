@@ -77,12 +77,22 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     if (pendingRecovery) applyRecoveredSession(pendingRecovery.data, pendingRecovery.token);
   }
 
+  function chooseNewSession() {
+    // Preserve the previous server session; replace its local token only after
+    // the new session has been created successfully.
+    setPendingRecovery(null);
+    setError(null);
+  }
+
   useEffect(() => {
     let cancelled = false;
     async function restorePreviousSession() {
       let token = "";
       try { token = window.localStorage.getItem("kira:session-token:" + childId) || ""; } catch {}
-      if (!token) return;
+      if (!token) {
+        if (!cancelled) setRecoveryCheckComplete(true);
+        return;
+      }
       try {
         const response = await fetch(`${API_URL}/v1/learning/sessions/restore?child_id=${encodeURIComponent(childId)}`, {
           method: "GET",
@@ -110,6 +120,8 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
         applyRecoveredSession(data, token);
       } catch {
         if (!cancelled) setError("Koneksi untuk memulihkan sesi belum tersedia. Periksa jaringan lalu muat ulang halaman.");
+      } finally {
+        if (!cancelled) setRecoveryCheckComplete(true);
       }
     }
     void restorePreviousSession();
