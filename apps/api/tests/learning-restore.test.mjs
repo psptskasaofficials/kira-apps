@@ -1,6 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildSessionRestorePayload, getCompetency } from "../src/learning.ts";
+import { buildSessionRestorePayload } from "../src/session-restore.ts";
+
+function competency() {
+  return {
+    title: "Pecahan: makna dan perbandingan",
+    learn_flow: {
+      objective: "Memahami pecahan sebagai bagian dari keseluruhan.",
+      steps: [
+        { id: "stimulus", type: "stimulus", text: "Satu pizza dibagi sama besar.", visual: "fraction_pizza_1_2_1_4" },
+        { id: "guided", type: "guided_question", prompt: "Bagaimana menulis satu dari empat bagian?", expected: "1/4" },
+        { id: "check", type: "check_understanding", activity: { type: "multiple_choice_reason", prompt: "Pilih pecahan yang benar.", options: [{ id: "A", label: "1/4" }] } },
+      ],
+    },
+    practice_items: [
+      { id: "practice_1", prompt: "Bandingkan 1/2 dan 1/4.", activity: { type: "multiple_choice_reason", prompt: "Mana lebih besar?", options: [{ id: "A", label: "1/2" }] } },
+      { id: "practice_2", prompt: "Bandingkan 1/3 dan 1/6.", activity: { type: "multiple_choice_reason", prompt: "Mana lebih besar?", options: [{ id: "A", label: "1/3" }] } },
+    ],
+    support_material: null,
+  };
+}
 
 function session(stage = "practice") {
   return {
@@ -19,8 +38,8 @@ function session(stage = "practice") {
 }
 
 test("restore returns the first practice item when no answer has been submitted", () => {
-  const result = buildSessionRestorePayload(session(), [], []);
-  const first = getCompetency("math_sd4_fractions_meaning_compare").practice_items[0];
+  const result = buildSessionRestorePayload(session(), [], [], competency());
+  const first = competency().practice_items[0];
   assert.equal(result.recoverable, true);
   assert.equal(result.current_activity.activity_id, first.id);
   assert.equal(result.messages[0].role, "kira");
@@ -31,27 +50,27 @@ test("restore keeps the same practice item after an incorrect or partial answer"
     { role: "child", content: "Pilihan saya: B" },
     { role: "kira", content: "Belum tepat. Coba perhatikan ukuran bagian." },
   ];
-  const result = buildSessionRestorePayload(session(), turns, [{ answer_result: "incorrect" }]);
+  const result = buildSessionRestorePayload(session(), turns, [{ answer_result: "incorrect" }], competency());
   const first = getCompetency("math_sd4_fractions_meaning_compare").practice_items[0];
   assert.equal(result.recoverable, true);
   assert.equal(result.current_activity.activity_id, first.id);
 });
 
 test("restore advances to the next practice item after a completed correct answer", () => {
-  const comp = getCompetency("math_sd4_fractions_meaning_compare");
+  const comp = competency();
   assert.ok(comp.practice_items.length > 1);
   const turns = [
     { role: "child", content: "Jawaban pertama" },
     { role: "kira", content: "Tepat." },
   ];
-  const result = buildSessionRestorePayload(session(), turns, [{ answer_result: "correct" }]);
+  const result = buildSessionRestorePayload(session(), turns, [{ answer_result: "correct" }], competency());
   assert.equal(result.recoverable, true);
   assert.equal(result.current_activity.activity_id, comp.practice_items[1].id);
 });
 
 test("restore refuses to guess when the latest child turn has no saved KIRA reply", () => {
   const turns = [{ role: "child", content: "Jawaban yang belum dibalas" }];
-  const result = buildSessionRestorePayload(session(), turns, []);
+  const result = buildSessionRestorePayload(session(), turns, [], competency());
   assert.equal(result.recoverable, false);
   assert.match(result.reason, /belum memiliki respons KIRA/);
 });
@@ -62,7 +81,7 @@ test("restore selects the final learning check after a correct guided response",
     { role: "child", content: "1/4" },
     { role: "kira", content: "Tepat." },
   ];
-  const result = buildSessionRestorePayload(session("learn"), turns, [{ answer_result: "correct" }]);
+  const result = buildSessionRestorePayload(session("learn"), turns, [{ answer_result: "correct" }], competency());
   const check = comp.learn_flow.steps.find((step) => step.type === "check_understanding");
   assert.equal(result.recoverable, true);
   assert.equal(result.current_activity.activity_id, check.id || "learn_check");
