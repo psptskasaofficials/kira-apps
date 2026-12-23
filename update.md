@@ -833,3 +833,13 @@ Ticket status:
 - Required retest: KIRA-006/007 exact verbal inversion case plus count-only/two-part regressions; KIRA-008 same-mode auto-restore and cross-mode choice; KIRA-009 guided table/chart response and explicit visual-unavailable fallback.
 - KIRA-008 security/isolation/idempotency remains BLOCKED until safe synthetic-account evidence is available. KIRA-009 dynamic image retrieval remains a separate capability proposal; do not claim it exists.
 - No database, Cloudflare, Worker, binding, Production, or infrastructure changes were made. No merge to `main` was performed.
+
+## KIRA-008 — Explicit cross-mode recovery choice — 2026-12-23
+
+- Implemented on `feat/kira-response-playground` in commit `724aa86442eddf3b32b7f348fc0655b66697a4da`.
+- Cross-mode recovery now presents two explicit actions: continue the previous mode's session, or start a new session in the requested mode.
+- The material catalogue is withheld while the existing session-token recovery check is pending, preventing a fast click from starting a new session before the cross-mode check completes.
+- Choosing a new session does not delete or mutate the previous server-side session. The stored local token is replaced only after the new session-start request succeeds.
+- Same-mode recovery behavior remains automatic.
+- This is an implementation checkpoint only. CI, Preview deployment identity, and browser QA are pending. KIRA-008 remains OPEN until exact-commit Preview tests pass; account isolation and duplicate-submit scenarios remain separate required evidence.
+- No merge to `main`, Production deployment, database mutation, Cloudflare configuration, Worker binding, or infrastructure change was made.
