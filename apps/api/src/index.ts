@@ -1,4 +1,4 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply } from "./evaluation";
+import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { buildSessionRestorePayload } from "./session-restore";
 import { withTimeout } from "./timeout";
@@ -477,7 +477,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     let conceptValid = true;
     if (session.competency_id === "math_sd4_fractions_meaning_compare") {
       conceptValid = /(lebih kecil|lebih besar)/i.test(transferReason) && /(dibagi|bagian|potong)/i.test(transferReason);
-    } else if (session.competency_id === "math_sd4_place_value_10000") {
+    } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "math_sd4_place_value_10000") {
       conceptValid = /(nilai tempat|ribuan|ratusan|puluhan|satuan|digit)/i.test(transferReason);
     }
     const transferValid = selectedCorrectly && reasonValid && evidenceValid && conceptValid;
@@ -668,7 +668,9 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     bi_sd4_main_idea: "Ide pokok perlu mencakup hal yang dibahas oleh seluruh paragraf, bukan hanya satu detail.",
     bi_sd4_sequence_events: "Urutan peristiwa perlu mengikuti petunjuk waktu dan hubungan antarperistiwa dalam teks.",
   };
-  const conceptFeedback = competencyFeedback[session.competency_id] || "Perhatikan kembali petunjuk pada aktivitas ini.";
+  const conceptFeedback = isCompetencyPrompt(session.competency_id, nextActivityPrompt)
+    ? (competencyFeedback[session.competency_id] || "Perhatikan kembali petunjuk pada aktivitas ini.")
+    : "Jawabanmu sudah sesuai dengan informasi pada soal. Perhatikan aktivitas berikutnya di bawah.";
   const sameActivityNeedsRetry = !!nextActivity && nextActivity.activity_id === activity_id &&
     (answerResult === "partial" || answerResult === "incorrect");
   if (activityChanged && nextActivityPrompt) {
@@ -720,13 +722,13 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         ? buildSequenceRetryReply(String(activeActivity?.prompt || activeActivity?.context || nextActivityPrompt || ""))
         : misconceptionHints[currentMisconception];
       if (specificHint) finalOut.reply_text = currentMisconception === "sequence_reversal" ? specificHint : "Belum tepat. " + specificHint;
-      else if (session.competency_id === "math_sd4_fractions_meaning_compare") {
+      else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "math_sd4_fractions_meaning_compare") {
         finalOut.reply_text = "Belum tepat. Bayangkan satu benda utuh yang sama dibagi menjadi beberapa bagian sama besar. Jika bagiannya semakin banyak, ukuran tiap bagian menjadi lebih besar atau lebih kecil?";
       } else if (session.competency_id === "math_sd4_place_value_10000") {
         finalOut.reply_text = "Belum tepat. Perhatikan posisi digit pada bilangan yang sedang tampil. Digit tersebut berada di tempat ribuan, ratusan, puluhan, atau satuan?";
-      } else if (session.competency_id === "bi_sd4_main_idea") {
+      } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "bi_sd4_main_idea") {
         finalOut.reply_text = "Belum tepat. Bandingkan pilihanmu dengan seluruh kalimat dalam paragraf. Apakah pilihan itu merangkum semuanya atau hanya satu detail?";
-      } else if (session.competency_id === "bi_sd4_sequence_events") {
+      } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "bi_sd4_sequence_events") {
         finalOut.reply_text = "Belum tepat. Cocokkan pilihanmu dengan penanda waktu pada teks. Apakah pilihan itu terjadi sebelum atau sesudah peristiwa yang disebut dalam pertanyaan?";
       }
     }
