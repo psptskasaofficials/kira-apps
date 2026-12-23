@@ -376,3 +376,40 @@ test("sequence retry reply composes exactly one prefix for every helper branch",
     assert.match(reply, item.expected);
   }
 });
+
+
+test("fraction: wrong 4/1 option with verbal one-of-four reasoning gets inversion feedback", () => {
+  const prompt = "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1";
+  const result = evaluateChoiceReason({
+    ...base, prompt, selectedOption: "C", correctOption: "B",
+    reason: "Karena satu kue dibagi 4 bagian sama besar jadi itu satu bagian dari empat bagian.",
+  });
+  assert.equal(result.answer_result, "incorrect");
+  assert.equal(result.reasoning_quality, "adequate");
+  assert.equal(result.misconception_tag, "fraction_numerator_denominator_inverted");
+  assert.match(buildPartialFeedback({ misconceptionTag: result.misconception_tag }), /urutan penulisannya/);
+});
+
+test("fraction: two-part wording without the word bagian gets wrong-part-count feedback", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1",
+    selectedOption: "A", correctOption: "B",
+    reason: "Karena kue dipotong menjadi dua.",
+  });
+  assert.equal(result.answer_result, "incorrect");
+  assert.equal(result.misconception_tag, "fraction_wrong_part_count");
+  assert.match(buildPartialFeedback({ misconceptionTag: result.misconception_tag }), /bukan dua/);
+});
+
+test("fraction: reversed numerator and denominator labels remain partial with explicit feedback", () => {
+  const result = evaluateChoiceReason({
+    ...base,
+    prompt: "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ... A 1/2 B 1/4 C 4/1",
+    selectedOption: "B", correctOption: "B",
+    reason: "Karena 4 pembilang dan 1 penyebut.",
+  });
+  assert.equal(result.answer_result, "partial");
+  assert.equal(result.misconception_tag, "fraction_numerator_denominator_inverted");
+  assert.match(buildPartialFeedback({ misconceptionTag: result.misconception_tag }), /urutan penulisannya/);
+});
