@@ -1,6 +1,19 @@
-name = "kira-api"
+﻿name = "kira-api-preview"
 main = "src/index.ts"
 compatibility_date = "2026-12-19"
 
+[ai]
+binding = "AI"
+remote = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kira-learning-preview"
+database_id = "c0b20330-5a1b-469b-9787-30c8fd639ec6"
+migrations_dir = "migrations"
+
 [observability]
 enabled = true
+
+[previews.ai]
+binding = "AI"

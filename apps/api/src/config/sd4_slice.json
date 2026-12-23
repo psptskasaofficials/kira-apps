@@ -1,0 +1,2467 @@
+{
+  "version": "1.0",
+  "slice_id": "sd4_math_bi_slice_01",
+  "grade": "SD4",
+  "phase": "Fase B",
+  "competencies": [
+    {
+      "competency_id": "math_sd4_fractions_meaning_compare",
+      "subject": "math",
+      "subject_label": "Matematika",
+      "grade": "SD4",
+      "element": "Bilangan (Pecahan)",
+      "title": "Makna dan perbandingan pecahan sederhana",
+      "description": "Memahami makna pecahan sebagai bagian dari keseluruhan dan membandingkan pecahan sederhana.",
+      "subcompetencies": [
+        {
+          "subcompetency_id": "S1",
+          "title": "Makna pecahan sebagai bagian dari keseluruhan",
+          "indicators": [
+            {
+              "indicator_id": "I1",
+              "text": "Menjelaskan arti pecahan sederhana (mis. 1/2, 1/4, 1/3) sebagai satu bagian dari benda utuh yang dibagi sama besar.",
+              "evidence_signals": [
+                "menyebut_bagian_sama_besar",
+                "mengaitkan_pembilang_penyebut_dengan_konteks"
+              ],
+              "common_misconceptions": [
+                "denominator_bigger_means_bigger"
+              ]
+            },
+            {
+              "indicator_id": "I3",
+              "text": "Mengoreksi miskonsepsi bahwa penyebut lebih besar berarti pecahan lebih besar dengan alasan yang tepat.",
+              "evidence_signals": [
+                "menjelaskan_makin_banyak_potongan_makin_kecil",
+                "menggunakan_analogi_benda_utuh"
+              ],
+              "common_misconceptions": [
+                "denominator_bigger_means_bigger"
+              ]
+            }
+          ]
+        },
+        {
+          "subcompetency_id": "S2",
+          "title": "Membandingkan pecahan sederhana",
+          "indicators": [
+            {
+              "indicator_id": "I2",
+              "text": "Menentukan pecahan mana yang lebih besar/kecil dengan alasan yang benar.",
+              "evidence_signals": [
+                "jawaban_benar",
+                "alasan_berdasarkan_ukuran_potongan"
+              ],
+              "common_misconceptions": [
+                "denominator_bigger_means_bigger",
+                "numerator_only_comparison"
+              ]
+            },
+            {
+              "indicator_id": "I4",
+              "text": "Menerapkan perbandingan pecahan pada contoh baru/konteks berbeda.",
+              "evidence_signals": [
+                "transfer_konteks_baru",
+                "alasan_mandiri"
+              ],
+              "common_misconceptions": [
+                "denominator_bigger_means_bigger"
+              ]
+            }
+          ]
+        }
+      ],
+      "diagnosis": {
+        "stage": "diagnose",
+        "opening_prompt": "Hai! Hari ini kita belajar pecahan pelan-pelan ya. Bayangkan ada 1 pizza yang dipotong sama besar. Kalau dipotong jadi 2 bagian dan kamu ambil 1 bagian, itu 1/2. Kalau dipotong jadi 4 bagian dan kamu ambil 1 bagian, itu 1/4. Menurutmu, mana yang lebih besar: 1/2 atau 1/4?",
+        "follow_up_prompts": [
+          {
+            "id": "diag_math_fractions_2",
+            "when": "after_first_answer",
+            "prompt": "Sekarang coba satu lagi: mana yang lebih besar, 1/3 atau 1/6?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Mana yang lebih besar, 1/3 atau 1/6?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "1/3"
+                },
+                {
+                  "id": "B",
+                  "label": "1/6"
+                },
+                {
+                  "id": "C",
+                  "label": "Sama besar"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
+              "misconception_map": {
+                "B": "denominator_bigger_means_bigger",
+                "C": "equal_fraction_misconception"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+              "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+            }
+          }
+        ],
+        "evidence_focus": [
+          "I1",
+          "I2",
+          "I3"
+        ],
+        "activity": {
+          "type": "multiple_choice_reason",
+          "prompt": "Mana yang lebih besar, 1/2 atau 1/4?",
+          "options": [
+            {
+              "id": "A",
+              "label": "1/2"
+            },
+            {
+              "id": "B",
+              "label": "1/4"
+            },
+            {
+              "id": "C",
+              "label": "Sama besar"
+            }
+          ],
+          "correct_option": "A",
+          "ask_reason": true,
+          "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
+          "misconception_map": {
+            "B": "denominator_bigger_means_bigger",
+            "C": "equal_fraction_misconception"
+          },
+          "indicator_id": "I2",
+          "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+          "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+        }
+      },
+      "focus_rules": [
+        {
+          "when": "misconception:denominator_bigger_means_bigger",
+          "target_subcompetency_id": "S1",
+          "child_goal": "Memahami arti potongan pecahan dari 1 benda utuh yang dibagi sama besar."
+        },
+        {
+          "when": "meaning_ok_but_compare_weak",
+          "target_subcompetency_id": "S2",
+          "child_goal": "Membandingkan pecahan sederhana dengan alasan yang jelas."
+        }
+      ],
+      "practice_items": [
+        {
+          "id": "prac_math_frac_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Ada dua cokelat yang sama besar. Cokelat A dipotong 3 bagian sama, kamu dapat 1/3. Cokelat B dipotong 6 bagian sama, kamu dapat 1/6. Mana yang lebih besar?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Mana yang lebih besar, 1/3 atau 1/6?",
+            "options": [
+              {
+                "id": "A",
+                "label": "1/3"
+              },
+              {
+                "id": "B",
+                "label": "1/6"
+              },
+              {
+                "id": "C",
+                "label": "Sama besar"
+              }
+            ],
+            "correct_option": "A",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
+            "misconception_map": {
+              "B": "denominator_bigger_means_bigger",
+              "C": "equal_fraction_misconception"
+            },
+            "indicator_id": "I2",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+            "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)",
+            "visual": null
+          },
+          "rubric": {
+            "correct": "A",
+            "requires_reason": true,
+            "misconception_map": {
+              "B": "denominator_bigger_means_bigger",
+              "C": "equal_fraction_misconception"
+            }
+          }
+        },
+        {
+          "id": "prac_math_frac_fill_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Lengkapi kalimat ini: \"Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ____.\"",
+          "activity": {
+            "type": "fill_blank",
+            "prompt": "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ...",
+            "blank_sentence": "Satu kue dipotong menjadi 4 bagian sama besar. Satu potong kue disebut ____.",
+            "options": [
+              {
+                "id": "A",
+                "label": "1/2"
+              },
+              {
+                "id": "B",
+                "label": "1/4"
+              },
+              {
+                "id": "C",
+                "label": "4/1"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa jawabannya itu? (singkat saja)",
+            "misconception_map": {
+              "A": "salah_menentukan_penyebut",
+              "C": "terbalik_pembilang_penyebut"
+            },
+            "indicator_id": "I1",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)"
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "misconception_map": {
+              "A": "salah_menentukan_penyebut",
+              "C": "terbalik_pembilang_penyebut"
+            }
+          }
+        },
+        {
+          "id": "prac_math_frac_match_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Jodohkan pecahan dengan artinya yang tepat.",
+          "activity": {
+            "type": "matching",
+            "prompt": "Jodohkan pecahan dengan artinya.",
+            "left": [
+              {
+                "id": "1",
+                "label": "1/2"
+              },
+              {
+                "id": "2",
+                "label": "1/4"
+              },
+              {
+                "id": "3",
+                "label": "1/3"
+              }
+            ],
+            "right": [
+              {
+                "id": "A",
+                "label": "1 dari 2 bagian sama besar"
+              },
+              {
+                "id": "B",
+                "label": "1 dari 3 bagian sama besar"
+              },
+              {
+                "id": "C",
+                "label": "1 dari 4 bagian sama besar"
+              }
+            ],
+            "correct_pairs": {
+              "1": "A",
+              "2": "C",
+              "3": "B"
+            },
+            "ask_reason": false,
+            "reason_prompt": "Bagian mana yang masih membingungkan?",
+            "indicator_id": "I1",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)"
+          },
+          "rubric": {
+            "correct": {
+              "1": "A",
+              "2": "C",
+              "3": "B"
+            },
+            "requires_reason": false,
+            "misconception_map": {}
+          }
+        },
+        {
+          "id": "prac_math_frac_2",
+          "type": "transfer",
+          "indicator_id": "I4",
+          "prompt": "Satu pizza dipotong 2 bagian sama besar (kamu dapat 1/2). Pizza yang sama dipotong 8 bagian sama besar (kamu dapat 1/8). Mana yang lebih kecil?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Mana yang lebih kecil, 1/2 atau 1/8?",
+            "options": [
+              {
+                "id": "A",
+                "label": "1/2"
+              },
+              {
+                "id": "B",
+                "label": "1/8"
+              },
+              {
+                "id": "C",
+                "label": "Sama besar"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
+            "misconception_map": {
+              "A": "denominator_bigger_means_bigger"
+            },
+            "indicator_id": "I4",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+            "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "misconception_map": {
+              "A": "denominator_bigger_means_bigger"
+            }
+          }
+        },
+        {
+          "id": "prac_math_frac_multi_1",
+          "type": "practice",
+          "indicator_id": "I3",
+          "prompt": "Sebuah pita dibagi menjadi 8 bagian sama panjang. Pilih semua pernyataan yang benar tentang 3/8.",
+          "activity": {
+            "type": "multi_select",
+            "prompt": "Pilih semua pernyataan yang benar tentang 3/8.",
+            "options": [
+              {
+                "id": "A",
+                "label": "Pita dibagi menjadi 8 bagian sama besar."
+              },
+              {
+                "id": "B",
+                "label": "Ada 3 bagian yang dimaksud."
+              },
+              {
+                "id": "C",
+                "label": "Pecahan tersebut berarti 8 bagian dari 3."
+              },
+              {
+                "id": "D",
+                "label": "Jika satu bagian diambil, nilainya 1/8."
+              }
+            ],
+            "correct_options": [
+              "A",
+              "B",
+              "D"
+            ],
+            "indicator_id": "I3"
+          },
+          "rubric": {
+            "correct_options": [
+              "A",
+              "B",
+              "D"
+            ]
+          }
+        },
+        {
+          "id": "prac_math_frac_tf_1",
+          "type": "practice",
+          "indicator_id": "I4",
+          "prompt": "Gunakan pemahaman tentang bagian dari satu benda utuh untuk menilai pernyataan berikut.",
+          "activity": {
+            "type": "true_false",
+            "prompt": "Tentukan benar atau salah untuk setiap pernyataan tentang pecahan.",
+            "statements": [
+              {
+                "id": "s1",
+                "text": "Jika satu benda dibagi menjadi 4 bagian sama besar, satu bagian bernilai 1/4."
+              },
+              {
+                "id": "s2",
+                "text": "Penyebut menunjukkan banyak bagian yang diambil."
+              },
+              {
+                "id": "s3",
+                "text": "Pembilang pada 3/4 menunjukkan ada 3 bagian yang dimaksud."
+              }
+            ],
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            },
+            "indicator_id": "I4"
+          },
+          "rubric": {
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            }
+          }
+        }
+      ],
+      "tutor_guardrails": {
+        "one_question_only": true,
+        "start_concrete_before_symbol": true,
+        "no_direct_answer_when_assessing": true,
+        "use_fixed_mindset_rule": true
+      },
+      "content_version": "2026-12-21.v1",
+      "rubric_version": "2026-12-21.v1",
+      "learn_flow": {
+        "mode": "learn",
+        "objective": "Memahami pecahan sebagai bagian dari keseluruhan yang dibagi sama besar.",
+        "steps": [
+          {
+            "id": "stimulus",
+            "type": "stimulus",
+            "text": "Bayangkan ada satu pizza utuh. Kita akan membaginya menjadi beberapa potong yang ukurannya sama.",
+            "visual": "fraction_pizza_1_2_1_4"
+          },
+          {
+            "id": "modeling",
+            "type": "modeling",
+            "text": "Angka bawah (penyebut) menunjukkan banyak potongan sama besar. Angka atas (pembilang) menunjukkan berapa potong yang diambil."
+          },
+          {
+            "id": "guided",
+            "type": "guided_question",
+            "prompt": "Jika pizza dibagi menjadi 4 bagian sama besar dan kamu mengambil 1 bagian, bagaimana kamu menuliskan bagian yang kamu ambil?",
+            "expected": "1/4"
+          },
+          {
+            "id": "check",
+            "type": "check_understanding",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Mana yang lebih besar?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "1/2"
+                },
+                {
+                  "id": "B",
+                  "label": "1/4"
+                },
+                {
+                  "id": "C",
+                  "label": "Sama besar"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Kenapa kamu memilih itu? (singkat saja)",
+              "misconception_map": {
+                "B": "denominator_bigger_means_bigger",
+                "C": "equal_fraction_misconception"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+              "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)"
+            }
+          }
+        ]
+      },
+      "practice_flow": {
+        "mode": "practice",
+        "items": [
+          {
+            "id": "prac_math_frac_1",
+            "type": "practice",
+            "indicator_id": "I2",
+            "prompt": "Ada dua cokelat yang sama besar. Cokelat A dipotong 3 bagian sama, kamu dapat 1/3. Cokelat B dipotong 6 bagian sama, kamu dapat 1/6. Mana yang lebih besar, dan kenapa?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Mana yang lebih besar, 1/3 atau 1/6?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "1/3 (cokelat A)"
+                },
+                {
+                  "id": "B",
+                  "label": "1/6 (cokelat B)"
+                },
+                {
+                  "id": "C",
+                  "label": "Sama besar"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Kenapa? (singkat saja)",
+              "misconception_map": {
+                "B": "denominator_bigger_means_bigger",
+                "C": "equal_fraction_misconception"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Matematika (Bilangan/Pecahan)",
+              "source_ref": "CP & tujuan pembelajaran pecahan SD kelas 4 (kurasi internal)",
+              "visual": "fraction_pizza_1_2_1_4"
+            },
+            "mode": "practice",
+            "hints": [
+              "Lihat ukuran potongannya, bukan angkanya saja.",
+              "Lebih banyak potongan berarti tiap potongan lebih kecil."
+            ],
+            "rubric": {
+              "correct": "A",
+              "requires_reason": true,
+              "misconception_map": {
+                "B": "denominator_bigger_means_bigger"
+              }
+            }
+          },
+          {
+            "id": "prac_math_frac_2",
+            "type": "transfer",
+            "indicator_id": "I4",
+            "prompt": "Satu lagi: mana yang lebih kecil, 1/2 atau 1/8?",
+            "mode": "transfer",
+            "hints": [
+              "Bandingkan ukuran potongan dari benda utuh yang sama."
+            ],
+            "rubric": {
+              "correct": "1/8 lebih kecil",
+              "requires_reason": true
+            }
+          }
+        ]
+      },
+      "support_material": {
+        "trigger": [
+          "sulit",
+          "bingung",
+          "tidak paham",
+          "ga paham",
+          "gak paham",
+          "nggak paham",
+          "ngerti",
+          "tidak mengerti",
+          "belum paham"
+        ],
+        "explanation": "Ingat: penyebut (angka bawah) = jumlah potongan sama besar. Pembilang (angka atas) = berapa potong yang diambil.",
+        "example": "Contoh: 1/2 artinya 1 dari 2 potong sama besar. 1/4 artinya 1 dari 4 potong sama besar. Potongan 1/2 lebih besar karena dibagi lebih sedikit.",
+        "visual": "fraction_pizza_1_2_1_4",
+        "prompt_hint": "Coba lihat gambarnya: mana potongan yang lebih besar?"
+      },
+      "knowledge_base": {
+        "cp_ref": "Kurikulum Merdeka SD Fase B (Kelas 3-4) - Matematika Elemen Bilangan",
+        "cp_summary": "Peserta didik dapat membandingkan dan mengurutkan antar-pecahan dengan pembilang satu dan antar-pecahan dengan penyebut yang sama.",
+        "learning_goal": "Memahami pecahan sebagai bagian dari keseluruhan yang dibagi sama besar, lalu membandingkan pecahan sederhana.",
+        "key_concepts": [
+          "Pecahan menyatakan bagian dari satu keseluruhan yang dibagi sama besar.",
+          "Pembilang (angka atas) = banyak bagian yang diambil.",
+          "Penyebut (angka bawah) = banyak seluruh bagian sama besar.",
+          "Jika pembilang sama (1), semakin besar penyebut maka potongan semakin kecil (1/2 > 1/4 > 1/8).",
+          "Membandingkan pecahan bisa dibantu gambar/benda utuh yang sama."
+        ],
+        "examples": [
+          "1 pizza dibagi 2 sama besar → 1 potong = 1/2.",
+          "1 pizza dibagi 4 sama besar → 1 potong = 1/4.",
+          "Potongan 1/2 lebih besar dari 1/4 karena pizza hanya dibagi 2."
+        ],
+        "common_misconceptions": [
+          "Angka penyebut lebih besar berarti pecahannya lebih besar (salah).",
+          "Menganggap 1/4 > 1/2 karena 4 > 2."
+        ]
+      }
+    },
+    {
+      "competency_id": "bi_sd4_main_idea",
+      "subject": "bahasa_indonesia",
+      "subject_label": "Bahasa Indonesia",
+      "grade": "SD4",
+      "element": "Membaca dan Memirsa / Memahami teks",
+      "title": "Menentukan ide pokok paragraf",
+      "description": "Menentukan ide pokok paragraf sederhana berdasarkan informasi dan bukti dalam teks.",
+      "subcompetencies": [
+        {
+          "subcompetency_id": "S1",
+          "title": "Membedakan ide pokok dan detail pendukung",
+          "indicators": [
+            {
+              "indicator_id": "I1",
+              "text": "Menyebutkan inti yang dibahas utama dalam paragraf.",
+              "evidence_signals": [
+                "menyebut_inti_paragraf",
+                "merangkum_isi_utama"
+              ],
+              "common_misconceptions": [
+                "memilih_detail_sebagai_ide_pokok",
+                "menebak_sifat_tokoh"
+              ]
+            },
+            {
+              "indicator_id": "I2",
+              "text": "Membedakan ide pokok dari detail/contoh pendukung.",
+              "evidence_signals": [
+                "membedakan_inti_dan_rincian"
+              ],
+              "common_misconceptions": [
+                "memilih_detail_sebagai_ide_pokok"
+              ]
+            }
+          ]
+        },
+        {
+          "subcompetency_id": "S2",
+          "title": "Menentukan ide pokok dengan bukti teks",
+          "indicators": [
+            {
+              "indicator_id": "I3",
+              "text": "Menunjukkan kalimat/bagian teks yang mendukung ide pokok.",
+              "evidence_signals": [
+                "menunjuk_kalimat_bukti",
+                "mengaitkan_bukti_dengan_ide_pokok"
+              ],
+              "common_misconceptions": [
+                "jawaban_tanpa_bukti"
+              ]
+            },
+            {
+              "indicator_id": "I4",
+              "text": "Merumuskan ide pokok dengan kalimat sendiri secara sederhana.",
+              "evidence_signals": [
+                "rumusan_sederhana_tepat",
+                "sesuai_seluruh_isi_paragraf"
+              ],
+              "common_misconceptions": [
+                "terlalu_sempit",
+                "terlalu_luas"
+              ]
+            }
+          ]
+        }
+      ],
+      "diagnosis": {
+        "stage": "diagnose",
+        "opening_prompt": "Hai! Kita latihan membaca singkat ya. Baca paragraf ini: \"Setiap pagi Rina menyapu kamar. Setelah itu, ia merapikan tempat tidur. Rina juga menata buku-bukunya agar rapi.\" Menurutmu, apa ide pokok paragraf itu?",
+        "follow_up_prompts": [
+          {
+            "id": "diag_bi_mainidea_2",
+            "when": "after_first_answer",
+            "prompt": "Kalimat mana yang paling menunjukkan bukti ide pokok itu?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Kalimat mana yang paling menunjukkan bukti ide pokok itu?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Setiap pagi Rina menyapu kamar."
+                },
+                {
+                  "id": "B",
+                  "label": "Setelah itu, ia merapikan tempat tidur."
+                },
+                {
+                  "id": "C",
+                  "label": "Semua kalimat menunjukkan kebiasaan Rina merapikan kamar."
+                }
+              ],
+              "correct_option": "C",
+              "ask_reason": true,
+              "reason_prompt": "Kenapa itu jadi bukti? (singkat saja)",
+              "misconception_map": {
+                "A": "memilih_detail_sebagai_ide_pokok",
+                "B": "memilih_detail_sebagai_ide_pokok"
+              },
+              "indicator_id": "I3",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+              "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+            }
+          }
+        ],
+        "evidence_focus": [
+          "I1",
+          "I3"
+        ],
+        "activity": {
+          "type": "multiple_choice_reason",
+          "prompt": "Apa ide pokok paragraf itu?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Rina menyapu kamar setiap pagi."
+            },
+            {
+              "id": "B",
+              "label": "Rina rajin merapikan kamarnya."
+            },
+            {
+              "id": "C",
+              "label": "Rina menata buku-bukunya agar rapi."
+            }
+          ],
+          "correct_option": "B",
+          "ask_reason": true,
+          "reason_prompt": "Kalimat mana yang jadi bukti jawabanmu? (singkat saja)",
+          "misconception_map": {
+            "A": "memilih_detail_sebagai_ide_pokok",
+            "C": "memilih_detail_sebagai_ide_pokok"
+          },
+          "indicator_id": "I1",
+          "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+          "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+        }
+      },
+      "focus_rules": [
+        {
+          "when": "answer_without_evidence",
+          "target_subcompetency_id": "S2",
+          "child_goal": "Menemukan ide pokok dengan bukti dari kalimat dalam teks."
+        },
+        {
+          "when": "confuses_main_idea_and_detail",
+          "target_subcompetency_id": "S1",
+          "child_goal": "Membedakan ide pokok dan kalimat pendukung/detail."
+        }
+      ],
+      "practice_items": [
+        {
+          "id": "prac_bi_mainidea_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Baca paragraf ini: \"Pagi hari Siti menyiram tanaman di halaman. Ia juga membersihkan daun kering yang jatuh. Setelah itu, Siti memberi pupuk agar tanamannya tumbuh subur.\" Apa ide pokok paragraf itu?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Apa ide pokok paragraf tentang Siti?",
+            "options": [
+              {
+                "id": "A",
+                "label": "Siti menyiram tanaman di halaman."
+              },
+              {
+                "id": "B",
+                "label": "Siti merawat tanaman di halaman."
+              },
+              {
+                "id": "C",
+                "label": "Siti memberi pupuk agar tanamannya subur."
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Kalimat mana yang jadi bukti jawabanmu? (singkat saja)",
+            "misconception_map": {
+              "A": "memilih_detail_sebagai_ide_pokok",
+              "C": "memilih_detail_sebagai_ide_pokok"
+            },
+            "indicator_id": "I1",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+            "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "requires_text_evidence": true,
+            "misconception_map": {
+              "A": "memilih_detail_sebagai_ide_pokok",
+              "C": "memilih_detail_sebagai_ide_pokok"
+            }
+          }
+        },
+        {
+          "id": "prac_bi_fill_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Lengkapi kalimat ini: \"Gagasan utama yang dibahas dalam sebuah paragraf disebut ____.\"",
+          "activity": {
+            "type": "fill_blank",
+            "prompt": "Gagasan utama yang dibahas dalam sebuah paragraf disebut ...",
+            "blank_sentence": "Gagasan utama yang dibahas dalam sebuah paragraf disebut ____.",
+            "options": [
+              {
+                "id": "A",
+                "label": "kalimat contoh"
+              },
+              {
+                "id": "B",
+                "label": "ide pokok"
+              },
+              {
+                "id": "C",
+                "label": "judul buku"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa jawabannya itu? (singkat saja)",
+            "misconception_map": {
+              "A": "detail_bukan_ide_pokok"
+            },
+            "indicator_id": "I1",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+            "reason_rubric": [
+              [
+                "gagasan utama",
+                "inti paragraf",
+                "pokok pembahasan",
+                "ide pokok"
+              ]
+            ]
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "requires_text_evidence": false,
+            "misconception_map": {
+              "A": "detail_bukan_ide_pokok"
+            }
+          }
+        },
+        {
+          "id": "prac_bi_match_1",
+          "type": "practice",
+          "indicator_id": "I3",
+          "prompt": "Jodohkan istilah dengan artinya.",
+          "activity": {
+            "type": "matching",
+            "prompt": "Jodohkan istilah dengan artinya.",
+            "left": [
+              {
+                "id": "1",
+                "label": "Ide pokok"
+              },
+              {
+                "id": "2",
+                "label": "Kalimat pendukung"
+              },
+              {
+                "id": "3",
+                "label": "Bukti teks"
+              }
+            ],
+            "right": [
+              {
+                "id": "A",
+                "label": "Kalimat yang menjelaskan atau memberi contoh"
+              },
+              {
+                "id": "B",
+                "label": "Kalimat/kutipan yang mendukung jawaban"
+              },
+              {
+                "id": "C",
+                "label": "Gagasan utama paragraf"
+              }
+            ],
+            "correct_pairs": {
+              "1": "C",
+              "2": "A",
+              "3": "B"
+            },
+            "ask_reason": false,
+            "reason_prompt": "Bagian mana yang masih membingungkan?",
+            "indicator_id": "I3",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)"
+          },
+          "rubric": {
+            "correct": {
+              "1": "C",
+              "2": "A",
+              "3": "B"
+            },
+            "requires_reason": false,
+            "requires_text_evidence": false,
+            "misconception_map": {}
+          }
+        },
+        {
+          "id": "prac_bi_mainidea_2",
+          "type": "transfer",
+          "indicator_id": "I3",
+          "prompt": "Baca kembali paragraf ini: \"Pagi hari Siti menyiram tanaman di halaman. Ia juga membersihkan daun kering yang jatuh. Setelah itu, Siti memberi pupuk agar tanamannya tumbuh subur.\" Kalimat mana yang paling membantu menjadi bukti ide pokok paragraf tersebut?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Mana bukti yang paling mendukung ide pokok \"Siti merawat tanaman di halaman\"?",
+            "options": [
+              {
+                "id": "A",
+                "label": "Siti menyiram tanaman."
+              },
+              {
+                "id": "B",
+                "label": "Siti memberi pupuk agar tanaman subur."
+              },
+              {
+                "id": "C",
+                "label": "Semua kalimat menunjukkan Siti merawat tanaman."
+              }
+            ],
+            "correct_option": "C",
+            "ask_reason": true,
+            "reason_prompt": "Kenapa itu jadi bukti? (singkat saja)",
+            "misconception_map": {
+              "A": "memilih_detail_sebagai_ide_pokok",
+              "B": "memilih_detail_sebagai_ide_pokok"
+            },
+            "indicator_id": "I3",
+            "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+            "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+          },
+          "rubric": {
+            "correct": "C",
+            "requires_reason": true,
+            "requires_text_evidence": true,
+            "misconception_map": {
+              "A": "memilih_detail_sebagai_ide_pokok",
+              "B": "memilih_detail_sebagai_ide_pokok"
+            }
+          }
+        },
+        {
+          "id": "prac_bi_main_short_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Dalam paragraf, gagasan utama disebut ide pokok. Istilah lain yang memiliki makna serupa adalah gagasan utama.",
+          "activity": {
+            "type": "short_answer",
+            "prompt": "Tuliskan istilah lain yang bermakna sama dengan ide pokok.",
+            "accepted_answers": [
+              "gagasan utama"
+            ],
+            "ask_reason": false,
+            "indicator_id": "I1"
+          },
+          "rubric": {
+            "accepted_answers": [
+              "gagasan utama"
+            ]
+          }
+        },
+        {
+          "id": "prac_bi_main_tf_1",
+          "type": "practice",
+          "indicator_id": "I3",
+          "prompt": "Bacalah paragraf: Kebun sekolah dirawat bersama. Siswa menyiram tanaman, mencabut rumput liar, dan memberi pupuk secara bergiliran.",
+          "activity": {
+            "type": "true_false",
+            "prompt": "Tentukan benar atau salah berdasarkan paragraf.",
+            "statements": [
+              {
+                "id": "s1",
+                "text": "Paragraf membahas kegiatan merawat kebun sekolah."
+              },
+              {
+                "id": "s2",
+                "text": "Paragraf hanya menjelaskan kegiatan menyiram tanaman."
+              },
+              {
+                "id": "s3",
+                "text": "Memberi pupuk merupakan salah satu kegiatan dalam paragraf."
+              }
+            ],
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            },
+            "indicator_id": "I3"
+          },
+          "rubric": {
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            }
+          }
+        }
+      ],
+      "tutor_guardrails": {
+        "one_question_only": true,
+        "ask_for_text_evidence_before_verdict": true,
+        "no_direct_answer_when_assessing": true,
+        "use_fixed_mindset_rule": true
+      },
+      "content_version": "2026-12-21.v1",
+      "rubric_version": "2026-12-21.v1",
+      "learn_flow": {
+        "mode": "learn",
+        "objective": "Memahami ide pokok sebagai inti yang dibahas di seluruh paragraf.",
+        "steps": [
+          {
+            "id": "stimulus",
+            "type": "stimulus",
+            "text": "Baca paragraf: \"Setiap pagi Rina menyapu kamar. Setelah itu, ia merapikan tempat tidur. Rina juga menata buku-bukunya agar rapi.\""
+          },
+          {
+            "id": "modeling",
+            "type": "modeling",
+            "text": "Ide pokok adalah inti pembahasan seluruh paragraf. Kalimat pendukung memberi contoh/bukti. Contoh: semua kalimat menunjukkan Rina merapikan kamar."
+          },
+          {
+            "id": "guided",
+            "type": "guided_question",
+            "prompt": "Kalau semua kalimat bercerita tentang kebiasaan Rina merapikan kamar, ide pokoknya tentang apa?"
+          },
+          {
+            "id": "check",
+            "type": "check_understanding",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Apa ide pokok paragraf itu?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rina menyapu kamar setiap pagi."
+                },
+                {
+                  "id": "B",
+                  "label": "Rina rajin merapikan kamarnya."
+                },
+                {
+                  "id": "C",
+                  "label": "Rina menata buku-bukunya agar rapi."
+                }
+              ],
+              "correct_option": "B",
+              "ask_reason": true,
+              "reason_prompt": "Kalimat mana yang jadi bukti jawabanmu? (singkat saja)",
+              "misconception_map": {
+                "A": "memilih_detail_sebagai_ide_pokok",
+                "C": "memilih_detail_sebagai_ide_pokok"
+              },
+              "indicator_id": "I1",
+              "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
+              "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+            }
+          }
+        ]
+      },
+      "practice_flow": {
+        "mode": "practice",
+        "items": [
+          {
+            "id": "prac_bi_mainidea_1",
+            "type": "practice",
+            "indicator_id": "I1",
+            "prompt": "Baca paragraf ini: \"Pagi hari Siti menyiram tanaman di halaman. Ia juga membersihkan daun kering yang jatuh. Setelah itu, Siti memberi pupuk agar tanamannya tumbuh subur.\" Menurutmu, apa ide pokok paragraf itu?",
+            "mode": "practice",
+            "hints": [
+              "Cari yang mencakup seluruh isi paragraf.",
+              "Detail hanya satu bagian, bukan inti."
+            ],
+            "rubric": {
+              "correct": "Siti merawat tanaman di halaman.",
+              "requires_reason": true,
+              "requires_text_evidence": true,
+              "misconception_map": {
+                "detail": "memilih_detail_sebagai_ide_pokok"
+              }
+            }
+          },
+          {
+            "id": "prac_bi_mainidea_2",
+            "type": "transfer",
+            "indicator_id": "I3",
+            "prompt": "Kalimat mana yang paling membantu jadi bukti ide pokok paragraf tentang Siti tadi?",
+            "mode": "transfer",
+            "hints": [
+              "Bukti harus mendukung inti paragraf."
+            ],
+            "rubric": {
+              "requires_text_evidence": true
+            }
+          }
+        ]
+      },
+      "support_material": {
+        "trigger": [
+          "sulit",
+          "bingung",
+          "tidak paham",
+          "ga paham",
+          "gak paham",
+          "nggak paham",
+          "ngerti",
+          "tidak mengerti",
+          "belum paham"
+        ],
+        "explanation": "Ide pokok = inti/gagasan utama seluruh paragraf. Kalimat lain biasanya contoh atau penjelas.",
+        "example": "Contoh: Kalau semua kalimat bercerita tentang Rina merapikan kamar (menyapu, merapikan tempat tidur, menata buku), maka ide pokoknya \"Rina rajin merapikan kamarnya\".",
+        "visual": null,
+        "prompt_hint": "Coba tanya: semua kalimat itu sedang membahas tentang apa?"
+      },
+      "knowledge_base": {
+        "cp_ref": "Kurikulum Merdeka SD Fase B (Kelas 3-4) - Bahasa Indonesia Elemen Membaca dan Memirsa",
+        "cp_summary": "Peserta didik memahami pesan dan informasi tentang kehidupan sehari-hari, teks narasi, dan puisi anak; mengidentifikasi ide pokok dan ide pendukung.",
+        "learning_goal": "Menemukan ide pokok paragraf dan menunjukkan bukti kalimat pendukungnya.",
+        "key_concepts": [
+          "Ide pokok = gagasan utama/inti yang dibahas dalam paragraf.",
+          "Kalimat pendukung = kalimat yang menjelaskan, memberi contoh, atau membuktikan ide pokok.",
+          "Ide pokok biasanya mencakup keseluruhan isi, bukan satu detail kecil saja.",
+          "Cara menemukannya: baca semua kalimat, lalu tanya \"paragraf ini paling banyak membahas apa?\""
+        ],
+        "examples": [
+          "Jika semua kalimat bercerita tentang kebiasaan Rina merapikan kamar, ide pokoknya tentang Rina rajin merapikan kamar.",
+          "Kalimat \"Rina menyapu kamar\" adalah contoh/bukti, bukan ide pokok seluruh paragraf."
+        ],
+        "common_misconceptions": [
+          "Memilih satu kalimat detail sebagai ide pokok.",
+          "Memilih kalimat pertama tanpa mengecek seluruh paragraf."
+        ]
+      }
+    },
+    {
+      "competency_id": "math_sd4_place_value_10000",
+      "subject": "math",
+      "subject_label": "Matematika",
+      "grade": "SD4",
+      "element": "Bilangan",
+      "title": "Bilangan cacah sampai 10.000: nilai tempat dan bentuk panjang",
+      "description": "Membaca, menulis, membandingkan, mengurutkan, serta menguraikan bilangan cacah sampai 10.000 menggunakan nilai tempat.",
+      "subcompetencies": [
+        {
+          "subcompetency_id": "S1",
+          "title": "Membaca dan menyusun bilangan",
+          "indicators": [
+            {
+              "indicator_id": "I1",
+              "text": "Membaca dan menulis bilangan cacah sampai 10.000 dengan tepat.",
+              "evidence_signals": [
+                "membaca_bilangan",
+                "menulis_lambang_bilangan"
+              ],
+              "common_misconceptions": [
+                "digit_place_confusion"
+              ]
+            },
+            {
+              "indicator_id": "I2",
+              "text": "Menentukan nilai suatu digit berdasarkan posisinya.",
+              "evidence_signals": [
+                "menentukan_nilai_digit",
+                "menyebut_nilai_tempat"
+              ],
+              "common_misconceptions": [
+                "digit_value_equals_digit"
+              ]
+            }
+          ]
+        },
+        {
+          "subcompetency_id": "S2",
+          "title": "Membandingkan dan menguraikan bilangan",
+          "indicators": [
+            {
+              "indicator_id": "I3",
+              "text": "Membandingkan dan mengurutkan bilangan dengan memperhatikan nilai tempat.",
+              "evidence_signals": [
+                "membandingkan_dari_digit_terbesar",
+                "mengurutkan_bilangan"
+              ],
+              "common_misconceptions": [
+                "compare_last_digit_only"
+              ]
+            },
+            {
+              "indicator_id": "I4",
+              "text": "Menguraikan bilangan menjadi ribuan, ratusan, puluhan, dan satuan.",
+              "evidence_signals": [
+                "bentuk_panjang_tepat",
+                "menjelaskan_komposisi"
+              ],
+              "common_misconceptions": [
+                "place_value_addition_error"
+              ]
+            }
+          ]
+        }
+      ],
+      "diagnosis": {
+        "stage": "diagnose",
+        "opening_prompt": "Kita mulai dari nilai tempat. Perhatikan bilangan 3.482. Menurutmu, angka 4 pada bilangan itu bernilai berapa? Coba jelaskan dengan caramu.",
+        "activity": {
+          "type": "multiple_choice_reason",
+          "prompt": "Pada bilangan 3.482, angka 4 bernilai ...",
+          "options": [
+            {
+              "id": "A",
+              "label": "4"
+            },
+            {
+              "id": "B",
+              "label": "40"
+            },
+            {
+              "id": "C",
+              "label": "400"
+            }
+          ],
+          "correct_option": "C",
+          "ask_reason": true,
+          "reason_prompt": "Apa yang membuatmu memilih nilai itu?",
+          "misconception_map": {
+            "A": "digit_value_equals_digit",
+            "B": "tens_hundreds_confusion"
+          },
+          "indicator_id": "I2",
+          "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+        }
+      },
+      "focus_rules": [
+        {
+          "when": "misconception:digit_value_equals_digit",
+          "target_subcompetency_id": "S1",
+          "child_goal": "Menghubungkan posisi digit dengan nilai tempatnya."
+        },
+        {
+          "when": "place_value_ok_but_decomposition_weak",
+          "target_subcompetency_id": "S2",
+          "child_goal": "Menguraikan bilangan ke bentuk panjang."
+        }
+      ],
+      "practice_items": [
+        {
+          "id": "prac_math_place_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Di perpustakaan ada 2.735 buku. Angka 7 berada pada tempat ratusan. Berapa nilai angka 7?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Nilai angka 7 pada bilangan 2.735 adalah ...",
+            "options": [
+              {
+                "id": "A",
+                "label": "7"
+              },
+              {
+                "id": "B",
+                "label": "70"
+              },
+              {
+                "id": "C",
+                "label": "700"
+              }
+            ],
+            "correct_option": "C",
+            "ask_reason": true,
+            "reason_prompt": "Jelaskan singkat bagaimana kamu mengetahuinya.",
+            "misconception_map": {
+              "A": "digit_value_equals_digit",
+              "B": "tens_hundreds_confusion"
+            },
+            "indicator_id": "I2",
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+            "reason_rubric": [
+              [
+                "ratusan",
+                "tempat ratusan",
+                "nilai tempat",
+                "posisi angka"
+              ]
+            ]
+          },
+          "rubric": {
+            "correct": "C",
+            "requires_reason": true,
+            "misconception_map": {
+              "A": "digit_value_equals_digit",
+              "B": "tens_hundreds_confusion"
+            }
+          }
+        },
+        {
+          "id": "prac_math_place_fill_1",
+          "type": "practice",
+          "indicator_id": "I4",
+          "prompt": "Bilangan 4.206 dapat diuraikan menjadi 4.000 + 200 + ____ + 6. Lengkapi bagian yang kosong.",
+          "activity": {
+            "type": "fill_blank",
+            "prompt": "4.206 = 4.000 + 200 + ____ + 6. Bagian yang kosong adalah ...",
+            "blank_sentence": "4.206 = 4.000 + 200 + ____ + 6",
+            "options": [
+              {
+                "id": "A",
+                "label": "0"
+              },
+              {
+                "id": "B",
+                "label": "20"
+              },
+              {
+                "id": "C",
+                "label": "200"
+              }
+            ],
+            "correct_option": "A",
+            "ask_reason": true,
+            "reason_prompt": "Mengapa bagian itu bernilai demikian?",
+            "misconception_map": {
+              "B": "tens_place_incorrect",
+              "C": "hundreds_repeated"
+            },
+            "indicator_id": "I4",
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+            "reason_rubric": [
+              [
+                "puluhan",
+                "tempat puluhan",
+                "angka puluhan",
+                "tidak ada puluhan"
+              ]
+            ]
+          },
+          "rubric": {
+            "correct": "A",
+            "requires_reason": true
+          }
+        },
+        {
+          "id": "prac_math_place_match_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Jodohkan angka dengan nilai tempatnya pada bilangan 5.381.",
+          "activity": {
+            "type": "matching",
+            "prompt": "Jodohkan posisi angka dengan nilainya pada bilangan 5.381.",
+            "left": [
+              {
+                "id": "1",
+                "label": "Angka 5"
+              },
+              {
+                "id": "2",
+                "label": "Angka 3"
+              },
+              {
+                "id": "3",
+                "label": "Angka 8"
+              },
+              {
+                "id": "4",
+                "label": "Angka 1"
+              }
+            ],
+            "right": [
+              {
+                "id": "A",
+                "label": "80"
+              },
+              {
+                "id": "B",
+                "label": "5.000"
+              },
+              {
+                "id": "C",
+                "label": "1"
+              },
+              {
+                "id": "D",
+                "label": "300"
+              }
+            ],
+            "correct_pairs": {
+              "1": "B",
+              "2": "D",
+              "3": "A",
+              "4": "C"
+            },
+            "ask_reason": false,
+            "indicator_id": "I2",
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct_pairs": {
+              "1": "B",
+              "2": "D",
+              "3": "A",
+              "4": "C"
+            }
+          }
+        },
+        {
+          "id": "prac_math_place_transfer",
+          "type": "transfer",
+          "indicator_id": "I3",
+          "prompt": "Dua kelas mengumpulkan tutup botol. Kelas A mengumpulkan 3.408 dan kelas B 3.480. Kelas mana yang mengumpulkan lebih banyak? Jelaskan dengan melihat nilai tempat.",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Bilangan yang lebih besar adalah ...",
+            "options": [
+              {
+                "id": "A",
+                "label": "3.408"
+              },
+              {
+                "id": "B",
+                "label": "3.480"
+              },
+              {
+                "id": "C",
+                "label": "Keduanya sama"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Bandingkan digit dari nilai tempat terbesar.",
+            "misconception_map": {
+              "A": "compare_last_digit_only",
+              "C": "place_value_comparison_missed"
+            },
+            "indicator_id": "I3",
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true
+          }
+        },
+        {
+          "id": "prac_math_place_tf_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Perhatikan bilangan 6.305. Nilai tempat setiap angka dapat diperiksa dari posisinya.",
+          "activity": {
+            "type": "true_false",
+            "prompt": "Tentukan benar atau salah untuk setiap pernyataan berdasarkan bilangan 6.305.",
+            "statements": [
+              {
+                "id": "s1",
+                "text": "Angka 6 bernilai 6.000."
+              },
+              {
+                "id": "s2",
+                "text": "Angka 3 bernilai 30."
+              },
+              {
+                "id": "s3",
+                "text": "Angka 5 menempati tempat satuan."
+              }
+            ],
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            },
+            "indicator_id": "I2"
+          },
+          "rubric": {
+            "correct_answers": {
+              "s1": true,
+              "s2": false,
+              "s3": true
+            }
+          }
+        },
+        {
+          "id": "prac_math_place_short_1",
+          "type": "practice",
+          "indicator_id": "I4",
+          "prompt": "Bilangan 7.042 dapat diuraikan berdasarkan nilai tempat setiap angka.",
+          "activity": {
+            "type": "short_answer",
+            "prompt": "Tuliskan nilai angka 4 pada bilangan 7.042.",
+            "accepted_answers": [
+              "40",
+              "empat puluh"
+            ],
+            "ask_reason": false,
+            "indicator_id": "I4"
+          },
+          "rubric": {
+            "accepted_answers": [
+              "40",
+              "empat puluh"
+            ]
+          }
+        }
+      ],
+      "tutor_guardrails": {
+        "one_question_only": true,
+        "start_concrete_before_symbol": true,
+        "no_direct_answer_when_assessing": true,
+        "use_fixed_mindset_rule": true
+      },
+      "content_version": "2026-12-22.v1",
+      "rubric_version": "2026-12-22.v1",
+      "learn_flow": {
+        "mode": "learn",
+        "objective": "Memahami bahwa nilai digit ditentukan oleh posisinya dalam bilangan.",
+        "steps": [
+          {
+            "id": "stimulus",
+            "type": "stimulus",
+            "text": "Di ruang baca ada 3.482 buku. Kita dapat melihat bilangan itu melalui ribuan, ratusan, puluhan, dan satuan.",
+            "media": [
+              {
+                "kind": "table",
+                "origin": "synthetic_data",
+                "review_status": "approved",
+                "title": "Jumlah buku pada setiap rak",
+                "alt": "Tabel simulasi jumlah buku pada tiga rak. Rak A 1.200 buku, Rak B 950 buku, Rak C 1.332 buku.",
+                "columns": ["Rak", "Jumlah buku"],
+                "rows": [["Rak A", "1.200"], ["Rak B", "950"], ["Rak C", "1.332"]],
+                "caption": "Amati nilai pada setiap rak dan bandingkan jumlahnya.",
+                "data_note": "Data simulasi untuk latihan. Jumlah seluruh rak adalah 3.482 buku."
+              },
+              {
+                "kind": "bar_chart",
+                "origin": "synthetic_data",
+                "review_status": "approved",
+                "title": "Perbandingan jumlah buku per rak",
+                "alt": "Grafik batang simulasi: Rak A 1.200 buku, Rak B 950 buku, Rak C 1.332 buku.",
+                "data": [{"label": "Rak A", "value": 1200}, {"label": "Rak B", "value": 950}, {"label": "Rak C", "value": 1332}],
+                "unit": "buku",
+                "caption": "Rak dengan batang paling panjang memiliki jumlah buku terbanyak.",
+                "data_note": "Data simulasi; bukan hasil pendataan perpustakaan nyata."
+              }
+            ]
+          },
+          {
+            "id": "modeling",
+            "type": "modeling",
+            "text": "Pada 3.482: angka 3 bernilai 3.000 (ribuan), angka 4 bernilai 400 (ratusan), angka 8 bernilai 80 (puluhan), dan angka 2 bernilai 2 (satuan). Jadi 3.482 = 3.000 + 400 + 80 + 2."
+          },
+          {
+            "id": "guided",
+            "type": "guided_question",
+            "prompt": "Berdasarkan tabel dan grafik jumlah buku pada setiap rak, rak mana yang memiliki buku terbanyak? Sebutkan jumlahnya sebagai bukti.",
+            "expected": "Rak C; 1.332 buku"
+          },
+          {
+            "id": "check",
+            "type": "check_understanding",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Pada bilangan 4.271, angka 2 bernilai ...",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "2"
+                },
+                {
+                  "id": "B",
+                  "label": "20"
+                },
+                {
+                  "id": "C",
+                  "label": "200"
+                }
+              ],
+              "correct_option": "C",
+              "ask_reason": true,
+              "reason_prompt": "Apa petunjuk dari posisi angka 2?",
+              "misconception_map": {
+                "A": "digit_value_equals_digit",
+                "B": "tens_hundreds_confusion"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+              "context": "Perhatikan bilangan 4.271. Angka 2 berada pada tempat ratusan. Tentukan nilai angka 2 berdasarkan posisinya.",
+              "reason_rubric": [
+                [
+                  "ratusan",
+                  "tempat ratusan",
+                  "nilai tempat",
+                  "posisi angka"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "practice_flow": {
+        "mode": "practice",
+        "items": [
+          {
+            "id": "prac_math_place_1",
+            "type": "practice",
+            "indicator_id": "I2",
+            "prompt": "Di perpustakaan ada 2.735 buku. Angka 7 berada pada tempat ratusan. Berapa nilai angka 7?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Nilai angka 7 pada bilangan 2.735 adalah ...",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "7"
+                },
+                {
+                  "id": "B",
+                  "label": "70"
+                },
+                {
+                  "id": "C",
+                  "label": "700"
+                }
+              ],
+              "correct_option": "C",
+              "ask_reason": true,
+              "reason_prompt": "Jelaskan singkat bagaimana kamu mengetahuinya.",
+              "misconception_map": {
+                "A": "digit_value_equals_digit",
+                "B": "tens_hundreds_confusion"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "C",
+              "requires_reason": true,
+              "misconception_map": {
+                "A": "digit_value_equals_digit",
+                "B": "tens_hundreds_confusion"
+              }
+            }
+          },
+          {
+            "id": "prac_math_place_fill_1",
+            "type": "practice",
+            "indicator_id": "I4",
+            "prompt": "Bilangan 4.206 dapat diuraikan menjadi 4.000 + 200 + ____ + 6. Lengkapi bagian yang kosong.",
+            "activity": {
+              "type": "fill_blank",
+              "prompt": "4.206 = 4.000 + 200 + ____ + 6. Bagian yang kosong adalah ...",
+              "blank_sentence": "4.206 = 4.000 + 200 + ____ + 6",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "0"
+                },
+                {
+                  "id": "B",
+                  "label": "20"
+                },
+                {
+                  "id": "C",
+                  "label": "200"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Mengapa bagian itu bernilai demikian?",
+              "misconception_map": {
+                "B": "tens_place_incorrect",
+                "C": "hundreds_repeated"
+              },
+              "indicator_id": "I4",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "A",
+              "requires_reason": true
+            }
+          },
+          {
+            "id": "prac_math_place_match_1",
+            "type": "practice",
+            "indicator_id": "I2",
+            "prompt": "Jodohkan angka dengan nilai tempatnya pada bilangan 5.381.",
+            "activity": {
+              "type": "matching",
+              "prompt": "Jodohkan posisi angka dengan nilainya pada bilangan 5.381.",
+              "left": [
+                {
+                  "id": "1",
+                  "label": "Angka 5"
+                },
+                {
+                  "id": "2",
+                  "label": "Angka 3"
+                },
+                {
+                  "id": "3",
+                  "label": "Angka 8"
+                },
+                {
+                  "id": "4",
+                  "label": "Angka 1"
+                }
+              ],
+              "right": [
+                {
+                  "id": "A",
+                  "label": "80"
+                },
+                {
+                  "id": "B",
+                  "label": "5.000"
+                },
+                {
+                  "id": "C",
+                  "label": "1"
+                },
+                {
+                  "id": "D",
+                  "label": "300"
+                }
+              ],
+              "correct_pairs": {
+                "1": "B",
+                "2": "D",
+                "3": "A",
+                "4": "C"
+              },
+              "ask_reason": false,
+              "indicator_id": "I2",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct_pairs": {
+                "1": "B",
+                "2": "D",
+                "3": "A",
+                "4": "C"
+              }
+            }
+          },
+          {
+            "id": "prac_math_place_transfer",
+            "type": "transfer",
+            "indicator_id": "I3",
+            "prompt": "Dua kelas mengumpulkan tutup botol. Kelas A mengumpulkan 3.408 dan kelas B 3.480. Kelas mana yang mengumpulkan lebih banyak? Jelaskan dengan melihat nilai tempat.",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Bilangan yang lebih besar adalah ...",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "3.408"
+                },
+                {
+                  "id": "B",
+                  "label": "3.480"
+                },
+                {
+                  "id": "C",
+                  "label": "Keduanya sama"
+                }
+              ],
+              "correct_option": "B",
+              "ask_reason": true,
+              "reason_prompt": "Bandingkan digit dari nilai tempat terbesar.",
+              "misconception_map": {
+                "A": "compare_last_digit_only",
+                "C": "place_value_comparison_missed"
+              },
+              "indicator_id": "I3",
+              "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "B",
+              "requires_reason": true
+            }
+          }
+        ]
+      },
+      "support_material": {
+        "trigger": [
+          "bingung",
+          "sulit",
+          "belum paham",
+          "tidak paham",
+          "gak paham",
+          "nggak paham"
+        ],
+        "explanation": "Lihat posisi digit dari kanan: satuan, puluhan, ratusan, lalu ribuan. Nilai digit adalah angka dikalikan nilai tempatnya.",
+        "example": "Pada 4.206, angka 2 berada di tempat ratusan sehingga nilainya 200. Angka 0 di tempat puluhan tetap bernilai 0.",
+        "prompt_hint": "Coba tunjuk posisi digitnya dulu, mulai dari kanan."
+      },
+      "knowledge_base": {
+        "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+        "cp_summary": "Peserta didik memahami bilangan cacah dan nilai tempat, serta menggunakan pemahaman bilangan untuk membaca, menulis, membandingkan, dan mengurutkan bilangan sesuai lingkup fase.",
+        "learning_goal": "Membaca, membandingkan, dan menguraikan bilangan sampai 10.000 berdasarkan nilai tempat.",
+        "key_concepts": [
+          "Posisi digit menentukan nilai digit.",
+          "Urutan nilai tempat dari kanan adalah satuan, puluhan, ratusan, ribuan.",
+          "Bentuk panjang menunjukkan jumlah nilai setiap digit."
+        ],
+        "examples": [
+          "3.482 = 3.000 + 400 + 80 + 2.",
+          "Pada 2.735, angka 7 bernilai 700."
+        ],
+        "common_misconceptions": [
+          "Menganggap nilai digit selalu sama dengan angka yang tertulis.",
+          "Membandingkan bilangan hanya dari digit paling kanan."
+        ]
+      }
+    },
+    {
+      "competency_id": "bi_sd4_sequence_events",
+      "subject": "bahasa_indonesia",
+      "subject_label": "Bahasa Indonesia",
+      "grade": "SD4",
+      "element": "Membaca dan Memirsa / Memahami teks narasi",
+      "title": "Memahami urutan peristiwa dalam teks narasi",
+      "description": "Mengidentifikasi urutan peristiwa, penanda waktu, dan hubungan sederhana antarperistiwa berdasarkan bukti dalam teks.",
+      "subcompetencies": [
+        {
+          "subcompetency_id": "S1",
+          "title": "Mengidentifikasi urutan peristiwa",
+          "indicators": [
+            {
+              "indicator_id": "I1",
+              "text": "Menentukan peristiwa awal, tengah, dan akhir berdasarkan teks.",
+              "evidence_signals": [
+                "urutan_peristiwa_tepat",
+                "merujuk_informasi_teks"
+              ],
+              "common_misconceptions": [
+                "sequence_reversal"
+              ]
+            },
+            {
+              "indicator_id": "I2",
+              "text": "Menggunakan penanda waktu untuk menyusun urutan peristiwa.",
+              "evidence_signals": [
+                "mengenali_penanda_waktu",
+                "mengurutkan_berdasarkan_teks"
+              ],
+              "common_misconceptions": [
+                "ignore_time_marker"
+              ]
+            }
+          ]
+        },
+        {
+          "subcompetency_id": "S2",
+          "title": "Menjelaskan hubungan antarperistiwa",
+          "indicators": [
+            {
+              "indicator_id": "I3",
+              "text": "Menjelaskan hubungan sederhana sebab dan akibat yang dinyatakan dalam teks.",
+              "evidence_signals": [
+                "sebab_akibat_berdasar_teks",
+                "bukti_kalimat"
+              ],
+              "common_misconceptions": [
+                "invented_cause"
+              ]
+            },
+            {
+              "indicator_id": "I4",
+              "text": "Menceritakan kembali urutan peristiwa dengan kalimat sendiri secara runtut.",
+              "evidence_signals": [
+                "retell_coherent",
+                "sequence_words"
+              ],
+              "common_misconceptions": [
+                "missing_event"
+              ]
+            }
+          ]
+        }
+      ],
+      "diagnosis": {
+        "stage": "diagnose",
+        "opening_prompt": "Bacalah cerita singkat ini: \"Pagi itu, Danu menyiapkan pot dan tanah. Setelah pot terisi tanah, ia menanam bibit cabai. Sore harinya, Danu menyiram bibit itu.\" Menurutmu, apa yang dilakukan Danu setelah pot terisi tanah?",
+        "activity": {
+          "type": "multiple_choice_reason",
+          "prompt": "Apa yang dilakukan Danu setelah pot terisi tanah?",
+          "options": [
+            {
+              "id": "A",
+              "label": "Menyiram bibit pada sore hari"
+            },
+            {
+              "id": "B",
+              "label": "Menanam bibit cabai"
+            },
+            {
+              "id": "C",
+              "label": "Menyiapkan pot dan tanah"
+            }
+          ],
+          "correct_option": "B",
+          "ask_reason": true,
+          "reason_prompt": "Kalimat mana yang menjadi bukti jawabanmu?",
+          "misconception_map": {
+            "A": "sequence_reversal",
+            "C": "choosing_previous_event"
+          },
+          "indicator_id": "I1",
+          "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+        }
+      },
+      "focus_rules": [
+        {
+          "when": "misconception:sequence_reversal",
+          "target_subcompetency_id": "S1",
+          "child_goal": "Menggunakan penanda waktu dan urutan kalimat untuk menemukan peristiwa."
+        },
+        {
+          "when": "sequence_ok_but_reason_weak",
+          "target_subcompetency_id": "S2",
+          "child_goal": "Menjelaskan hubungan peristiwa dengan bukti teks."
+        }
+      ],
+      "practice_items": [
+        {
+          "id": "prac_bi_sequence_1",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Bacalah teks: \"Mira mengambil kertas warna. Ia melipat kertas menjadi dua. Kemudian, Mira menggambar pola sayap dan mengguntingnya. Terakhir, ia membuka lipatan dan menghias kupu-kupu kertas itu.\" Apa yang dilakukan Mira setelah melipat kertas?",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Apa yang dilakukan Mira setelah melipat kertas?",
+            "options": [
+              {
+                "id": "A",
+                "label": "Menghias kupu-kupu kertas"
+              },
+              {
+                "id": "B",
+                "label": "Menggambar pola sayap dan mengguntingnya"
+              },
+              {
+                "id": "C",
+                "label": "Mengambil kertas warna"
+              }
+            ],
+            "correct_option": "B",
+            "ask_reason": true,
+            "reason_prompt": "Tunjukkan satu kalimat dari teks yang mendukung pilihanmu.",
+            "misconception_map": {
+              "A": "sequence_reversal",
+              "C": "choosing_previous_event"
+            },
+            "indicator_id": "I1",
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "B",
+            "requires_reason": true,
+            "requires_text_evidence": true
+          }
+        },
+        {
+          "id": "prac_bi_sequence_fill",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Lengkapi kalimat berdasarkan teks: \"Mira mengambil kertas. ____ ia melipat kertas menjadi dua.\" Teks menggunakan kata penanda urutan yang tepat.",
+          "activity": {
+            "type": "fill_blank",
+            "prompt": "Mira mengambil kertas. ____ ia melipat kertas menjadi dua.",
+            "blank_sentence": "Mira mengambil kertas. ____ ia melipat kertas menjadi dua.",
+            "options": [
+              {
+                "id": "A",
+                "label": "Kemudian"
+              },
+              {
+                "id": "B",
+                "label": "Tetapi"
+              },
+              {
+                "id": "C",
+                "label": "Karena"
+              }
+            ],
+            "correct_option": "A",
+            "ask_reason": true,
+            "reason_prompt": "Mengapa kata itu cocok untuk menunjukkan urutan?",
+            "misconception_map": {
+              "B": "contrast_marker_confusion",
+              "C": "cause_marker_confusion"
+            },
+            "indicator_id": "I2",
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah.",
+            "reason_rubric": [
+              [
+                "urutan",
+                "setelah",
+                "kemudian",
+                "penanda waktu",
+                "peristiwa berikutnya"
+              ]
+            ]
+          },
+          "rubric": {
+            "correct": "A",
+            "requires_reason": true
+          }
+        },
+        {
+          "id": "prac_bi_sequence_match",
+          "type": "practice",
+          "indicator_id": "I1",
+          "prompt": "Jodohkan penanda urutan dengan fungsinya.",
+          "activity": {
+            "type": "matching",
+            "prompt": "Jodohkan penanda urutan dengan fungsinya.",
+            "left": [
+              {
+                "id": "1",
+                "label": "Pertama"
+              },
+              {
+                "id": "2",
+                "label": "Kemudian"
+              },
+              {
+                "id": "3",
+                "label": "Terakhir"
+              }
+            ],
+            "right": [
+              {
+                "id": "A",
+                "label": "Menunjukkan peristiwa penutup"
+              },
+              {
+                "id": "B",
+                "label": "Menunjukkan langkah awal"
+              },
+              {
+                "id": "C",
+                "label": "Menunjukkan peristiwa setelahnya"
+              }
+            ],
+            "correct_pairs": {
+              "1": "B",
+              "2": "C",
+              "3": "A"
+            },
+            "ask_reason": false,
+            "indicator_id": "I1",
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct_pairs": {
+              "1": "B",
+              "2": "C",
+              "3": "A"
+            }
+          }
+        },
+        {
+          "id": "prac_bi_sequence_transfer",
+          "type": "transfer",
+          "indicator_id": "I3",
+          "prompt": "Bacalah teks: \"Alya lupa membawa botol minum. Saat olahraga, ia merasa haus. Setelah itu, ia meminta izin kepada guru untuk mengambil air minum.\" Mengapa Alya meminta izin mengambil air minum? Jawablah berdasarkan teks.",
+          "activity": {
+            "type": "multiple_choice_reason",
+            "prompt": "Mengapa Alya meminta izin mengambil air minum?",
+            "options": [
+              {
+                "id": "A",
+                "label": "Karena ia merasa haus saat olahraga"
+              },
+              {
+                "id": "B",
+                "label": "Karena ia ingin pulang"
+              },
+              {
+                "id": "C",
+                "label": "Karena botolnya penuh"
+              }
+            ],
+            "correct_option": "A",
+            "ask_reason": true,
+            "reason_prompt": "Kutip satu bagian teks yang mendukung jawabanmu.",
+            "misconception_map": {
+              "B": "invented_cause",
+              "C": "contradicted_by_text"
+            },
+            "indicator_id": "I3",
+            "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+          },
+          "rubric": {
+            "correct": "A",
+            "requires_reason": true,
+            "requires_text_evidence": true
+          }
+        },
+        {
+          "id": "prac_bi_sequence_multi_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Teks menjelaskan urutan: pertama Rani menyiapkan pot, kemudian memasukkan tanah, lalu menanam bibit, dan terakhir menyiramnya.",
+          "activity": {
+            "type": "multi_select",
+            "prompt": "Pilih semua pernyataan yang sesuai dengan urutan dalam teks.",
+            "options": [
+              {
+                "id": "A",
+                "label": "Rani menyiapkan pot sebelum memasukkan tanah."
+              },
+              {
+                "id": "B",
+                "label": "Rani menyiram bibit sebelum menanamnya."
+              },
+              {
+                "id": "C",
+                "label": "Menanam bibit dilakukan setelah memasukkan tanah."
+              },
+              {
+                "id": "D",
+                "label": "Menyiram tanaman menjadi kegiatan terakhir."
+              }
+            ],
+            "correct_options": [
+              "A",
+              "C",
+              "D"
+            ],
+            "indicator_id": "I2"
+          },
+          "rubric": {
+            "correct_options": [
+              "A",
+              "C",
+              "D"
+            ]
+          }
+        },
+        {
+          "id": "prac_bi_sequence_short_1",
+          "type": "practice",
+          "indicator_id": "I2",
+          "prompt": "Urutan peristiwa: Dito mencuci buah, memotongnya, lalu menyajikannya di piring.",
+          "activity": {
+            "type": "short_answer",
+            "prompt": "Apa kegiatan yang dilakukan Dito setelah mencuci buah?",
+            "accepted_answers": [
+              "memotongnya",
+              "memotong buah",
+              "memotong"
+            ],
+            "ask_reason": false,
+            "indicator_id": "I2"
+          },
+          "rubric": {
+            "accepted_answers": [
+              "memotongnya",
+              "memotong buah",
+              "memotong"
+            ]
+          }
+        }
+      ],
+      "tutor_guardrails": {
+        "one_question_only": true,
+        "no_direct_answer_when_assessing": true,
+        "require_textual_evidence": true,
+        "use_fixed_mindset_rule": true
+      },
+      "content_version": "2026-12-22.v1",
+      "rubric_version": "2026-12-22.v1",
+      "learn_flow": {
+        "mode": "learn",
+        "objective": "Menyusun urutan peristiwa dengan memperhatikan penanda waktu dan bukti dalam teks.",
+        "steps": [
+          {
+            "id": "stimulus",
+            "type": "stimulus",
+            "text": "Baca cerita: \"Pagi hari, Nisa menyiapkan adonan. Setelah itu, ia menuang adonan ke cetakan. Kemudian, kue dipanggang oleh orang dewasa. Sore hari, kue siap disajikan.\""
+          },
+          {
+            "id": "modeling",
+            "type": "modeling",
+            "text": "Urutan peristiwa dapat dikenali dari isi kalimat dan penanda waktu seperti pagi hari, setelah itu, kemudian, dan sore hari. Jangan hanya menebak dari pengalaman; periksa urutan yang benar-benar tertulis."
+          },
+          {
+            "id": "guided",
+            "type": "guided_question",
+            "prompt": "Dalam cerita Nisa, kegiatan apa yang tertulis setelah adonan dituangkan ke cetakan?",
+            "expected": "Kue dipanggang oleh orang dewasa."
+          },
+          {
+            "id": "check",
+            "type": "check_understanding",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Apa kegiatan terakhir dalam cerita Nisa?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Menyiapkan adonan"
+                },
+                {
+                  "id": "B",
+                  "label": "Menuang adonan ke cetakan"
+                },
+                {
+                  "id": "C",
+                  "label": "Kue siap disajikan"
+                }
+              ],
+              "correct_option": "C",
+              "ask_reason": true,
+              "reason_prompt": "Tunjukkan penanda waktu atau kalimat yang mendukung pilihanmu.",
+              "misconception_map": {
+                "A": "choosing_first_event",
+                "B": "choosing_middle_event"
+              },
+              "indicator_id": "I1",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            }
+          }
+        ]
+      },
+      "practice_flow": {
+        "mode": "practice",
+        "items": [
+          {
+            "id": "prac_bi_sequence_1",
+            "type": "practice",
+            "indicator_id": "I1",
+            "prompt": "Bacalah teks: \"Mira mengambil kertas warna. Ia melipat kertas menjadi dua. Kemudian, Mira menggambar pola sayap dan mengguntingnya. Terakhir, ia membuka lipatan dan menghias kupu-kupu kertas itu.\" Apa yang dilakukan Mira setelah melipat kertas?",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Apa yang dilakukan Mira setelah melipat kertas?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Menghias kupu-kupu kertas"
+                },
+                {
+                  "id": "B",
+                  "label": "Menggambar pola sayap dan mengguntingnya"
+                },
+                {
+                  "id": "C",
+                  "label": "Mengambil kertas warna"
+                }
+              ],
+              "correct_option": "B",
+              "ask_reason": true,
+              "reason_prompt": "Tunjukkan satu kalimat dari teks yang mendukung pilihanmu.",
+              "misconception_map": {
+                "A": "sequence_reversal",
+                "C": "choosing_previous_event"
+              },
+              "indicator_id": "I1",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "B",
+              "requires_reason": true,
+              "requires_text_evidence": true
+            }
+          },
+          {
+            "id": "prac_bi_sequence_fill",
+            "type": "practice",
+            "indicator_id": "I2",
+            "prompt": "Lengkapi kalimat berdasarkan teks: \"Mira mengambil kertas. ____ ia melipat kertas menjadi dua.\" Teks menggunakan kata penanda urutan yang tepat.",
+            "activity": {
+              "type": "fill_blank",
+              "prompt": "Mira mengambil kertas. ____ ia melipat kertas menjadi dua.",
+              "blank_sentence": "Mira mengambil kertas. ____ ia melipat kertas menjadi dua.",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Kemudian"
+                },
+                {
+                  "id": "B",
+                  "label": "Tetapi"
+                },
+                {
+                  "id": "C",
+                  "label": "Karena"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Mengapa kata itu cocok untuk menunjukkan urutan?",
+              "misconception_map": {
+                "B": "contrast_marker_confusion",
+                "C": "cause_marker_confusion"
+              },
+              "indicator_id": "I2",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "A",
+              "requires_reason": true
+            }
+          },
+          {
+            "id": "prac_bi_sequence_match",
+            "type": "practice",
+            "indicator_id": "I1",
+            "prompt": "Jodohkan penanda urutan dengan fungsinya.",
+            "activity": {
+              "type": "matching",
+              "prompt": "Jodohkan penanda urutan dengan fungsinya.",
+              "left": [
+                {
+                  "id": "1",
+                  "label": "Pertama"
+                },
+                {
+                  "id": "2",
+                  "label": "Kemudian"
+                },
+                {
+                  "id": "3",
+                  "label": "Terakhir"
+                }
+              ],
+              "right": [
+                {
+                  "id": "A",
+                  "label": "Menunjukkan peristiwa penutup"
+                },
+                {
+                  "id": "B",
+                  "label": "Menunjukkan langkah awal"
+                },
+                {
+                  "id": "C",
+                  "label": "Menunjukkan peristiwa setelahnya"
+                }
+              ],
+              "correct_pairs": {
+                "1": "B",
+                "2": "C",
+                "3": "A"
+              },
+              "ask_reason": false,
+              "indicator_id": "I1",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct_pairs": {
+                "1": "B",
+                "2": "C",
+                "3": "A"
+              }
+            }
+          },
+          {
+            "id": "prac_bi_sequence_transfer",
+            "type": "transfer",
+            "indicator_id": "I3",
+            "prompt": "Bacalah teks: \"Alya lupa membawa botol minum. Saat olahraga, ia merasa haus. Setelah itu, ia meminta izin kepada guru untuk mengambil air minum.\" Mengapa Alya meminta izin mengambil air minum? Jawablah berdasarkan teks.",
+            "activity": {
+              "type": "multiple_choice_reason",
+              "prompt": "Mengapa Alya meminta izin mengambil air minum?",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Karena ia merasa haus saat olahraga"
+                },
+                {
+                  "id": "B",
+                  "label": "Karena ia ingin pulang"
+                },
+                {
+                  "id": "C",
+                  "label": "Karena botolnya penuh"
+                }
+              ],
+              "correct_option": "A",
+              "ask_reason": true,
+              "reason_prompt": "Kutip satu bagian teks yang mendukung jawabanmu.",
+              "misconception_map": {
+                "B": "invented_cause",
+                "C": "contradicted_by_text"
+              },
+              "indicator_id": "I3",
+              "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah."
+            },
+            "rubric": {
+              "correct": "A",
+              "requires_reason": true,
+              "requires_text_evidence": true
+            }
+          }
+        ]
+      },
+      "support_material": {
+        "trigger": [
+          "bingung",
+          "sulit",
+          "belum paham",
+          "tidak paham",
+          "gak paham",
+          "nggak paham"
+        ],
+        "explanation": "Cari kata penanda waktu, lalu periksa kalimat sebelum dan sesudahnya. Urutan harus sesuai informasi yang tertulis.",
+        "example": "Kata 'pertama' menunjukkan awal, 'kemudian' menunjukkan langkah berikutnya, dan 'terakhir' menunjukkan penutup.",
+        "prompt_hint": "Coba cari kata yang menunjukkan kapan peristiwa terjadi."
+      },
+      "knowledge_base": {
+        "cp_ref": "CP Fase B Bahasa Indonesia — Elemen Membaca dan Memirsa; ATP kelas IV disesuaikan sekolah.",
+        "cp_summary": "Peserta didik memahami informasi dan teks narasi serta menggunakan petunjuk dalam teks untuk menemukan dan menghubungkan informasi.",
+        "learning_goal": "Menentukan urutan peristiwa dan menjelaskan hubungan sederhana dengan bukti tekstual.",
+        "key_concepts": [
+          "Urutan peristiwa menunjukkan apa yang terjadi lebih dahulu dan sesudahnya.",
+          "Penanda waktu membantu mengenali urutan.",
+          "Hubungan sebab-akibat harus didukung informasi yang tertulis, bukan dugaan."
+        ],
+        "examples": [
+          "Pertama menyiapkan bahan, kemudian mengolahnya, terakhir menyajikan hasil.",
+          "Jika teks menyebut tokoh merasa haus lalu mengambil air, alasan harus dirujuk pada kalimat tersebut."
+        ],
+        "common_misconceptions": [
+          "Membalik urutan peristiwa.",
+          "Menambahkan sebab yang tidak disebutkan dalam teks."
+        ]
+      }
+    }
+  ],
+  "content_version": "2026-12-22.v2",
+  "rubric_version": "2026-12-22.v2",
+  "mode_contract": {
+    "learn": {
+      "label": "Belajar",
+      "goal": "Membangun pemahaman konsep baru",
+      "tutor_role": "tutor_aktif",
+      "answer_policy": "boleh_contoh_terbimbing",
+      "evidence_context": "learn"
+    },
+    "practice": {
+      "label": "Latihan",
+      "goal": "Menguji penerapan pemahaman",
+      "tutor_role": "pemberi_umpan_balik",
+      "answer_policy": "jangan_bocor_jawaban_sebelum_usaha",
+      "evidence_context": "practice"
+    },
+    "transfer": {
+      "label": "Tantangan Transfer",
+      "goal": "Menerapkan pada konteks baru",
+      "tutor_role": "pemberi_umpan_balik",
+      "answer_policy": "jangan_bocor_jawaban_sebelum_usaha",
+      "evidence_context": "transfer"
+    }
+  },
+  "transition_rules": [
+    {
+      "when": "diagnose_mastery_low",
+      "to": "learn"
+    },
+    {
+      "when": "learn_check_pass",
+      "to": "practice"
+    },
+    {
+      "when": "learn_check_fail",
+      "to": "learn"
+    },
+    {
+      "when": "practice_pass_independent",
+      "to": "transfer"
+    },
+    {
+      "when": "practice_fail_needs_help",
+      "to": "learn_remedial"
+    },
+    {
+      "when": "transfer_pass",
+      "to": "progress"
+    }
+  ]
+}
