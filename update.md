@@ -942,3 +942,13 @@ Ticket status:
 - After implementation: require CI SUCCESS, verify exact Preview SHA, then retest Rak feedback and the 4.271 non-regression control.
 - Further QA: repeat stale-response on this exact build; test restore transcript, BI feedback, failed-image fallback, console/network, and all answer formats as tooling permits.
 - No merge to `main`, Production deployment, database mutation, Cloudflare configuration, Worker binding, or infrastructure change was made.
+
+
+## KIRA-010-P2A implementation — rack/table/chart feedback — 2026-12-23
+
+- Added `isRackComparisonPrompt` in `apps/api/src/evaluation.ts` to identify only guided questions that explicitly combine rack, table/chart, book-count, and highest/comparison language.
+- Added an activity-grounded retry hint in `buildPartialFeedback`: asks the learner to compare each rack's book count in the table, inspect the longest bar in the chart, and use table numbers as evidence. It does not name the correct rack or disclose the correct total.
+- Added regression tests for the matching Rak prompt and negative controls for unrelated 4.271 place-value and Bahasa Indonesia prompts.
+- Commits: implementation `1f9805b48c544efffdd4431a104cc2d01cd9ca15`; tests `8079a11cef86b4b652bd52da4186064149de8b26`.
+- Verification status at log time: branch HEAD `8079a11cef86b4b652bd52da4186064149de8b26`; GitHub Actions #714 (implementation commit) and #715 (test commit / HEAD) were QUEUED. CI outcome, Preview deployment identity, and browser QA are pending; no PASS claim is made.
+- Next gate: wait for CI on exact HEAD. If successful, verify Preview deployed SHA, then retest Rak feedback and 4.271 non-regression. No Production, infrastructure, database, or `main` changes.
