@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildSessionRestorePayload, getCompetency } from "../src/learning.ts";
+
+function session(stage = "practice") {
+  return {
+    id: "session_test",
+    child_id: "demo_child_sd4",
+    subject: "math",
+    competency_id: "math_sd4_fractions_meaning_compare",
+    stage,
+    status: "active",
+    subcompetency_id: null,
+    session_token_hash: "test-hash",
+    created_at: "2026-12-23T00:00:00.000Z",
+    completed_at: null,
+    summary_text: null,
+  };
+}
+
+test("restore returns the first practice item when no answer has been submitted", () => {
+  const result = buildSessionRestorePayload(session(), [], []);
+  const first = getCompetency("math_sd4_fractions_meaning_compare").practice_items[0];
+  assert.equal(result.recoverable, true);
+  assert.equal(result.current_activity.activity_id, first.id);
+  assert.equal(result.messages[0].role, "kira");
+});
+
+test("restore keeps the same practice item after an incorrect or partial answer", () => {
+  const turns = [
+    { role: "child", content: "Pilihan saya: B" },
+    { role: "kira", content: "Belum tepat. Coba perhatikan ukuran bagian." },
+  ];
+  const result = buildSessionRestorePayload(session(), turns, [{ answer_result: "incorrect" }]);
+  const first = getCompetency("math_sd4_fractions_meaning_compare").practice_items[0];
+  assert.equal(result.recoverable, true);
+  assert.equal(result.current_activity.activity_id, first.id);
+});
+
+test("restore advances to the next practice item after a completed correct answer", () => {
+  const comp = getCompetency("math_sd4_fractions_meaning_compare");
+  assert.ok(comp.practice_items.length > 1);
+  const turns = [
+    { role: "child", content: "Jawaban pertama" },
+    { role: "kira", content: "Tepat." },
+  ];
+  const result = buildSessionRestorePayload(session(), turns, [{ answer_result: "correct" }]);
+  assert.equal(result.recoverable, true);
+  assert.equal(result.current_activity.activity_id, comp.practice_items[1].id);
+});
+
+test("restore refuses to guess when the latest child turn has no saved KIRA reply", () => {
+  const turns = [{ role: "child", content: "Jawaban yang belum dibalas" }];
+  const result = buildSessionRestorePayload(session(), turns, []);
+  assert.equal(result.recoverable, false);
+  assert.match(result.reason, /belum memiliki respons KIRA/);
+});
+
+test("restore selects the final learning check after a correct guided response", () => {
+  const comp = getCompetency("math_sd4_fractions_meaning_compare");
+  const turns = [
+    { role: "child", content: "1/4" },
+    { role: "kira", content: "Tepat." },
+  ];
+  const result = buildSessionRestorePayload(session("learn"), turns, [{ answer_result: "correct" }]);
+  const check = comp.learn_flow.steps.find((step) => step.type === "check_understanding");
+  assert.equal(result.recoverable, true);
+  assert.equal(result.current_activity.activity_id, check.id || "learn_check");
+  assert.equal(result.learn_content.visual, "fraction_pizza_1_2_1_4");
+});
