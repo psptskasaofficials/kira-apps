@@ -57,7 +57,7 @@ function classifyFractionMisconception(reason: string, prompt: string, selectedO
 
   if (explicitInvertedLabels) return "fraction_numerator_denominator_inverted";
   if (asksOneOfFour && saysTwoParts) return "fraction_wrong_part_count";
-  if (asksOneOfFour && saysOneOfFour && (selectedIsFourOverOne || r.includes("4/1"))) {
+  if (asksOneOfFour && saysOneOfFour) {
     return "fraction_numerator_denominator_inverted";
   }
   if (asksOneOfFour && (r.includes("ada empat bagian") || r.includes("ada 4 bagian") || r.includes("terdapat empat bagian") || r.includes("terdapat 4 bagian"))) {
