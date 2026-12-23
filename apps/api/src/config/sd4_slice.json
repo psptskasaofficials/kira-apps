@@ -1534,8 +1534,8 @@
           {
             "id": "guided",
             "type": "guided_question",
-            "prompt": "Pada bilangan 2.615, angka 6 berada di tempat apa dan bernilai berapa?",
-            "expected": "ratusan; 600"
+            "prompt": "Berdasarkan tabel dan grafik jumlah buku pada setiap rak, rak mana yang memiliki buku terbanyak? Sebutkan jumlahnya sebagai bukti.",
+            "expected": "Rak C; 1.332 buku"
           },
           {
             "id": "check",
