@@ -2,7 +2,7 @@ name: KIRA foundation checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/kira-response-playground]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -32,6 +32,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Run API unit tests
+        run: pnpm --filter @kira/api test
 
       - name: Build web
         run: pnpm build

@@ -1,4 +1,9 @@
 import { useState } from "react";
+import ResponsePlayground from "./ResponsePlayground";
+import IntegrationTest from "./IntegrationTest";
+import LearningSession from "./LearningSession";
+import ProgressSummary from "./ProgressSummary";
+import KiraAvatar from "./KiraAvatar";
 import {
   BookOpen,
   Brain,
@@ -15,13 +20,22 @@ import {
   X,
 } from "lucide-react";
 
+const RAW_API = (import.meta.env.VITE_KIRA_API_URL as string | undefined)?.trim().replace(/[/]$/, "") || "";
+const API_URL = RAW_API && !RAW_API.includes("feat-kira-response-playground-kira-api-preview")
+  ? RAW_API
+  : "https://kira-api-preview.psptskasa-officials.workers.dev";
+
 const navigation = [
   { label: "Beranda", icon: House },
   { label: "Belajar", icon: BookOpen },
+  { label: "Latihan", icon: Brain },
   { label: "Sapa KIRA", icon: Sparkles },
   { label: "Perkembangan", icon: ChartNoAxesColumnIncreasing },
   { label: "Profil", icon: UserRound },
 ];
+
+// Latihan remains available from Beranda and top navigation, but not the mobile bottom bar.
+const bottomNavigation = navigation.filter(({ label }) => label !== "Latihan");
 
 export default function App() {
   const [active, setActive] = useState("Beranda");
@@ -31,6 +45,74 @@ export default function App() {
   const [coachStep, setCoachStep] = useState(0);
   const [coachAnswer, setCoachAnswer] = useState("");
   const [coachNextStep, setCoachNextStep] = useState("");
+  const [coachAgeBand, setCoachAgeBand] = useState<"SD" | "SMP">("SD");
+  const [coachChatMessages, setCoachChatMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+  const [coachChatInput, setCoachChatInput] = useState("");
+  const [coachChatLoading, setCoachChatLoading] = useState(false);
+  const [coachChatError, setCoachChatError] = useState("");
+  const [coachChatReady, setCoachChatReady] = useState(false);
+
+  async function beginCoachChat() {
+    if (!coachCheckIn || !coachAnswer.trim() || !coachNextStep || coachChatLoading) return;
+    const initialContext = [
+      "Aku ingin belajar bersama KIRA.",
+      "Keadaan awalku: " + coachCheckIn + ".",
+      "Hal yang ingin kubahas: " + coachAnswer.trim(),
+      "Langkah yang kupilih: " + coachNextStep + "."
+    ].join("\n");
+    const initialMessage = initialContext + "\n\nTanggapi isian ini secara alami dan spesifik. Jangan hanya mengulang rangkumannya. Bantu aku memulai dengan satu langkah kecil dan paling banyak satu pertanyaan.";
+    setCoachChatLoading(true);
+    setCoachChatError("");
+    try {
+      const response = await fetch(`${API_URL}/coach/respond`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ageBand: coachAgeBand, message: initialMessage, history: [] }),
+      });
+      const payload = await response.json() as { response?: string; error?: string };
+      if (!response.ok || !payload.response) throw new Error(payload.error || "KIRA belum dapat memulai percakapan. Coba lagi.");
+      setCoachChatMessages([{ role: "user", content: initialContext }, { role: "assistant", content: payload.response }]);
+      setCoachChatReady(true);
+    } catch (error) {
+      setCoachChatError(error instanceof Error ? error.message : "KIRA belum dapat terhubung. Coba lagi.");
+    } finally {
+      setCoachChatLoading(false);
+    }
+  }
+
+  async function sendCoachChatMessage() {
+    const message = coachChatInput.trim();
+    if (!message || coachChatLoading) return;
+    const history = coachChatMessages.slice(-6);
+    setCoachChatMessages((current) => [...current, { role: "user", content: message }]);
+    setCoachChatInput("");
+    setCoachChatError("");
+    setCoachChatLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/coach/respond`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ageBand: coachAgeBand, message, history }),
+      });
+      const payload = await response.json() as { response?: string; error?: string };
+      if (!response.ok || !payload.response) throw new Error(payload.error || "Respons KIRA belum tersedia. Coba lagi.");
+      setCoachChatMessages((current) => [...current, { role: "assistant", content: payload.response! }]);
+    } catch (error) {
+      setCoachChatMessages((current) => current.slice(0, -1));
+      setCoachChatInput(message);
+      setCoachChatError(error instanceof Error ? error.message : "KIRA belum dapat terhubung. Pesanmu tetap tersedia untuk dikirim ulang.");
+    } finally {
+      setCoachChatLoading(false);
+    }
+  }
+
+  if (new URLSearchParams(window.location.search).get("integration-test") === "1") {
+    return <IntegrationTest />;
+  }
+
+  if (new URLSearchParams(window.location.search).get("playground") === "1") {
+    return <ResponsePlayground />;
+  }
 
   return (
     <div className="app-shell">
@@ -72,10 +154,14 @@ export default function App() {
                 <p>Tempat untuk mengenali keadaanmu, memahami apa yang kamu butuhkan, lalu menentukan satu langkah belajar yang terasa mungkin.</p>
               </div>
               <div className="coach-stage">
-                <div className="coach-portrait" aria-hidden="true">
-                  <div className="coach-orbit"></div>
-                  <div className="coach-face"><Sparkles size={42} /></div>
-                  <span className="coach-star star-a">✦</span><span className="coach-star star-b">✧</span>
+                <div className="coach-portrait">
+                  <div className="coach-orbit" aria-hidden="true"></div>
+                  <KiraAvatar
+                    expression={!coachStarted ? "refleksi" : coachStep === 0 ? "mendengarkan" : coachStep === 1 ? "berpikir" : coachStep === 2 ? "ide" : coachChatLoading ? "berpikir" : "mengerti"}
+                    alt="KIRA menemani percakapan coaching"
+                    className="coach-kira-avatar"
+                  />
+                  <span className="coach-star star-a" aria-hidden="true">✦</span><span className="coach-star star-b" aria-hidden="true">✧</span>
                 </div>
                 <div className="coach-intro">
                   <span className="coach-status">RUANG COACHING KIRA</span>
@@ -96,6 +182,13 @@ export default function App() {
                       {coachStep === 0 && (
                         <>
                           <p className="coach-question">Kita mulai dari sini. Bagaimana keadaanmu hari ini?</p>
+                          <label className="coach-age-label">
+                            <span>Jenjang belajar</span>
+                            <select value={coachAgeBand} onChange={(event) => setCoachAgeBand(event.target.value as "SD" | "SMP")}>
+                              <option value="SD">SD kelas 4–6</option>
+                              <option value="SMP">SMP kelas 7–9</option>
+                            </select>
+                          </label>
                           <div className="coach-options">
                             {[
                               ["Aku siap belajar", "Ada hal yang ingin kucoba atau kupahami."],
@@ -118,7 +211,7 @@ export default function App() {
                           <textarea className="coach-answer" value={coachAnswer} onChange={(event) => setCoachAnswer(event.target.value)} rows={3} placeholder="Ceritakan dengan kata-katamu sendiri..." aria-label="Ceritakan pengalaman belajarmu" />
                           <div className="coach-step-actions">
                             <button className="coach-secondary" onClick={() => setCoachStep(0)}>Kembali</button>
-                            <button className="coach-primary" onClick={() => setCoachStep(2)}>Lanjutkan <ArrowRight size={18} /></button>
+                            <button className="coach-primary" disabled={!coachAnswer.trim()} onClick={() => setCoachStep(2)}>Lanjutkan <ArrowRight size={18} /></button>
                           </div>
                         </div>
                       )}
@@ -151,9 +244,9 @@ export default function App() {
                           </div>
                         </div>
                       )}
-                      {coachStep === 3 && (
+                      {coachStep === 3 && !coachChatReady && (
                         <div className="coach-reflection coach-session-summary" aria-live="polite">
-                          <span className="coach-reflection-label"><Sparkles size={15} /> RANGKUMAN SESIMU</span>
+                          <span className="coach-reflection-label"><Sparkles size={15} /> RENCANA AWALMU</span>
                           <strong>Kamu sudah menentukan arah untuk langkah belajar berikutnya.</strong>
                           <div className="coach-summary-item">
                             <small>KEADAAN AWAL</small>
@@ -170,7 +263,36 @@ export default function App() {
                             <p>{coachNextStep}</p>
                           </div>
                           <p>Ini adalah rencana awalmu. Kamu bisa menyesuaikannya saat mulai belajar.</p>
-                          <button className="coach-primary" onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); }}>Mulai sesi baru</button>
+                          <button className="coach-primary" onClick={() => void beginCoachChat()} disabled={coachChatLoading || !coachNextStep}>
+                            {coachChatLoading ? "Menghubungkan..." : "Mulai chat dengan KIRA"} <ArrowRight size={18} />
+                          </button>
+                          {coachChatError && <p className="session-error" role="alert">{coachChatError}</p>}
+                        </div>
+                      )}
+                      {coachStep === 3 && coachChatReady && (
+                        <div className="coach-chat-panel">
+                          <div className="coach-chat-context">
+                            <strong>Rencana awalmu</strong>
+                            <p>{coachNextStep}</p>
+                          </div>
+                          <div className="coach-chat-messages" aria-live="polite">
+                            {coachChatMessages.map((message, index) => (
+                              <div key={index} className={`coach-chat-message ${message.role}`}>
+                                <span>{message.role === "assistant" ? "KIRA" : "Kamu"}</span>
+                                <p>{message.content}</p>
+                              </div>
+                            ))}
+                            {coachChatLoading && <p className="session-loading">KIRA sedang berpikir...</p>}
+                          </div>
+                          {coachChatError && <p className="session-error" role="alert">{coachChatError}</p>}
+                          <form className="coach-chat-composer" onSubmit={(event) => { event.preventDefault(); void sendCoachChatMessage(); }}>
+                            <textarea value={coachChatInput} onChange={(event) => setCoachChatInput(event.target.value.slice(0, 1200))} rows={3} maxLength={1200} placeholder="Lanjutkan ceritamu atau tanyakan sesuatu..." aria-label="Pesan untuk KIRA" disabled={coachChatLoading} />
+                            <div className="coach-chat-composer-footer">
+                              <small>{coachChatInput.length}/1.200 karakter · Hindari informasi pribadi</small>
+                              <button type="submit" disabled={coachChatLoading || !coachChatInput.trim()}>Kirim <ArrowRight size={16} /></button>
+                            </div>
+                          </form>
+                          <button className="coach-secondary" type="button" onClick={() => { setCoachStarted(false); setCoachStep(0); setCoachCheckIn(""); setCoachAnswer(""); setCoachNextStep(""); setCoachChatMessages([]); setCoachChatInput(""); setCoachChatError(""); setCoachChatReady(false); }}>Mulai sesi baru</button>
                         </div>
                       )}
                       <span className="coach-note"><Lightbulb size={15} /> Tidak ada jawaban yang salah. Kita mulai dari hal kecil yang terasa nyaman bagimu.</span>
@@ -183,32 +305,44 @@ export default function App() {
                 <div><span className="coach-mini-icon"><Compass size={18} /></span><strong>Menemukan arah</strong><p>Kita mengenali tujuan dan kebutuhanmu.</p></div>
                 <div><span className="coach-mini-icon"><Sparkles size={18} /></span><strong>Melangkah bersama</strong><p>Kita pilih langkah kecil yang bisa dicoba.</p></div>
               </div>
-              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); setCoachStep(0); setCoachAnswer(""); setCoachNextStep(""); }}>← Kembali ke Beranda</button>
+              <button className="coach-back" onClick={() => { setActive("Beranda"); setCoachStarted(false); setCoachCheckIn(""); setCoachStep(0); setCoachAnswer(""); setCoachNextStep(""); setCoachChatMessages([]); setCoachChatInput(""); setCoachChatError(""); setCoachChatReady(false); }}>← Kembali ke Beranda</button>
             </section>
           ) : active === "Beranda" ? (
           <>
-          <div className="welcome">
-            <div>
-              <p className="eyebrow">HALO, SELAMAT DATANG</p>
-              <h1>Setiap langkah kecil<br />membawamu lebih paham.</h1>
-              <p className="welcome-copy">Belajar tidak harus terburu-buru. Kita cari tahu arah yang tepat, lalu melangkah bersama.</p>
+          <div className="welcome-shell">
+            <KiraAvatar fullBody="utama" alt="KIRA berdiri di samping area sambutan" className="welcome-fullbody-avatar" />
+            <div className="welcome">
+              <div className="welcome-copy-block">
+                <p className="eyebrow">HALO, SELAMAT DATANG</p>
+                <h1>Setiap langkah kecil<br />membawamu lebih paham.</h1>
+                <p className="welcome-copy">Belajar tidak harus terburu-buru. Kita cari tahu arah yang tepat, lalu melangkah bersama.</p>
+              </div>
+              <div className="welcome-art">
+                <div className="welcome-orbit" aria-hidden="true" />
+                <KiraAvatar expression="mengerti" alt="KIRA dengan ekspresi mengerti dan wink" className="welcome-kira-avatar" />
+              </div>
             </div>
-            <div className="welcome-art" aria-hidden="true"><div className="sun">✦</div><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-core"><Compass size={54} /></div></div>
           </div>
 
           <div className="section-heading"><div><p className="eyebrow">MULAI DARI SINI</p><h2>Apa yang ingin kamu pelajari?</h2></div></div>
           <div className="learning-grid">
-            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon blue"><BookOpen /></span><strong>Belajar</strong><span>Pahami konsep sedikit demi sedikit melalui kegiatan belajar.</span><span className="card-link">Jelajahi materi →</span></button>
-            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-icon yellow"><Brain /></span><strong>Latihan</strong><span>Coba strategi dan latih pemahamanmu dengan berbagai soal.</span><span className="card-link">Mulai latihan →</span></button>
-            <button className="learning-card" onClick={() => setActive("Perkembangan")}><span className="card-icon lavender"><ChartNoAxesColumnIncreasing /></span><strong>Perkembangan</strong><span>Lihat hal yang sudah kamu kuasai dan yang sedang berkembang.</span><span className="card-link">Lihat perkembangan →</span></button>
+            <button className="learning-card" onClick={() => setActive("Belajar")}><span className="card-heading"><span className="card-icon blue"><BookOpen /></span><strong>Belajar</strong></span><span>Pahami konsep sedikit demi sedikit melalui kegiatan belajar.</span><span className="card-link">Jelajahi materi →</span></button>
+            <button className="learning-card" onClick={() => setActive("Latihan")}><span className="card-heading"><span className="card-icon yellow"><Brain /></span><strong>Latihan</strong></span><span>Coba strategi dan latih pemahamanmu dengan berbagai soal.</span><span className="card-link">Mulai latihan →</span></button>
+            <button className="learning-card" onClick={() => setActive("Perkembangan")}><span className="card-heading"><span className="card-icon lavender"><ChartNoAxesColumnIncreasing /></span><strong>Perkembangan</strong></span><span>Lihat hal yang sudah kamu kuasai dan yang sedang berkembang.</span><span className="card-link">Lihat perkembangan →</span></button>
           </div>
 
           <div className="gentle-tip"><span className="tip-star">✦</span><div><strong>Ingat, kamu boleh belajar dengan ritmemu sendiri.</strong><p>Kalau ada yang terasa sulit, kita bisa mencoba cara lain bersama.</p></div></div>
           <footer>KIRA by KITAPANDU <span>•</span> Belajar dengan tahu arahnya.</footer>
           </>
+          ) : active === "Belajar" ? (
+            <LearningSession key="learn" mode="learn" />
+          ) : active === "Latihan" ? (
+            <LearningSession key="practice" mode="practice" />
+          ) : active === "Perkembangan" ? (
+            <ProgressSummary />
           ) : (
             <section className="section-placeholder">
-              <div className="placeholder-icon">{active === "Belajar" ? <BookOpen /> : active === "Perkembangan" ? <ChartNoAxesColumnIncreasing /> : <UserRound />}</div>
+              <div className="placeholder-icon">{active === "Perkembangan" ? <ChartNoAxesColumnIncreasing /> : <UserRound />}</div>
               <p className="eyebrow">RUANG BELAJARMU</p>
               <h1>{active}</h1>
               <p>Bagian ini akan menjadi ruang khusus untuk {active.toLowerCase()}. Kita kembangkan setelah alur Sapa KIRA selesai ditinjau.</p>
@@ -219,7 +353,7 @@ export default function App() {
       </main>
 
       <nav className="bottom-nav" aria-label="Navigasi bawah">
-        {navigation.map(({ label, icon: Icon }) => (
+        {bottomNavigation.map(({ label, icon: Icon }) => (
           <button key={label} className={`bottom-nav-item${label === "Sapa KIRA" ? " bottom-nav-coach" : ""}${active === label ? " active" : ""}`} aria-current={active === label ? "page" : undefined} onClick={() => setActive(label)}>
             <Icon size={20} strokeWidth={active === label ? 2.5 : 2} />
             <span>{label}</span>
@@ -229,3 +363,6 @@ export default function App() {
     </div>
   );
 }
+
+
+
