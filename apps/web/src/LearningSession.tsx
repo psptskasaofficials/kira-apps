@@ -1,4 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  backoffDelayMs,
+  buildSubmissionBody,
+  classify409,
+  clearPendingSubmission,
+  getOrCreatePendingSubmission,
+  loadPendingSubmission,
+  markSubmissionCompleted,
+  markSubmissionConflict,
+  markSubmissionRetryable,
+  savePendingSubmission,
+  shouldApplySuccess,
+  shouldRetryProcessing,
+  type PendingSubmission,
+} from "./learningSubmission";
 import { Search, BookOpen, Brain, GraduationCap, X, ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import MathText from "./MathText";
 import StimulusMedia from "./StimulusMedia";
@@ -46,8 +61,33 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
   const [pendingRecovery, setPendingRecovery] = useState<{ data: any; token: string } | null>(null);
   const [recoveryCheckComplete, setRecoveryCheckComplete] = useState(false);
   const requestGeneration = useRef(0);
+  const pendingSubmissionRef = useRef<PendingSubmission | null>(null);
+  const pendingSubmissionAbortRef = useRef<AbortController | null>(null);
+  const browserStorage = typeof window !== "undefined" ? window.sessionStorage : null;
+
+  function persistPendingSubmission(next: PendingSubmission | null, sid: string | null = sessionId) {
+    pendingSubmissionRef.current = next;
+    if (!sid) return;
+    if (!next) {
+      clearPendingSubmission(browserStorage, childId, sid);
+      return;
+    }
+    // Never persist completed/conflict.
+    if (next.status === "completed" || next.status === "conflict") {
+      clearPendingSubmission(browserStorage, childId, sid);
+      return;
+    }
+    savePendingSubmission(browserStorage, childId, sid, next);
+  }
+
+  function restorePendingSubmissionForSession(sid: string | null) {
+    if (!sid) { pendingSubmissionRef.current = null; return; }
+    const loaded = loadPendingSubmission(browserStorage, childId, sid);
+    pendingSubmissionRef.current = loaded; // null if missing/corrupt/mismatched
+  }
 
   function applyRecoveredSession(data: any, token: string) {
+    pendingSubmissionRef.current = null;
     const competency = COMPETENCIES.find((item) => item.id === data?.session?.competency_id);
     if (!competency || !data?.session?.id) {
       setError("Topik sesi sebelumnya tidak tersedia pada versi ini. Pilih topik lain untuk memulai sesi baru.");
@@ -57,6 +97,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     setSelected(competency);
     setSessionId(data.session.id);
     setSessionToken(token);
+    restorePendingSubmissionForSession(data.session.id);
     setStage(data.session.stage || "learn");
     setMode(data.mode === "practice" ? "practice" : "learn");
     setMessages(Array.isArray(data.messages) ? data.messages : []);
@@ -157,6 +198,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
 
   async function startSession(comp: typeof COMPETENCIES[number], chosenMode: 'learn'|'practice' = initialMode) {
     const requestId = ++requestGeneration.current;
+    pendingSubmissionRef.current = null;
     setError(null); setLoading(true); setSummary(null); setMessages([]); setSelected(comp); setMode(chosenMode);
     try {
       const r = await fetch(`${API_URL}/v1/learning/sessions/start`, {
@@ -170,6 +212,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
         throw new Error(data?.error || "Respons awal sesi tidak lengkap. Coba mulai lagi.");
       }
       setSessionId(data.session.id); setSessionToken(data.session_token);
+      restorePendingSubmissionForSession(data.session.id);
       window.localStorage.setItem("kira:session-token:" + childId, data.session_token);
       setStage(data.session.stage || (chosenMode==='practice' ? 'practice' : 'learn'));
       setMode((data.mode as any) || chosenMode);
@@ -191,65 +234,191 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     if (!canSend || !sessionId || !sessionToken) return;
     const requestId = requestGeneration.current;
     const requestSessionId = sessionId;
+    const requestActivityId = String(activity?.activity_id || "");
     const text = input.trim();
     const chosen = activity?.options?.find((o:any)=>o.id===selectedOption);
     const isMatching = activity?.type === 'matching' && activity?.left?.length;
-    const matchingDisplay = isMatching ? 'Jodohkan: ' + (activity.left||[]).map((l:any)=>{ const rr=(activity.right||[]).find((x:any)=>x.id===matchingAnswers[l.id]); return `${l.label} → ${rr ? rr.label : '?'}`; }).join('; ') : '';
+    const matchingDisplay = isMatching ? 'Jodohkan: ' + (activity.left||[]).map((l:any)=>{ const rr=(activity.right||[]).find((x:any)=>x.id===matchingAnswers[l.id]); return `${l.label} => ${rr ? rr.label : '?'}`; }).join('; ') : '';
     const multiDisplay = activity?.type === "multi_select" ? `Pilihan: ${selectedOptions.join(", ")}` : "";
     const tfDisplay = activity?.type === "true_false" ? (activity.statements || []).map((s:any)=>`${s.id}: ${trueFalseAnswers[s.id] ? "Benar" : "Salah"}`).join("; ") : "";
     const display = chosen ? `Pilihan: ${chosen.id}. ${chosen.label}${reason.trim() ? `\nAlasan: ${reason.trim()}` : (text ? `\nAlasan: ${text}` : "")}` : (isMatching ? matchingDisplay : (multiDisplay || tfDisplay || text));
+
+    const bodyWithoutId = buildSubmissionBody({
+      child_id: childId,
+      session_token: sessionToken,
+      activity_id: activity?.activity_id,
+      message: text || display,
+      ...(chosen ? { selected_option: selectedOption, reason: reason.trim() || text } : {}),
+      ...(isMatching ? { matching_answer: matchingAnswers } : {}),
+      ...(activity?.type === "multi_select" ? { selected_options: selectedOptions } : {}),
+      ...(activity?.type === "true_false" ? { true_false_answers: trueFalseAnswers } : {}),
+      ...(activity?.type === "short_answer" ? { text_answer: text } : {}),
+    });
+    const existingPending = pendingSubmissionRef.current;
+    const pending = getOrCreatePendingSubmission(existingPending, {
+      sessionId: requestSessionId,
+      activityId: requestActivityId,
+      bodyWithoutId,
+    });
+    const reusedSameAttempt = !!(
+      existingPending &&
+      existingPending.submissionId === pending.submissionId &&
+      existingPending.fingerprint === pending.fingerprint &&
+      existingPending.status !== "completed" &&
+      existingPending.status !== "conflict"
+    );
+    persistPendingSubmission(pending, requestSessionId);
+    const requestBody = pending.body; // stable for retries (same submission_id + same payload)
+
+    const lastMsg = messages[messages.length - 1];
+    const alreadyShown = lastMsg?.role === "child" && lastMsg.text === display;
+    // Add optimistic child message only for a fresh attempt (not same retry after timeout/202/manual resend)
+    const shouldAddOptimistic = !(reusedSameAttempt && alreadyShown);
     setInput(""); setError(null); setLoading(true);
-    setMessages((m) => [...m, { role: "child", text: display }]);
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    try {
-      const ctrl = new AbortController();
-      timer = setTimeout(() => ctrl.abort(), 25000);
-      const r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ child_id: childId, session_token: sessionToken, activity_id: activity?.activity_id, message: text || display, ...(chosen ? { selected_option: selectedOption, reason: reason.trim() || text } : {}), ...(isMatching ? { matching_answer: matchingAnswers } : {}), ...(activity?.type === "multi_select" ? { selected_options: selectedOptions } : {}), ...(activity?.type === "true_false" ? { true_false_answers: trueFalseAnswers } : {}), ...(activity?.type === "short_answer" ? { text_answer: text } : {}) }),
-      signal: ctrl.signal,
+    if (shouldAddOptimistic) {
+      setMessages((m) => {
+        const last = m[m.length - 1];
+        if (last?.role === "child" && last.text === display) return m;
+        return [...m, { role: "child", text: display }];
       });
-      clearTimeout(timer);
-      timer = null;
-      const data = await r.json();
-      if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
-      if (!r.ok) throw new Error(data?.error || "Gagal mengirim pesan.");
+    }
+
+    const applySuccessSnapshot = (data: any) => {
+      if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return false;
+      if (pendingSubmissionRef.current?.submissionId && pendingSubmissionRef.current.submissionId !== requestBody.submission_id) return false;
       setStage(data.stage || stage);
       setMode(data.mode || ((data.stage || stage) === "practice" ? "practice" : "learn"));
       if (data.learn_content) setLearnContent(data.learn_content);
       if (data.support_material) setSupportMaterial(data.support_material);
       setMessages((m) => [...m, { role: "kira", text: data.reply?.reply_text || "Maaf, KIRA belum bisa merespons." }]);
-      // Keep the learner's selected option while the server confirms that
-      // the same activity is still active, regardless of the wording of its hint
-      // or whether a reason was already supplied.
-      const sameActivityRemains = !!data.current_activity
-        && data.current_activity.activity_id === activity?.activity_id;
-      // The API is authoritative: a missing or different activity clears stale
-      // selection state so an answer cannot be submitted against another item.
+      const sameActivityRemains = !!data.current_activity && data.current_activity.activity_id === activity?.activity_id;
+      // Server snapshot is source of truth for activity/selection state.
       setActivity(data.current_activity || null);
       setSelectedOption(sameActivityRemains && chosen ? selectedOption : "");
       setReason("");
       setSelectedOptions([]);
       setTrueFalseAnswers({});
       setMatchingAnswers({});
-    } catch (e: any) {
+      persistPendingSubmission(markSubmissionCompleted(pendingSubmissionRef.current), requestSessionId);
+      return true;
+    };
+
+    const restoreForRetryableFailure = (messageText: string) => {
       if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
-      setMessages((m) => m.slice(0, -1));
+      setMessages((m) => {
+        const last = m[m.length - 1];
+        if (last?.role === "child" && last.text === display) return m.slice(0, -1);
+        return m;
+      });
       setInput(text);
-      if (/Aktivitas tidak cocok|Aktivitas belajar sudah berubah/i.test(e?.message || "")) {
+      persistPendingSubmission(markSubmissionRetryable(pendingSubmissionRef.current), requestSessionId);
+      setError(messageText);
+    };
+
+    const handleTerminalConflict = (msg: string, code?: string) => {
+      if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
+      const kind = classify409(msg, code);
+      if (kind === "stale_activity") {
+        setMessages((m) => {
+          const last = m[m.length - 1];
+          if (last?.role === "child" && last.text === display) return m.slice(0, -1);
+          return m;
+        });
+        setInput(text);
         setActivity(null);
         setSelectedOption("");
         setReason("");
         setSelectedOptions([]);
         setTrueFalseAnswers({});
         setMatchingAnswers({});
-        setError("Sesi dan soal sudah tidak sinkron. Mulai ulang sesi dari pilihan materi agar jawaban tidak terkirim ke soal yang keliru.");
-      } else {
-        setError(e?.name === "AbortError" ? "Respons KIRA terlalu lama. Jawabanmu tetap tersedia untuk dikirim ulang." : (e.message || "Gagal mengirim pesan. Jawabanmu tetap tersedia untuk dikirim ulang."));
+        persistPendingSubmission(null, requestSessionId); // new attempt/state needed after resync
+        setError("Sesi dan soal sudah tidak sinkron. Muat ulang sesi/topik agar jawaban tidak terkirim ke soal yang keliru.");
+        return;
       }
-    }
-    finally {
-      if (timer) clearTimeout(timer);
+      // Payload/id conflict (or other conflict): do NOT retry same submission_id.
+      persistPendingSubmission(markSubmissionConflict(pendingSubmissionRef.current), requestSessionId);
+      setMessages((m) => {
+        const last = m[m.length - 1];
+        if (last?.role === "child" && last.text === display) return m.slice(0, -1);
+        return m;
+      });
+      setInput(text);
+      setError(msg || "Terjadi konflik pengiriman. Coba kirim ulang jawabanmu.");
+    };
+
+    const maxProcessingPolls = 4;
+    let processingPoll = 0;
+    try {
+      while (true) {
+        if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
+        const ctrl = new AbortController();
+        pendingSubmissionAbortRef.current = ctrl;
+        const timer = setTimeout(() => ctrl.abort(), 25000);
+        let r: Response;
+        try {
+          r = await fetch(`${API_URL}/v1/learning/sessions/${sessionId}/message`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody),
+            signal: ctrl.signal,
+          });
+        } finally {
+          clearTimeout(timer);
+          if (pendingSubmissionAbortRef.current === ctrl) pendingSubmissionAbortRef.current = null;
+        }
+
+        let data: any = null;
+        try { data = await r.json(); } catch { data = null; }
+        if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
+        if (pendingSubmissionRef.current?.submissionId && pendingSubmissionRef.current.submissionId !== requestBody.submission_id) return;
+
+        if (shouldApplySuccess(r.status)) {
+          applySuccessSnapshot(data);
+          return;
+        }
+
+        if (shouldRetryProcessing(r.status)) {
+          // Keep same submission_id+payload. Bounded backoff.
+          processingPoll += 1;
+          if (processingPoll > maxProcessingPolls) {
+            restoreForRetryableFailure("Jawabanmu sedang diproses. Coba kirim ulang sebentar lagi (jawaban yang sama akan dilanjutkan).");
+            return;
+          }
+          const waitMs = backoffDelayMs(processingPoll, Number(data?.retry_after_ms));
+          await new Promise((resolve) => setTimeout(resolve, waitMs));
+          continue;
+        }
+
+        if (r.status === 409) {
+          handleTerminalConflict(String(data?.error || "Konflik pengiriman."), typeof data?.code === "string" ? data.code : undefined);
+          return;
+        }
+
+        if (r.status === 400) {
+          // Validation error. Do not auto-retry; user must correct input.
+          persistPendingSubmission(markSubmissionConflict(pendingSubmissionRef.current), requestSessionId);
+          setMessages((m) => {
+            const last = m[m.length - 1];
+            if (last?.role === "child" && last.text === display) return m.slice(0, -1);
+            return m;
+          });
+          setInput(text);
+          setError(data?.error || "Periksa jawabanmu lalu coba lagi.");
+          return;
+        }
+
+        // Other non-ok: keep retryable for same logical attempt, but don't loop.
+        restoreForRetryableFailure(data?.error || "Gagal mengirim pesan. Jawabanmu tetap tersedia untuk dikirim ulang.");
+        return;
+      }
+    } catch (e: any) {
+      if (requestId !== requestGeneration.current || requestSessionId !== sessionId) return;
+      // Timeout/network: keep same submission_id+payload for retry (server may have committed).
+      const msg = e?.name === "AbortError"
+        ? "Respons KIRA terlalu lama. Jawabanmu tetap tersedia untuk dikirim ulang (akan memakai percobaan yang sama)."
+        : "Koneksi terputus. Jawabanmu tetap tersedia untuk dikirim ulang (akan memakai percobaan yang sama).";
+      restoreForRetryableFailure(msg);
+    } finally {
       if (requestId === requestGeneration.current) setLoading(false);
     }
   }
@@ -281,6 +450,10 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
     // Invalidate in-flight work before clearing loading so stale finally blocks
     // cannot keep the catalog locked or clear a newer request's loading state.
     requestGeneration.current += 1;
+    try { pendingSubmissionAbortRef.current?.abort(); } catch {}
+    pendingSubmissionAbortRef.current = null;
+    if (sessionId) clearPendingSubmission(browserStorage, childId, sessionId);
+    pendingSubmissionRef.current = null;
     setLoading(false);
     try { window.localStorage.removeItem("kira:session-token:" + childId); } catch {}
     setPendingRecovery(null); setSessionId(null); setSessionToken(null); setMessages([]);
@@ -353,7 +526,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
                   <div className="session-cards">
                     {items.map((c) => (
                       <article key={c.id} className="session-card">
-                        <span className="session-card-subject">{c.grade} · {c.label}</span>
+                        <span className="session-card-subject">{c.grade} Â· {c.label}</span>
                         <strong>{c.title}</strong>
                         <p>{c.desc}</p>
                         <button className="session-card-cta" onClick={() => startSession(c, initialMode)} disabled={loading}>
@@ -366,7 +539,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
               ))}
             </section>
           )) : (
-            <div className="material-empty"><Search size={24} /><strong>Materi belum ditemukan</strong><p>Coba kata kunci lain, misalnya “pecahan” atau “ide pokok”.</p></div>
+            <div className="material-empty"><Search size={24} /><strong>Materi belum ditemukan</strong><p>Coba kata kunci lain, misalnya â€œpecahanâ€ atau â€œide pokokâ€.</p></div>
           )}
         </section>
       )}
@@ -383,7 +556,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
 
           {mode === 'learn' && learnContent && (
             <div style={{background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:14, padding:16, marginBottom:12}}>
-              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>Materi belajar · pahami dulu sebelum menjawab</div>
+              <div style={{fontSize:12, fontWeight:700, color:'#1d4ed8', marginBottom:6}}>Materi belajar Â· pahami dulu sebelum menjawab</div>
               {learnContent.objective && <div style={{fontSize:13, color:'#1e3a8a', marginBottom:10}}><strong>Tujuan belajar:</strong> <MathText text={String(learnContent.objective)} /></div>}
               <div style={{background:'#fff', borderRadius:10, padding:12, marginBottom:10}}>
                 <div style={{fontSize:12, fontWeight:700, color:'#374151', marginBottom:6}}>Cerita / konteks</div>
@@ -396,7 +569,7 @@ export default function LearningSession({ mode: initialMode = 'learn' as 'learn'
           )}
           {mode === 'practice' && !summary && (
             <div style={{background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:14, padding:'10px 14px', marginBottom:12, fontSize:13, color:'#166534'}}>
-              <strong>Mode Latihan</strong> — coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
+              <strong>Mode Latihan</strong> â€” coba jawab sendiri dulu. KIRA akan memberi umpan balik, bukan jawaban langsung.
             </div>
           )}
 

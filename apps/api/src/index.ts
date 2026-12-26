@@ -1,12 +1,13 @@
-import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply, buildRetryEscalationFeedback, countActivityRetryReplies } from "./evaluation";
+﻿import { evaluateChoiceReason, evaluateMatchingPairs, evaluateMultipleSelect, evaluateTrueFalse, evaluateShortAnswer, evaluateGuidedExpectedAnswer, evaluateGuidedResponse, evaluateMainIdeaOpenResponse, applyTextEvidenceRequirement, buildPartialFeedback, buildAnswerResultPrefix, buildSequenceRetryReply, isCompetencyPrompt, buildLearnCompletionReply, enforceLearnCompletionReply, resolveResponseActivityControl, resolveRetryEscalationDecision, resolveServerLearnActivity, resolveServerPracticeActivity, validateClientActivityId, getStructuredInputIssue, normalize } from "./evaluation";
 import { buildKiraMessages } from "./kira-prompt";
 import { buildSessionRestorePayload } from "./session-restore";
 import { withTimeout } from "./timeout";
 import {
-  createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession,
+  createSession, requireSession, saveTurn, getRecentTurns, saveEvidence, getEvidenceBySession, getEvidenceByChildCompetency,
   getCompetency, extractEvidence, enforceTutorResponse, buildLearningMessages, parseTutorJson,
   aggregateMastery, saveMastery, saveMemory, buildSummaryAndNextStep, getSession, validateTransferActivity, hasPiiRisk, getProgressSummary, sha256Hex, cleanupConversationTurns, decideNextStage,
 } from "./learning";
+import { normalizeAnswer, computeRequestHash, getSubmission, createClaimedSubmission, reclaimSubmission, parseSnapshot, finalizeStateChanging, finalizeNoOp, newOwnerToken, leaseExpiryIso, nowIso } from "./submission";
 
 interface Env {
   AI: Ai;
@@ -227,7 +228,7 @@ async function handleRestoreSession(request: Request, env: Env, cors: Headers): 
   return json(restored, 200, cors);
 }
 
-async function handleSessionMessage(request: Request, env: Env, cors: Headers, sessionId: string): Promise<Response> {
+export async function handleSessionMessage(request: Request, env: Env, cors: Headers, sessionId: string): Promise<Response> {
   if (!env.DB) return json({ error: "DB belum dikonfigurasi." }, 503, cors);
   if (isRateLimited(getIp(request))) return json({ error: "Terlalu banyak percobaan. Coba sebentar lagi." }, 429, cors);
   let body: any;
@@ -254,8 +255,11 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
           ? `Jawaban jodohkan: ${Object.entries(matching_answer).map(([k,v])=>`${k}-${v}`).join(', ')}${reason ? `. Alasan: ${reason}` : ''}${rawMessage ? `. Catatan: ${rawMessage}` : ''}`
           : rawMessage))));
   const activity_id = typeof body?.activity_id === "string" ? body.activity_id.trim() : undefined;
+  const submission_id = typeof body?.submission_id === "string" ? body.submission_id.trim() : "";
   if (!child_id) return json({ error: "child_id wajib." }, 400, cors);
   if (!session_token) return json({ error: "session_token wajib." }, 400, cors);
+  if (!submission_id) return json({ error: "submission_id wajib." }, 400, cors);
+  if (submission_id.length > 120) return json({ error: "submission_id tidak valid." }, 400, cors);
   if (!message || message.length > 1200) return json({ error: "message wajib dan maksimal 1.200 karakter." }, 400, cors);
   if (containsContactDetails(message)) return json({ error: "Hapus informasi kontak pribadi sebelum mengirim." }, 400, cors);
 
@@ -266,6 +270,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   if (!competency) return json({ error: "Kompetensi sesi tidak ditemukan." }, 500, cors);
 
   const recentTurns = await getRecentTurns(env.DB, session.id, 10);
+  const evidence = await getEvidenceBySession(env.DB, session.id);
   const practiceItemsForValidation: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
   const learnStepsForValidation: any[] = ((competency as any).learn_flow?.steps) || [];
   const learnCheckStepForValidation = learnStepsForValidation.find((step: any) => step.type === "check_understanding");
@@ -274,48 +279,257 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const learnStimulusForValidation = learnStepsForValidation.find((step: any) => step.type === "stimulus")?.text || null;
   const guidedActivityId = guidedStepForValidation?.id || "learn_guided";
   const checkActivityId = learnCheckStepForValidation?.id || "learn_check";
-  const activePracticeItem = practiceItemsForValidation.find((item: any) => item.id === activity_id) || null;
-  const legacyPracticeActivity = (((competency as any).practice_items) || []).find((item: any) => item.id === activity_id)?.activity || null;
   const childTurnsBeforeReply = recentTurns.filter((turn: any) => turn.role === "child").length;
-  const activeLearnStep = session.stage === "learn"
-    ? (activity_id === checkActivityId
-        ? learnCheckStepForValidation
-        : activity_id === guidedActivityId || (!activity_id && childTurnsBeforeReply === 0)
-          ? guidedStepForValidation
-          : null)
-    : null;
-  const activeActivity = session.stage === "practice"
-    ? (activePracticeItem?.activity
-        ? { ...activePracticeItem.activity, activity_id: activePracticeItem.id, context: activePracticeItem.prompt || null }
-        : activePracticeItem?.prompt
-          ? { type: "free_response", activity_id: activePracticeItem.id, prompt: activePracticeItem.prompt }
-          : legacyPracticeActivity)
-    : session.stage === "learn"
-      ? (activeLearnStep?.type === "guided_question"
-          ? { type: "guided_prompt", activity_id: guidedActivityId, prompt: activeLearnStep.prompt, context: learnStimulusForValidation, expected: activeLearnStep.expected || null, indicator_id: activeLearnStep.indicator_id || "I1" }
-          : activeLearnStep?.activity
-            ? { ...activeLearnStep.activity, activity_id: checkActivityId, indicator_id: activeLearnStep.indicator_id || activeLearnStep.activity.indicator_id || null, context: activeLearnStep.activity.context || learnStimulusForValidation }
-            : null)
-      : (competency as any)?.diagnosis?.activity;
+
+  // Early submission conflict/replay gate (before P0).
+  // - Auth/session-child already verified above.
+  // - Registered submission (same session+child) + different payload => 409 conflict BEFORE stale-activity P0.
+  // - Registered submission (same session+child) + same payload + completed+snapshot => replay 200 (safe post-move retry).
+  // - New submission_id => fall through to P0 validation.
+  // - Never leak snapshot across session/child.
+  if (submission_id) {
+    try {
+      const maybeReplay = await getSubmission(env.DB, submission_id);
+      if (maybeReplay) {
+        if (maybeReplay.session_id !== session.id || maybeReplay.child_id !== child_id) {
+          return json({ error: "Submission tidak cocok dengan sesi.", code: "conflict" }, 409, cors);
+        }
+        const replayAnswer = normalizeAnswer(body || {});
+        replayAnswer.message = message;
+        const replayHash = await computeRequestHash({
+          session_id: session.id,
+          child_id,
+          activity_id: String(maybeReplay.activity_id || ""),
+          input_kind: (maybeReplay.input_kind as any) || "state_changing",
+          normalized_answer: replayAnswer,
+        });
+        if (replayHash !== maybeReplay.request_hash) {
+          return json({ error: "Submission ID sudah dipakai dengan payload berbeda.", code: "conflict" }, 409, cors);
+        }
+        if (maybeReplay.status === "completed" && maybeReplay.response_snapshot_json) {
+          const snap = parseSnapshot(maybeReplay);
+          if (snap) return json(snap, 200, cors);
+        }
+        // same hash, not completed: fall through to P0 + normal claim/reclaim/202 handling
+      }
+    } catch (e) {
+      // fall through to normal P0 + gate path
+      console.error("[kira-api] early replay lookup failed", (e as any)?.message || e);
+    }
+  }
+
+  // Server-authoritative active activity resolution (P0): never trust client activity_id for selection.
+  let activePracticeItem: any = null;
+  let activeActivity: any = null;
+  let resolvedActiveActivityId: string | null = null;
+  if (session.stage === "practice") {
+    const resolvedPractice = resolveServerPracticeActivity({ practiceItems: practiceItemsForValidation, evidence });
+    activePracticeItem = resolvedPractice.item;
+    activeActivity = resolvedPractice.activity;
+    resolvedActiveActivityId = String(resolvedPractice.activityId || "").trim() || null;
+    if (!resolvedActiveActivityId || !activeActivity) {
+      return json({ error: "Aktivitas latihan tidak dapat dipulihkan. Muat ulang sesi agar soal dan konteks kembali sinkron." }, 409, cors);
+    }
+    const practiceMatch = validateClientActivityId({ clientActivityId: activity_id, serverActivityId: resolvedActiveActivityId, allowMissing: false });
+    if (!practiceMatch.ok) {
+      return json({ error: "Aktivitas tidak cocok dengan sesi ini. Muat ulang sesi agar soal dan konteks kembali sinkron." }, 409, cors);
+    }
+  } else if (session.stage === "learn" || session.stage === "diagnose") {
+    const resolvedLearn = resolveServerLearnActivity({
+      learnFlow: (competency as any).learn_flow,
+      diagnosis: (competency as any).diagnosis,
+      evidence,
+      childTurnsCount: childTurnsBeforeReply,
+    });
+    activeActivity = resolvedLearn.activity;
+    resolvedActiveActivityId = String(resolvedLearn.activityId || "").trim() || null;
+    if (!resolvedActiveActivityId || !activeActivity) {
+      return json({ error: "Aktivitas belajar tidak dapat dipulihkan. Muat ulang sesi agar soal dan konteks kembali sinkron." }, 409, cors);
+    }
+    const learnMatch = validateClientActivityId({ clientActivityId: activity_id, serverActivityId: resolvedActiveActivityId, allowMissing: false });
+    if (!learnMatch.ok) {
+      return json({ error: "Aktivitas belajar sudah berubah. Muat ulang sesi agar soal dan konteks kembali sinkron." }, 409, cors);
+    }
+  } else {
+    activeActivity = (competency as any)?.diagnosis?.activity || null;
+    resolvedActiveActivityId = String((activeActivity as any)?.activity_id || "").trim() || null;
+  }
   const diagActivity = activeActivity || (competency as any)?.diagnosis?.activity;
-  if (session.stage === "practice" && (!activity_id || !activePracticeItem)) {
-    return json({ error: "Aktivitas tidak cocok dengan sesi ini. Muat ulang sesi agar soal dan konteks kembali sinkron." }, 409, cors);
-  }
-  if (session.stage === "learn" && activity_id && !activeActivity) {
-    return json({ error: "Aktivitas belajar sudah berubah. Muat ulang sesi agar soal dan konteks kembali sinkron." }, 409, cors);
-  }
-  const evidence = await getEvidenceBySession(env.DB, session.id);
   const evidenceByIndicator: Record<string, any[]> = {};
   for (const ev of evidence) { (evidenceByIndicator[ev.indicator_id] ||= []).push(ev); }
   const mastery = aggregateMastery(child_id, session.competency_id, competency as any, evidenceByIndicator);
   const memory = { last_evidence: evidence[evidence.length - 1] || null };
 
-  await saveTurn(env.DB, session.id, child_id, "child", message);
+  // --- A5.11a submission gate (before any learning-state writes) ---
+  // Hash/lookup first so completed replay can return without metadata bootstrap writes.
+  const normalizedAnswer = normalizeAnswer(body || {});
+  normalizedAnswer.message = message;
+  const earlyStructuredIssue = getStructuredInputIssue(activeActivity, body || {});
+  const earlyInputKind = earlyStructuredIssue ? "invalid_input" : "state_changing";
+  const expectedStateVersion = Number((session as any).state_version ?? 0);
+  const requestHash = await computeRequestHash({
+    session_id: session.id,
+    child_id,
+    activity_id: String(resolvedActiveActivityId || ""),
+    input_kind: earlyInputKind,
+    normalized_answer: normalizedAnswer,
+  });
+  let existingSubmission: any = null;
+  try {
+    existingSubmission = await getSubmission(env.DB, submission_id);
+  } catch (e) {
+    console.error("[kira-api] submission lookup failed", (e as any)?.message || e);
+    return json({ error: "Layanan idempotensi belum siap. Coba lagi.", code: "submission_store_unavailable" }, 503, cors);
+  }
+  if (existingSubmission) {
+    if (existingSubmission.session_id !== session.id || existingSubmission.child_id !== child_id) {
+      return json({ error: "Submission tidak cocok dengan sesi.", code: "conflict" }, 409, cors);
+    }
+    // Replay safety: if session moved on, recompute hash against stored submission activity_id.
+    let effectiveHash = requestHash;
+    if (existingSubmission.request_hash !== requestHash && existingSubmission.activity_id && existingSubmission.activity_id !== String(resolvedActiveActivityId || "")) {
+      effectiveHash = await computeRequestHash({
+        session_id: session.id,
+        child_id,
+        activity_id: String(existingSubmission.activity_id),
+        input_kind: (existingSubmission.input_kind as any) || earlyInputKind,
+        normalized_answer: normalizedAnswer,
+      });
+    }
+    if (existingSubmission.request_hash !== effectiveHash) {
+      return json({ error: "Submission ID sudah dipakai dengan payload berbeda.", code: "conflict" }, 409, cors);
+    }
+    if (existingSubmission.status === "completed") {
+      const snap = parseSnapshot(existingSubmission);
+      if (snap) return json(snap, 200, cors);
+      return json({ error: "Snapshot submission tidak tersedia.", code: "conflict" }, 409, cors);
+    }
+    // For non-completed existing submissions, do not bypass P0/activity checks.
+  }
+
+  // --- A5.11a legacy activity bootstrap (metadata only; no turn/evidence/stage/version bump) ---
+  // NULL last_activity_id is not accepted as wildcard by atomic gates. Initialize explicitly when missing.
+  // Performed only for non-replay (non-completed) requests.
+  if ((session as any).last_activity_id == null) {
+    const bootNow = nowIso();
+    const boot = await env.DB.prepare(`UPDATE learning_sessions SET last_activity_id=?1, updated_at=?2 WHERE id=?3 AND child_id=?4 AND status='active' AND stage=?5 AND COALESCE(state_version,0)=?6 AND last_activity_id IS NULL`)
+      .bind(String(resolvedActiveActivityId || ""), bootNow, session.id, child_id, String(session.stage), Number((session as any).state_version ?? 0))
+      .run();
+    if ((boot.meta?.changes || 0) < 1) {
+      const refreshed = await env.DB.prepare(`SELECT last_activity_id, state_version, stage, status FROM learning_sessions WHERE id=?1 AND child_id=?2`).bind(session.id, child_id).first<any>();
+      if (!refreshed || String(refreshed.last_activity_id || "") !== String(resolvedActiveActivityId || "") || String(refreshed.stage||"") !== String(session.stage) || Number(refreshed.state_version ?? 0) !== Number((session as any).state_version ?? 0)) {
+        return json({ error: "Kondisi sesi berubah. Muat ulang sesi agar soal dan konteks kembali sinkron.", code: "conflict" }, 409, cors);
+      }
+    }
+    (session as any).last_activity_id = String(resolvedActiveActivityId || "");
+  } else if (String((session as any).last_activity_id || "") !== String(resolvedActiveActivityId || "")) {
+    return json({ error: "Aktivitas belajar sudah berubah. Muat ulang sesi agar soal dan konteks kembali sinkron.", code: "conflict" }, 409, cors);
+  }
+
+  if (existingSubmission) {
+    if (existingSubmission.status === "claimed" || existingSubmission.status === "processing") {
+      const leaseExp = existingSubmission.lease_expires_at ? Date.parse(existingSubmission.lease_expires_at) : 0;
+      if (!leaseExp || leaseExp > Date.now()) {
+        return json({ status: "processing", submission_id, retry_after_ms: 1500 }, 202, cors);
+      }
+      const reclaimed = await reclaimSubmission(env.DB, { submission_id, session_id: session.id, child_id, request_hash: requestHash, owner_token: newOwnerToken(), lease_expires_at: leaseExpiryIso(30000), now: nowIso() });
+      if (!reclaimed) {
+        const latest = await getSubmission(env.DB, submission_id);
+        if (latest?.status === "completed") { const snap = parseSnapshot(latest); if (snap) return json(snap, 200, cors); }
+        return json({ status: "processing", submission_id, retry_after_ms: 1500 }, 202, cors);
+      }
+      existingSubmission = await getSubmission(env.DB, submission_id);
+    } else if (existingSubmission.status === "failed_retryable") {
+      const reclaimed = await reclaimSubmission(env.DB, { submission_id, session_id: session.id, child_id, request_hash: requestHash, owner_token: newOwnerToken(), lease_expires_at: leaseExpiryIso(30000), now: nowIso() });
+      if (!reclaimed) return json({ error: "Submission tidak dapat dipulihkan.", code: "conflict" }, 409, cors);
+      existingSubmission = await getSubmission(env.DB, submission_id);
+    } else {
+      return json({ error: "Submission tidak dapat dieksekusi ulang.", code: "conflict" }, 409, cors);
+    }
+  } else {
+    const owner = newOwnerToken();
+    const now = nowIso();
+    try {
+      await createClaimedSubmission(env.DB, {
+        submission_id,
+        session_id: session.id,
+        child_id,
+        activity_id: String(resolvedActiveActivityId || ""),
+        request_hash: requestHash,
+        input_kind: earlyInputKind,
+        status: "claimed",
+        owner_token: owner,
+        lease_expires_at: leaseExpiryIso(30000),
+        attempt_count: 1,
+        expected_state_version: expectedStateVersion,
+        created_at: now,
+        updated_at: now,
+      } as any);
+      existingSubmission = await getSubmission(env.DB, submission_id);
+    } catch (e: any) {
+      const raced = await getSubmission(env.DB, submission_id);
+      if (!raced) throw e;
+      existingSubmission = raced;
+      if (existingSubmission.request_hash !== requestHash) return json({ error: "Submission ID sudah dipakai dengan payload berbeda.", code: "conflict" }, 409, cors);
+      if (existingSubmission.status === "completed") { const snap = parseSnapshot(existingSubmission); if (snap) return json(snap, 200, cors); }
+      return json({ status: "processing", submission_id, retry_after_ms: 1500 }, 202, cors);
+    }
+  }
+  const submissionOwnerToken = String(existingSubmission?.owner_token || "");
+  const submissionExpectedVersion = Number(existingSubmission?.expected_state_version ?? expectedStateVersion);
+  // From here on: NO direct learning-state writes before atomic finalization.
+  // (child turn persisted by finalization)
+
+  // Early deterministic no-op short-circuit (invalid structured input / no-answer) - no AI, no learning-state writes.
+  if (earlyInputKind === "invalid_input" || !String(message || "").trim()) {
+    const diagCode = !String(message || "").trim() ? "no_answer" : (earlyStructuredIssue || "invalid_input");
+    const inputKind = !String(message || "").trim() ? "no_answer" : "invalid_input";
+    const replyText = diagCode === "missing_option"
+      ? "Pilih salah satu jawaban yang tersedia dulu, ya. Kalau sudah memilih, coba kirim lagi."
+      : diagCode === "invalid_option"
+      ? "Pilihan itu tidak tersedia. Pilih salah satu jawaban yang ada pada soal, ya."
+      : diagCode === "missing_multi_select"
+      ? "Pilih satu atau lebih jawaban yang sesuai dulu, ya, lalu kirim lagi."
+      : diagCode === "missing_true_false"
+      ? "Pilih Benar atau Salah untuk setiap pernyataan dulu, ya, lalu kirim lagi."
+      : diagCode === "missing_matching"
+      ? "Pasangkan dulu semua pilihan yang tersedia, ya, lalu kirim lagi."
+      : diagCode === "no_answer"
+      ? "Tulis jawabanmu dulu, ya, lalu kirim lagi."
+      : "Tulis jawabanmu pada tempat yang disediakan dulu, ya, lalu kirim lagi.";
+    const noopSnapshot: any = {
+      session_id: session.id,
+      stage: session.stage,
+      mode: (session.stage === 'practice' ? 'practice' : 'learn'),
+      reply: { reply_text: replyText, next_prompt: null, emotion_label: "neutral", confidence: 0.2, evidence_signal: { indicator_id: (activeActivity as any)?.indicator_id || null, answer_result: "no_answer", reasoning_quality: "none", misconception_tag: null, help_level: "high", evidence_quality: "none", confidence_signal: "low" } },
+      current_activity: activeActivity,
+      learn_content: null,
+      support_material: null,
+      guardrail: { usedFallback: true, softFixed: false },
+    };
+    const noopRes = await finalizeNoOp(env.DB, {
+      submission_id,
+      session_id: session.id,
+      child_id,
+      activity_id: String(resolvedActiveActivityId || ""),
+      request_hash: requestHash,
+      owner_token: submissionOwnerToken,
+      expected_state_version: submissionExpectedVersion,
+      expected_stage: String(session.stage),
+      input_kind: inputKind as any,
+      response_snapshot: noopSnapshot,
+      diagnostic: { code: diagCode, input_kind: inputKind, activity_id: String(resolvedActiveActivityId || "") },
+      now: nowIso(),
+    });
+    if (!noopRes.ok) return json({ error: noopRes.error, code: noopRes.code }, noopRes.http, cors);
+    return json(noopRes.snapshot, 200, cors);
+  }
 
   let modelText = "";
   let aiTimedOut = false;
   try {
-    const result = await withTimeout(env.AI.run(MODEL, {
+    const aiRun = typeof (env as any).__TEST_AI_RUN__ === "function" ? (env as any).__TEST_AI_RUN__.bind(env) : env.AI.run.bind(env.AI);
+    const result = await withTimeout(aiRun(MODEL, {
       messages: buildLearningMessages({ competency: competency as any, session, message, recentTurns, mastery, memory, activeActivity }),
       max_completion_tokens: 420,
       temperature: 0.4,
@@ -339,18 +553,21 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const enforced = enforceTutorResponse(candidate || {}, session.stage, message, (competency as any).title || "");
   // enrich evidence with rule-based extraction
   const extracted = extractEvidence(session.subject as any, message, enforced.value.evidence_signal);
-  let transfer = validateTransferActivity(competency as any, activity_id, message);
+  let transfer = validateTransferActivity(competency as any, resolvedActiveActivityId || undefined, message);
   const evidenceSignal = { ...enforced.value.evidence_signal, ...extracted };
+  let selectionCorrect: boolean | null = null;
+  let selectedOptionLabel: string | null = null;
   // Deterministically reject known detail/trait answers to the open-ended
   // main-idea diagnosis instead of allowing generic AI feedback to soften them.
   if (session.competency_id === "bi_sd4_main_idea" && ["diagnose", "learn"].includes(session.stage) && !selected_option) {
     const mainIdeaCheck = evaluateMainIdeaOpenResponse(message);
     if (mainIdeaCheck) {
       evidenceSignal.answer_result = mainIdeaCheck.answer_result;
-      evidenceSignal.reasoning_quality = "weak";
-      evidenceSignal.evidence_quality = "none";
+      evidenceSignal.reasoning_quality = mainIdeaCheck.reasoning_quality;
+      evidenceSignal.evidence_quality = mainIdeaCheck.evidence_quality;
       evidenceSignal.misconception_tag = mainIdeaCheck.misconception_tag;
       evidenceSignal.indicator_id = "I1";
+      selectionCorrect = mainIdeaCheck.answer_result === "correct" ? true : (mainIdeaCheck.answer_result === "incorrect" ? false : null);
     }
   }
   // Deterministically check the short guided response against its curated expected answer.
@@ -365,24 +582,42 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.evidence_quality = "adequate";
     evidenceSignal.misconception_tag = null;
     evidenceSignal.indicator_id = activeActivity.indicator_id || evidenceSignal.indicator_id;
+  } else if (activeActivity?.type === "guided_prompt" && activeActivity.guided_rubric) {
+    const guided = evaluateGuidedResponse({
+      message,
+      activity: activeActivity,
+      subject: session.subject,
+      competencyId: session.competency_id,
+    });
+    if (guided) {
+      evidenceSignal.answer_result = guided.answer_result;
+      evidenceSignal.reasoning_quality = guided.reasoning_quality;
+      evidenceSignal.evidence_quality = guided.evidence_quality;
+      evidenceSignal.misconception_tag = guided.misconception_tag;
+      selectionCorrect = guided.answer_result === "correct" ? true : (guided.answer_result === "incorrect" ? false : null);
+    }
+    evidenceSignal.indicator_id = activeActivity.indicator_id || evidenceSignal.indicator_id;
   } else if (activeActivity?.type === "guided_prompt" && activeActivity.expected) {
     const guidedResult = evaluateGuidedExpectedAnswer(message, String(activeActivity.expected));
     if (guidedResult === "correct") {
       evidenceSignal.answer_result = "correct";
       evidenceSignal.reasoning_quality = "adequate";
+      evidenceSignal.evidence_quality = "adequate";
       evidenceSignal.misconception_tag = null;
     } else if (guidedResult === "partial") {
       evidenceSignal.answer_result = "partial";
       evidenceSignal.reasoning_quality = "weak";
+      evidenceSignal.evidence_quality = "weak";
       evidenceSignal.misconception_tag = null;
     } else if (guidedResult === "incorrect") {
       evidenceSignal.answer_result = "incorrect";
       evidenceSignal.reasoning_quality = "weak";
+      evidenceSignal.evidence_quality = "none";
     }
     evidenceSignal.indicator_id = activeActivity.indicator_id || evidenceSignal.indicator_id;
   }
   const learnStimulusText = (((competency as any).learn_flow?.steps) || []).find((step: any) => step.type === "stimulus")?.text || "";
-  const quotedPracticeStimulus = String(activePracticeItem?.prompt || "").match(/["“]([^"”]+)["”]/)?.[1] || "";
+  const quotedPracticeStimulus = String(activePracticeItem?.prompt || "").match(/["â€œ]([^"â€]+)["â€]/)?.[1] || "";
   const evidenceSourceText = session.stage === "practice"
     ? String(quotedPracticeStimulus || activePracticeItem?.prompt || "")
     : String(learnStimulusText || "");
@@ -393,9 +628,26 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const evidenceText = [reason, rawMessage].filter(Boolean).join(" ");
   const evidenceProvided = evidenceRequired && hasTextualEvidence(evidenceText, evidenceSourceText);
   const needsTextEvidence = evidenceRequired && !matching_answer;
-  if (selected_option && diagActivity?.options) {
+  // Input-shape guard: structured activities must provide the expected answer shape.
+  // Unevaluable/invalid shape must not become unknown mastery-valid evidence or advance.
+  const structuredInputIssue = getStructuredInputIssue(diagActivity, {
+    selected_option,
+    selected_options,
+    true_false_answers,
+    matching_answer,
+    text_answer,
+  });
+  const isUnevaluableInputShape = !!structuredInputIssue;
+  if (isUnevaluableInputShape) {
+    evidenceSignal.answer_result = "unknown";
+    evidenceSignal.reasoning_quality = "none";
+    evidenceSignal.evidence_quality = "none";
+    evidenceSignal.misconception_tag = null;
+    evidenceSignal.indicator_id = diagActivity?.indicator_id || activePracticeItem?.indicator_id || evidenceSignal.indicator_id || null;
+  } else if (selected_option && diagActivity?.options) {
     const opt = (diagActivity.options || []).find((o: any) => o.id === selected_option);
     if (opt) {
+      selectedOptionLabel = String(opt.label || opt.id || selected_option);
       evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
       const evaluated = evaluateChoiceReason({
         selectedOption: selected_option,
@@ -427,6 +679,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       evidenceSignal.evidence_quality = evaluated.reasoning_quality === "adequate" ? "adequate" : "none";
       evidenceSignal.misconception_tag = evaluated.misconception_tag
         || (selected_option !== diagActivity.correct_option ? (diagActivity.misconception_map || {})[selected_option] : null);
+      selectionCorrect = selected_option === String(diagActivity.correct_option || "");
       // Missing evidence can downgrade a correct answer, but must never turn
       // an incorrect selected option into a merely partial answer.
       evidenceSignal.answer_result = applyTextEvidenceRequirement(
@@ -457,6 +710,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
     evidenceSignal.evidence_quality = evaluated.evidence_quality;
     evidenceSignal.misconception_tag = evaluated.misconception_tag;
+    selectionCorrect = evaluated.answer_result === "correct" ? true : (evaluated.answer_result === "incorrect" ? false : null);
   } else if (true_false_answers && diagActivity?.correct_answers) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
     const evaluated = evaluateTrueFalse(true_false_answers, diagActivity.correct_answers as Record<string, boolean>);
@@ -464,6 +718,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
     evidenceSignal.evidence_quality = evaluated.evidence_quality;
     evidenceSignal.misconception_tag = evaluated.misconception_tag;
+    selectionCorrect = evaluated.answer_result === "correct" ? true : (evaluated.answer_result === "incorrect" ? false : null);
   } else if (text_answer && diagActivity?.accepted_answers) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
     const evaluated = evaluateShortAnswer(text_answer, diagActivity.accepted_answers as string[]);
@@ -471,6 +726,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
     evidenceSignal.evidence_quality = evaluated.evidence_quality;
     evidenceSignal.misconception_tag = evaluated.misconception_tag;
+    selectionCorrect = evaluated.answer_result === "correct" ? true : (evaluated.answer_result === "incorrect" ? false : null);
   } else if (matching_answer && diagActivity?.correct_pairs) {
     evidenceSignal.indicator_id = diagActivity.indicator_id || evidenceSignal.indicator_id;
     const evaluated = evaluateMatchingPairs(matching_answer, diagActivity.correct_pairs as Record<string,string>);
@@ -478,41 +734,82 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     evidenceSignal.reasoning_quality = evaluated.reasoning_quality;
     evidenceSignal.evidence_quality = evaluated.evidence_quality;
     evidenceSignal.misconception_tag = evaluated.misconception_tag;
+    selectionCorrect = evaluated.answer_result === "correct" ? true : (evaluated.answer_result === "incorrect" ? false : null);
   }
-  // Transfer items use their configured answer key plus the configured reasoning/evidence requirements.
-  // Do not rely on subject-specific phrase checks that can reject valid items or accept unrelated ones.
+  // Transfer items: evaluate choice+reason semantically (reuse deterministic evaluator), then apply transfer evidence requirements.
+  // Avoid hardcoded keyword gates that reject valid paraphrases or accept unrelated answers.
   if (activePracticeItem?.type === "transfer" && activePracticeItem.activity) {
     const transferActivity = activePracticeItem.activity;
     const transferRubric = activePracticeItem.rubric || {};
     const selectedCorrectly = !!selected_option && selected_option === transferActivity.correct_option;
-    const reasonValid = transferRubric.requires_reason !== true || reason.trim().length >= 8;
-    const evidenceValid = transferRubric.requires_text_evidence !== true || evidenceProvided;
-    const transferReason = reason.trim();
-    let conceptValid = true;
-    if (session.competency_id === "math_sd4_fractions_meaning_compare") {
-      conceptValid = /(lebih kecil|lebih besar)/i.test(transferReason) && /(dibagi|bagian|potong)/i.test(transferReason);
-    } else if (session.competency_id === "math_sd4_place_value_10000") {
-      conceptValid = /(nilai tempat|ribuan|ratusan|puluhan|satuan|digit)/i.test(transferReason);
+    const transferPrompt = [transferActivity.prompt, transferActivity.context, ...(transferActivity.options || []).map((option: any) => option.label), activePracticeItem.prompt]
+      .filter(Boolean).join(" ");
+
+    // For text-evidence-required transfers (BI), the textual evidence check is the curated evidence signal.
+    // Do not also require a generic reason rubric; require a reason/evidence attempt.
+    const requiresTextEvidence = transferRubric.requires_text_evidence === true;
+    const requiresReason = transferRubric.requires_reason === true && !requiresTextEvidence;
+    const evaluated = selected_option ? evaluateChoiceReason({
+      selectedOption: String(selected_option),
+      correctOption: String(transferActivity.correct_option || ""),
+      reason: String(reason || ""),
+      requiresReason,
+      reasonRubric: transferActivity.reason_rubric || activePracticeItem?.rubric?.reason_rubric || [],
+      subject: session.subject,
+      competencyId: session.competency_id,
+      prompt: transferPrompt,
+    }) : null;
+
+    let answerResult = evaluated?.answer_result || (selectedCorrectly ? "partial" : "incorrect");
+    let reasoningQuality = evaluated?.reasoning_quality || "none";
+    let evidenceQuality: "none" | "weak" | "adequate" =
+      evaluated?.reasoning_quality === "adequate" ? "adequate" : (evaluated?.reasoning_quality === "weak" ? "weak" : "none");
+    let misconceptionTag = evaluated?.misconception_tag
+      || (selected_option && selected_option !== transferActivity.correct_option ? (transferActivity.misconception_map || {})[selected_option] : null)
+      || null;
+
+    // Text evidence requirement for transfer (e.g. BI quote/support): missing evidence downgrades correct/partial but never softens incorrect.
+    if (requiresTextEvidence) {
+      const reasonPresent = reason.trim().length > 0;
+      // Fallback: accept evidence when reason includes multiple meaningful source tokens (paraphrase-safe) even if 3-gram contiguity misses.
+      let evidenceSupported = evidenceProvided;
+      if (!evidenceSupported && reasonPresent) {
+        const stop = new Set(["yang","dan","di","ke","dari","itu","ini","atau","agar","untuk","pada","dengan","setelah","setiap","juga","adalah","sebagai","tentang","paragraf","kalimat","bukti","jawaban","saya","aku","menurut","karena","jadi","ada","paling","menunjukkan"]);
+        const tok = (v: string) => v.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter((w)=>w.length>2 && !stop.has(w));
+        const src = new Set(tok(evidenceSourceText));
+        const hits = tok(reason).filter((w) => src.has(w));
+        evidenceSupported = hits.length >= 3;
+      }
+      if (!reasonPresent) {
+        if (answerResult !== "incorrect") {
+          answerResult = "partial";
+          reasoningQuality = "none";
+          evidenceQuality = "none";
+          misconceptionTag = selectedCorrectly ? "jawaban_tanpa_bukti" : misconceptionTag;
+        }
+      } else if (!evidenceSupported && answerResult !== "incorrect") {
+        answerResult = "partial";
+        reasoningQuality = "weak";
+        evidenceQuality = "none";
+        misconceptionTag = selectedCorrectly ? "jawaban_tanpa_bukti" : misconceptionTag;
+      } else if (evidenceSupported && answerResult === "correct") {
+        evidenceQuality = "adequate";
+        reasoningQuality = reasoningQuality === "none" ? "adequate" : reasoningQuality;
+      } else if (evidenceSupported && answerResult === "partial" && selectedCorrectly) {
+        // evidence present but reason rubric not fully satisfied: keep partial but not "no evidence"
+        evidenceQuality = "weak";
+      }
     }
-    const transferValid = selectedCorrectly && reasonValid && evidenceValid && conceptValid;
+
+    const transferValid = selectedCorrectly && answerResult === "correct" && (!requiresTextEvidence || evidenceProvided);
     transfer = { activity_id: activePracticeItem.id, indicator_id: String(activePracticeItem.indicator_id || transferActivity.indicator_id || "unknown"), valid: transferValid };
-    if (!selectedCorrectly) {
-      evidenceSignal.answer_result = "incorrect";
-      evidenceSignal.misconception_tag = transferActivity.misconception_map?.[selected_option] || evidenceSignal.misconception_tag;
-      evidenceSignal.reasoning_quality = reasonValid ? "weak" : "none";
-      evidenceSignal.evidence_quality = "none";
-    } else if (!transferValid) {
-      evidenceSignal.answer_result = "partial";
-      evidenceSignal.reasoning_quality = reasonValid && conceptValid ? "adequate" : "weak";
-      evidenceSignal.evidence_quality = evidenceValid ? evidenceSignal.evidence_quality : "none";
-      evidenceSignal.misconception_tag = null;
-    } else {
-      evidenceSignal.answer_result = "correct";
-      evidenceSignal.reasoning_quality = "adequate";
-      evidenceSignal.evidence_quality = transferRubric.requires_text_evidence === true ? "adequate" : "weak";
-      evidenceSignal.misconception_tag = null;
-    }
+
+    evidenceSignal.answer_result = answerResult;
+    evidenceSignal.reasoning_quality = reasoningQuality;
+    evidenceSignal.evidence_quality = evidenceQuality;
+    evidenceSignal.misconception_tag = misconceptionTag;
     evidenceSignal.indicator_id = activePracticeItem.indicator_id || transferActivity.indicator_id || evidenceSignal.indicator_id;
+    selectionCorrect = selected_option ? selectedCorrectly : null;
   }
   const finalResponse = { ...enforced.value, evidence_signal: evidenceSignal };
   const stripOptionsFromText = (text: string) => {
@@ -531,7 +828,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
     if (childTurns === 0) nextActivity = diag.follow_up_prompts[0].activity;
   } else if ((session.stage === "practice" || session.stage === "focus") && Array.isArray((competency as any).practice_items)) {
     const items = (competency as any).practice_items as any[];
-    const activeIndex = items.findIndex((it: any) => it.id === activity_id);
+    const activeIndex = items.findIndex((it: any) => it.id === resolvedActiveActivityId);
     const next = activeIndex >= 0 ? items[activeIndex + 1] : items[0];
     if (next?.activity) nextActivity = { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null, context: next.prompt || null };
     else if (next?.prompt) nextActivity = { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." };
@@ -539,20 +836,36 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
 
   let replyText = finalResponse.reply_text;
   if (learnCompleted) {
-    replyText = "Benar, jawabanmu sudah tepat. Tahap Belajar untuk topik ini selesai. Pilih “Selesaikan sesi” untuk melihat ringkasan dan langkah berikutnya.";
+    replyText = "Benar, jawabanmu sudah tepat. Tahap Belajar untuk topik ini selesai. Pilih â€œSelesaikan sesiâ€ untuk melihat ringkasan dan langkah berikutnya.";
   }
   const hasStructuredOptions = !!((nextActivity && (nextActivity as any).options) || (diagActivity && (diagActivity as any).options && selected_option));
   if (hasStructuredOptions) {
     const cleaned = stripOptionsFromText(replyText);
     if (cleaned && (cleaned.match(/\?/g) || []).length === 1) replyText = cleaned;
   }
+  // In practice, only a trustworthy correct answer may advance. Apply before transition text.
+  const earlyPracticeRetryAnchorId = resolvedActiveActivityId;
+  if ((session.stage as any) === "practice" && earlyPracticeRetryAnchorId && (evidenceSignal.answer_result === "incorrect" || evidenceSignal.answer_result === "partial" || evidenceSignal.answer_result === "unknown" || evidenceSignal.answer_result === "no_answer")) {
+    const practiceItemsForStay: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
+    const active = practiceItemsForStay.find((item: any) => item.id === earlyPracticeRetryAnchorId);
+    if (active?.activity) {
+      nextActivity = { ...active.activity, activity_id: active.id, indicator_id: active.indicator_id || active.activity.indicator_id || null, context: active.prompt || null };
+    } else if (active?.prompt) {
+      nextActivity = { type: "free_response", activity_id: active.id, indicator_id: active.indicator_id || null, prompt: active.prompt, ask_reason: true, reason_prompt: "Coba jelaskan lagi dengan petunjuk yang tersedia." };
+    }
+  }
   // When moving to a next structured activity, use a deterministic transition so text matches the shown options.
-  if (nextActivity && nextActivity.activity_id !== activity_id) {
+  const transitionAnchorId = resolvedActiveActivityId;
+  if (nextActivity && nextActivity.activity_id !== transitionAnchorId) {
     const ar = (finalResponse.evidence_signal as any)?.answer_result;
     const mis = (finalResponse.evidence_signal as any)?.misconception_tag;
     let ack = "Terima kasih sudah mencoba. Sekarang perhatikan aktivitas yang tampil di bawah.";
-    if (ar === "correct") ack = "Benar, jawabanmu sudah tepat. Sekarang perhatikan aktivitas berikutnya di bawah.";
-    else if (ar === "partial") ack = "Sebagian pemikiranmu sudah tepat. Kita lanjutkan langkah berikutnya pada aktivitas di bawah.";
+    if (ar === "correct") ack = (evidenceSignal.evidence_quality === "adequate" ? "Benar, jawabanmu sudah tepat." : "Jawabanmu benar.") + " Sekarang perhatikan aktivitas berikutnya di bawah.";
+    else if (ar === "partial") {
+      ack = selectionCorrect === true
+        ? "Pilihanmu sudah benar. Sekarang kita lengkapi alasannya pada aktivitas berikutnya di bawah."
+        : "Sebagian pemikiranmu sudah tepat. Kita lanjutkan langkah berikutnya pada aktivitas di bawah.";
+    }
     else if (mis === "denominator_bigger_means_bigger") ack = "Ingat, jika satu benda utuh dibagi menjadi lebih banyak bagian sama besar, setiap bagiannya justru lebih kecil. Perhatikan aktivitas berikutnya di bawah.";
     else if (mis === "memilih_detail_sebagai_ide_pokok" || mis === "detail_as_main_idea") ack = "Ide pokok mencakup inti seluruh paragraf, bukan hanya satu detail. Perhatikan aktivitas berikutnya di bawah.";
     else if (mis === "trait_guess_instead_of_main_idea") ack = "Cari gagasan yang benar-benar dibahas oleh seluruh kalimat. Perhatikan aktivitas berikutnya di bawah.";
@@ -566,12 +879,27 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   // Make the evaluation status explicit while preserving the tutor's activity-grounded
   // explanation and next step.
   const feedbackResult = String(evidenceSignal.answer_result || "unknown");
-  if (feedbackResult === "correct" && !/^(benar|sudah tepat|tepat)\b/i.test(replyText.trim())) {
-    replyText = "Benar, jawabanmu sudah tepat. " + replyText;
-  } else if (feedbackResult === "partial" && !/^(sebagian|hampir|belum lengkap)\b/i.test(replyText.trim())) {
-    replyText = "Sebagian jawabanmu sudah tepat, tetapi masih perlu dilengkapi. " + replyText;
-  } else if (feedbackResult === "incorrect" && !/^(belum tepat|belum benar|coba lagi)\b/i.test(replyText.trim())) {
-    replyText = "Belum tepat. Perhatikan kembali petunjuk pada aktivitas yang sedang tampil. " + replyText;
+  if (isUnevaluableInputShape) {
+    replyText = structuredInputIssue === "missing_option"
+      ? "Pilih salah satu jawaban yang tersedia dulu, ya. Kalau sudah memilih, coba kirim lagi."
+      : structuredInputIssue === "invalid_option"
+      ? "Pilihan itu tidak tersedia. Pilih salah satu jawaban yang ada pada soal, ya."
+      : structuredInputIssue === "missing_multi_select"
+      ? "Pilih satu atau lebih jawaban yang sesuai dulu, ya, lalu kirim lagi."
+      : structuredInputIssue === "missing_true_false"
+      ? "Pilih Benar atau Salah untuk setiap pernyataan dulu, ya, lalu kirim lagi."
+      : structuredInputIssue === "missing_matching"
+      ? "Pasangkan dulu semua pilihan yang tersedia, ya, lalu kirim lagi."
+      : "Tulis jawabanmu pada tempat yang disediakan dulu, ya, lalu kirim lagi.";
+  } else {
+    const alreadyPrefixed = /^(benar|sudah tepat|tepat|jawabanmu benar|sebagian|hampir|belum lengkap|pilihanmu sudah benar|belum tepat|belum benar|coba lagi)/i.test(replyText.trim());
+    const prefix = buildAnswerResultPrefix({
+      answerResult: feedbackResult,
+      selectionCorrect,
+      evidenceAdequate: evidenceSignal.evidence_quality === "adequate",
+      selectedOptionId: selected_option || null,
+    });
+    if (!alreadyPrefixed && prefix) replyText = prefix + replyText;
   }
 
   // Detect difficulty and attach curated support material (no AI-generated content)
@@ -589,18 +917,19 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
 
   const childTurnsCount = recentTurns.filter((t: any) => t.role === "child").length;
   const prevStage = session.stage as any;
-  const activePracticeIndexForStage = practiceItemsForValidation.findIndex((item: any) => item.id === activity_id);
+  const activePracticeIndexForStage = practiceItemsForValidation.findIndex((item: any) => item.id === resolvedActiveActivityId);
   const hasMorePractice = session.stage === "practice" && activePracticeIndexForStage >= 0 && activePracticeIndexForStage < practiceItemsForValidation.length - 1;
-  const nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount, message, hasMorePractice);
-  if (nextStage !== session.stage && nextStage !== "progress") {
-    try {
-      await env.DB.prepare(`UPDATE learning_sessions SET stage=?1 WHERE id=?2`).bind(nextStage, session.id).run();
-      (session as any).stage = nextStage;
-    } catch (e) { console.error("[kira-api] stage transition skipped", (e as any)?.message || e); }
-  }
+  let nextStage = decideNextStage(session.stage as any, finalOut.evidence_signal, childTurnsCount, message, hasMorePractice);
+  if (nextStage === "progress") nextStage = session.stage as any; // progress handled by learn-completion/summary path only; do not pre-write
+  // stage update deferred to atomic finalization
 
+  // Only a trustworthy correct result may advance practice.
+  // Incorrect/partial retry; unknown/no_answer are unevaluable and must not advance.
   const finalOutNeedsRetry = (result: string) => result === "incorrect" || result === "partial";
+  const finalOutShouldStayOnSameActivity = (result: string) =>
+    result === "incorrect" || result === "partial" || result === "unknown" || result === "no_answer";
   // Mode-aware activity selection (Belajar vs Latihan)
+  const dbSessionStage = String(session.stage); // expected-stage snapshot before any in-memory transition mutation
   const learnFlow: any = (competency as any).learn_flow;
   const practiceItems: any[] = ((((competency as any).practice_items) || (competency as any).practice_flow?.items) || []) as any[];
   const diagAct: any = (competency as any).diagnosis;
@@ -614,7 +943,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
       finalOut.reply_text = buildLearnCompletionReply();
       // A correct final understanding check completes the Belajar flow.
       // Do not return the same check activity, which caused an endless repeat loop.
-      await env.DB.prepare(`UPDATE learning_sessions SET stage='progress' WHERE id=?1`).bind(session.id).run();
+      nextStage = "progress";
       (session as any).stage = "progress";
       nextActivity = null;
     } else if (guidedIsActive && evidenceSignal.answer_result === "correct" && check?.activity) {
@@ -633,16 +962,18 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         ? { ...firstPractice.activity, activity_id: firstPractice.id, indicator_id: firstPractice.indicator_id || firstPractice.activity.indicator_id || null, context: firstPractice.prompt || null }
         : (firstPractice?.prompt ? { type: "free_response", activity_id: firstPractice.id, indicator_id: firstPractice.indicator_id || null, prompt: firstPractice.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : nextActivity);
     } else if (!nextActivity) {
-      const activeIndex = practiceItems.findIndex((it: any) => it.id === activity_id);
+      const activeIndex = practiceItems.findIndex((it: any) => it.id === resolvedActiveActivityId);
       const next = activeIndex >= 0 ? practiceItems[activeIndex + 1] : practiceItems[0];
       nextActivity = next?.activity
         ? { ...next.activity, activity_id: next.id, indicator_id: next.indicator_id || next.activity.indicator_id || null, context: next.prompt || null }
         : (next?.prompt ? { type: "free_response", activity_id: next.id, indicator_id: next.indicator_id || null, prompt: next.prompt, ask_reason: true, reason_prompt: "Jelaskan alasanmu atau tunjukkan bukti dari soal/teks." } : null);
     }
   }
-  // In practice, an incorrect or incomplete response stays on the same item for a guided retry.
-  if ((session.stage as any) === 'practice' && activity_id && finalOutNeedsRetry(evidenceSignal.answer_result)) {
-    const active = practiceItems.find((item: any) => item.id === activity_id);
+  // In practice, only a trustworthy correct answer may advance.
+  // Incorrect/partial stay for retry; unknown/no_answer stay but are not scored as mastery-valid.
+  const practiceRetryAnchorId = resolvedActiveActivityId;
+  if ((session.stage as any) === 'practice' && practiceRetryAnchorId && finalOutShouldStayOnSameActivity(evidenceSignal.answer_result)) {
+    const active = practiceItems.find((item: any) => item.id === practiceRetryAnchorId);
     if (active?.activity) {
       nextActivity = { ...active.activity, activity_id: active.id, indicator_id: active.indicator_id || active.activity.indicator_id || null, context: active.prompt || null };
     } else if (active?.prompt) {
@@ -665,8 +996,14 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   // The visible activity may advance after this answer. Never leave feedback that asks
   // about the previous item beside a different question in the UI.
   const nextActivityPrompt = String(nextActivity?.prompt || nextActivity?.context || "").trim();
-  const activityChanged = !!nextActivity && (!activity_id || nextActivity.activity_id !== activity_id);
   const answerResult = finalOut.evidence_signal?.answer_result;
+  const activityControl = resolveResponseActivityControl({
+    clientActivityId: activity_id || null,
+    resolvedActiveActivityId,
+    nextActivityId: nextActivity?.activity_id || null,
+    answerResult,
+  });
+  const activityChanged = activityControl.activityChanged;
   const competencyFeedback: Record<string, string> = {
     math_sd4_fractions_meaning_compare: "Kamu sedang membandingkan ukuran bagian dari satu benda utuh yang sama.",
     math_sd4_place_value_10000: "Ingat, nilai sebuah digit ditentukan oleh posisinya dalam bilangan.",
@@ -676,11 +1013,10 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   const conceptFeedback = isCompetencyPrompt(session.competency_id, nextActivityPrompt)
     ? (competencyFeedback[session.competency_id] || "Perhatikan kembali petunjuk pada aktivitas ini.")
     : "Jawabanmu sudah sesuai dengan informasi pada soal. Perhatikan aktivitas berikutnya di bawah.";
-  const sameActivityNeedsRetry = !!nextActivity && nextActivity.activity_id === activity_id &&
-    (answerResult === "partial" || answerResult === "incorrect");
+  const sameActivityNeedsRetry = activityControl.sameActivityNeedsRetry;
   if (activityChanged && nextActivityPrompt) {
     const transitionAck = answerResult === "correct"
-      ? "Tepat. " + conceptFeedback + " Aktivitas berikutnya sudah tampil di bawah."
+      ? (finalOut.evidence_signal?.evidence_quality === "adequate" ? "Tepat. " : "Jawabanmu benar. ") + conceptFeedback + " Aktivitas berikutnya sudah tampil di bawah."
       : answerResult === "partial"
         ? buildPartialFeedback({
             competencyId: session.competency_id,
@@ -689,12 +1025,13 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
             answerText: message,
             evidenceRequired,
             evidenceProvided,
+            selectionCorrect,
           }) + " Aktivitas berikutnya sudah tampil di bawah."
         : evidenceSignal.misconception_tag === "detail_as_main_idea"
           ? "Belum tepat. Jawabanmu menyebut satu kegiatan, sedangkan ide pokok harus merangkum inti seluruh paragraf. Perhatikan apa yang sama dari semua kalimat."
           : evidenceSignal.misconception_tag === "trait_guess_instead_of_main_idea"
             ? "Belum tepat. Sifat tokoh belum menunjukkan ide pokok. Cari kegiatan atau hal yang dibahas oleh seluruh kalimat."
-            : "Terima kasih sudah mencoba. Kita lanjut ke aktivitas berikutnya yang tampil di bawah.";
+            : (selected_option ? `Pilihan ${selected_option} belum tepat.` : "Belum tepat.") + " Kita lanjut ke aktivitas berikutnya yang tampil di bawah.";
     finalOut.reply_text = transitionAck;
   } else if (sameActivityNeedsRetry) {
     if (answerResult === "partial") {
@@ -705,6 +1042,7 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         answerText: message,
         evidenceRequired,
         evidenceProvided,
+        selectionCorrect,
       });
     } else {
       const misconceptionHints: Record<string, string> = {
@@ -723,11 +1061,18 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
         choosing_middle_event: "Periksa kalimat setelah peristiwa menuang adonan. Bedakan kegiatan berikutnya dengan kegiatan paling akhir dalam cerita.",
       };
       const currentMisconception = String(answerResult === "incorrect" ? evidenceSignal.misconception_tag || "" : "");
-      const specificHint = currentMisconception === "sequence_reversal"
-        ? buildSequenceRetryReply(String(activeActivity?.prompt || activeActivity?.context || nextActivityPrompt || ""))
-        : misconceptionHints[currentMisconception];
-      if (specificHint) finalOut.reply_text = currentMisconception === "sequence_reversal" ? specificHint : "Belum tepat. " + specificHint;
-      else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "math_sd4_fractions_meaning_compare") {
+      const retryPrompt = String(activeActivity?.prompt || activeActivity?.context || nextActivityPrompt || "");
+      const hasSequenceContext = session.competency_id === "bi_sd4_sequence_events"
+        || /setelah|kegiatan terakhir|peristiwa terakhir|urutan|sebelum|sesudah/.test(normalize(retryPrompt));
+      const specificHint = misconceptionHints[currentMisconception];
+      if (currentMisconception === "sequence_reversal") {
+        finalOut.reply_text = buildSequenceRetryReply(retryPrompt);
+      } else if (specificHint) {
+        finalOut.reply_text = "Belum tepat. " + specificHint;
+      } else if (hasSequenceContext) {
+        // Deterministic prompt-aware fallback when sequence context is sufficient.
+        finalOut.reply_text = buildSequenceRetryReply(retryPrompt);
+      } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "math_sd4_fractions_meaning_compare") {
         finalOut.reply_text = "Belum tepat. Bayangkan satu benda utuh yang sama dibagi menjadi beberapa bagian sama besar. Jika bagiannya semakin banyak, ukuran tiap bagian menjadi lebih besar atau lebih kecil?";
       } else if (isCompetencyPrompt(session.competency_id, nextActivityPrompt) && session.competency_id === "math_sd4_place_value_10000") {
         finalOut.reply_text = "Belum tepat. Perhatikan posisi digit pada bilangan yang sedang tampil. Digit tersebut berada di tempat ribuan, ratusan, puluhan, atau satuan?";
@@ -744,55 +1089,126 @@ async function handleSessionMessage(request: Request, env: Env, cors: Headers, s
   // Escalate by the number of tutor retries since this activity became active.
   // Counting identical strings fails once level-one feedback differs from the base prompt.
   if (!learnCompleted && sameActivityNeedsRetry) {
-    // Learn check activities have a stable indicator ID. Count only prior failed
-    // evidence for that active check as a deterministic fallback to transcript
-    // markers, which may fall outside the bounded recent-turn window.
+    // Scope retry counting to the active activity. Transcript transition markers are
+    // the primary boundary; evidence fallback uses trailing failed attempts for the
+    // same indicator after the last correct result (so a correct transition to a new
+    // activity does not leak failures across activities).
     const retryIndicatorId = activeActivity?.indicator_id || diagActivity?.indicator_id || evidenceSignal.indicator_id || null;
-    const priorFailedCheckAttempts = activity_id === checkActivityId && retryIndicatorId
-      ? evidence.filter((item: any) =>
-          String(item.indicator_id || "") === String(retryIndicatorId)
-          && (item.answer_result === "partial" || item.answer_result === "incorrect")
-        ).length
-      : 0;
-    const retryAttempt = countActivityRetryReplies(recentTurns, priorFailedCheckAttempts);
+    const retryAnchorId = resolvedActiveActivityId;
+    const retryDecision = resolveRetryEscalationDecision({
+      competencyId: session.competency_id,
+      misconceptionTag: evidenceSignal.misconception_tag,
+      activityPrompt: String(activeActivity?.prompt || activeActivity?.context || nextActivity?.prompt || nextActivity?.context || ""),
+      answerText: message,
+      evidenceRequired,
+      evidenceProvided,
+      recentTurns,
+      evidence,
+      activeIndicatorId: retryIndicatorId,
+      activeActivityId: retryAnchorId,
+      checkActivityId,
+    });
     console.info("[kira-api] retry escalation", {
       competency_id: session.competency_id,
-      activity_id: activity_id || null,
+      activity_id: retryAnchorId,
       active_indicator_id: retryIndicatorId,
-      transcript_retry_count: countActivityRetryReplies(recentTurns),
-      prior_failed_check_attempts: priorFailedCheckAttempts,
-      retry_attempt: retryAttempt,
-      escalation_applied: retryAttempt > 0,
+      transcript_retry_count: retryDecision.transcriptRetryCount,
+      prior_failed_check_attempts: retryDecision.priorFailedCheckAttempts,
+      retry_attempt: retryDecision.retryAttempt,
+      escalation_applied: retryDecision.escalated,
     });
-    if (retryAttempt > 0) {
-      finalOut.reply_text = buildRetryEscalationFeedback({
-        competencyId: session.competency_id,
-        misconceptionTag: evidenceSignal.misconception_tag,
-        activityPrompt: String(nextActivity?.prompt || nextActivity?.context || ""),
-        answerText: message,
-        evidenceRequired,
-        evidenceProvided,
-      }, retryAttempt);
+    if (retryDecision.escalated && retryDecision.feedback) {
+      finalOut.reply_text = retryDecision.feedback;
     }
   }
 
+  if (isUnevaluableInputShape) {
+    finalOut.reply_text = structuredInputIssue === "missing_option"
+      ? "Pilih salah satu jawaban yang tersedia dulu, ya. Kalau sudah memilih, coba kirim lagi."
+      : structuredInputIssue === "missing_multi_select"
+      ? "Pilih satu atau lebih jawaban yang sesuai dulu, ya, lalu kirim lagi."
+      : structuredInputIssue === "missing_true_false"
+      ? "Pilih Benar atau Salah untuk setiap pernyataan dulu, ya, lalu kirim lagi."
+      : structuredInputIssue === "missing_matching"
+      ? "Pasangkan dulu semua pilihan yang tersedia, ya, lalu kirim lagi."
+      : "Tulis jawabanmu pada tempat yang disediakan dulu, ya, lalu kirim lagi.";
+  }
   // Completion is authoritative: later feedback/transition guards must not append a new question.
   finalOut.reply_text = enforceLearnCompletionReply(finalOut.reply_text, learnCompleted);
 
-  await saveTurn(env.DB, session.id, child_id, "kira", finalOut.reply_text);
-  await cleanupConversationTurns(env.DB, session.id);
-  await saveEvidence(env.DB, session, finalResponse.evidence_signal, !!transfer?.valid);
-
-  return json({
+  const nextStageFinal = (nextStage && nextStage !== dbSessionStage) ? String(nextStage) : dbSessionStage;
+  const responseSnapshot: any = {
     session_id: session.id,
-    stage: session.stage,
-    mode: (session.stage === 'practice' ? 'practice' : 'learn'),
+    stage: nextStageFinal,
+    mode: (nextStageFinal === 'practice' ? 'practice' : 'learn'),
     reply: finalOut,
     current_activity: nextActivity,
     learn_content: learnContentOut,
     support_material,
     activity_validation: activity_id ? { valid_transfer: !!transfer?.valid } : null,
-    guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },  }, 200, cors);
+    guardrail: { usedFallback: enforced.usedFallback, softFixed: enforced.softFixed },
+  };
+
+  const isUnknownEval = String((finalResponse?.evidence_signal as any)?.answer_result || "") === "unknown";
+  const isNoAnswer = !String(message || "").trim();
+  const shouldNoOp = !!isUnevaluableInputShape || isNoAnswer || isUnknownEval;
+  const finalNow = nowIso();
+
+  if (shouldNoOp) {
+    const diag = {
+      code: isUnevaluableInputShape ? (structuredInputIssue || "invalid_input") : (isNoAnswer ? "no_answer" : "unknown_eval"),
+      input_kind: isUnevaluableInputShape ? "invalid_input" : (isNoAnswer ? "no_answer" : "unknown_eval"),
+      activity_id: String(resolvedActiveActivityId || ""),
+    };
+    const noopSnapshot = { ...responseSnapshot, stage: session.stage, mode: (session.stage === 'practice' ? 'practice' : 'learn') };
+    const noopRes = await finalizeNoOp(env.DB, {
+      submission_id,
+      session_id: session.id,
+      child_id,
+      activity_id: String(resolvedActiveActivityId || ""),
+      request_hash: requestHash,
+      owner_token: submissionOwnerToken,
+      expected_state_version: submissionExpectedVersion,
+      expected_stage: dbSessionStage,
+      input_kind: diag.input_kind as any,
+      response_snapshot: noopSnapshot,
+      diagnostic: diag,
+      now: finalNow,
+    });
+    if (!noopRes.ok) return json({ error: noopRes.error, code: noopRes.code }, noopRes.http, cors);
+    return json(noopRes.snapshot, 200, cors);
+  }
+
+  const evidencePayload = {
+    indicator_id: String((finalResponse?.evidence_signal as any)?.indicator_id || (activeActivity as any)?.indicator_id || (diagActivity as any)?.indicator_id || "unknown"),
+    answer_result: String((finalResponse?.evidence_signal as any)?.answer_result || "unknown"),
+    reasoning_quality: String((finalResponse?.evidence_signal as any)?.reasoning_quality || "low"),
+    evidence_quality: String((finalResponse?.evidence_signal as any)?.evidence_quality || "none"),
+    misconception_tag: (((finalResponse?.evidence_signal as any)?.misconception_tag ?? null) as string | null),
+    help_level: String((finalResponse?.evidence_signal as any)?.help_level || "none"),
+    confidence_signal: (((finalResponse?.evidence_signal as any)?.confidence_signal ?? null) as string | null),
+    is_transfer: !!transfer?.valid,
+  };
+  const fin = await finalizeStateChanging(env.DB, {
+    submission_id,
+    session_id: session.id,
+    child_id,
+    activity_id: String(resolvedActiveActivityId || ""),
+    request_hash: requestHash,
+    owner_token: submissionOwnerToken,
+    expected_state_version: submissionExpectedVersion,
+    expected_stage: dbSessionStage,
+    next_stage: nextStageFinal,
+    next_activity_id: nextActivity?.activity_id ? String(nextActivity.activity_id) : (nextActivity ? String((nextActivity as any).id || "") : null),
+    child_message: message,
+    kira_reply: finalOut.reply_text,
+    evidence: evidencePayload,
+    response_snapshot: responseSnapshot,
+    now: finalNow,
+  });
+  if (!fin.ok) return json({ error: fin.error, code: fin.code }, fin.http, cors);
+  try { await cleanupConversationTurns(env.DB, session.id); } catch (e) { console.error("[kira-api] cleanup after finalize failed", (e as any)?.message || e); }
+  return json(fin.snapshot, 200, cors);
 }
 
 async function handleCompleteSession(request: Request, env: Env, cors: Headers, sessionId: string): Promise<Response> {
@@ -815,7 +1231,22 @@ async function handleCompleteSession(request: Request, env: Env, cors: Headers, 
 
   const competency = getCompetency(session.competency_id);
   if (!competency) return json({ error: "Kompetensi sesi tidak ditemukan." }, 500, cors);
-  const evidence = await getEvidenceBySession(env.DB, session.id);
+
+  // Idempotent completion: if already completed, return deterministic result without rewriting.
+  if (session.status === "completed") {
+    const evidence = await getEvidenceByChildCompetency(env.DB, child_id, session.competency_id, session.id);
+    const evidenceByIndicator: Record<string, any[]> = {};
+    for (const ev of evidence) { (evidenceByIndicator[ev.indicator_id] ||= []).push(ev); }
+    const mastery = aggregateMastery(child_id, session.competency_id, competency as any, evidenceByIndicator);
+    const mem = await env.DB.prepare(`SELECT next_step FROM learning_memory WHERE child_id=?1 AND competency_id=?2`).bind(child_id, session.competency_id).first<any>();
+    const computed = buildSummaryAndNextStep(competency as any, mastery);
+    const next_step = (mem?.next_step as string) || computed.next_step;
+    const summary_text = (session.summary_text as string) || computed.summary_text;
+    return json({ session_id: session.id, status: "completed", stage: "progress", summary_text, next_step, mastery }, 200, cors);
+  }
+
+  // Cross-session aggregation: include completed sessions + this session (idempotent re-completion).
+  const evidence = await getEvidenceByChildCompetency(env.DB, child_id, session.competency_id, session.id);
   const evidenceByIndicator: Record<string, any[]> = {};
   for (const ev of evidence) { (evidenceByIndicator[ev.indicator_id] ||= []).push(ev); }
   const mastery = aggregateMastery(child_id, session.competency_id, competency as any, evidenceByIndicator);
@@ -900,5 +1331,7 @@ export default {
     }
   },
 };
+
+
 
 

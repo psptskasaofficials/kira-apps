@@ -252,14 +252,15 @@ test("short answer: accepted variants are normalized but unrelated answers fail"
   assert.equal(evaluateShortAnswer("", ["ide pokok"]).answer_result, "incorrect");
 });
 
-test("choice with required but unvalidated generic reasoning stays partial", () => {
+test("choice with required but unvalidated generic reasoning stays partial and does not fabricate weak judgement", () => {
   const result = evaluateChoiceReason({
     ...base,
     prompt: "Bilangan mana yang nilainya lebih besar?",
     reason: "Karena menurut saya pilihan ini benar sekali.",
   });
   assert.equal(result.answer_result, "partial");
-  assert.equal(result.reasoning_quality, "weak");
+  // No rubric available: adequacy unverified (honest unknown), not fabricated weak.
+  assert.equal(result.reasoning_quality, "unknown");
 });
 
 
@@ -325,21 +326,25 @@ test("guided expected answer: one generic overlapping word does not soften a wro
 
 
 test("main idea open response: a single paragraph detail is incorrect, not partial", () => {
-  assert.deepEqual(evaluateMainIdeaOpenResponse("Rina menyapu kamar setiap pagi."), {
-    answer_result: "incorrect",
-    misconception_tag: "detail_as_main_idea",
-  });
+  const r = evaluateMainIdeaOpenResponse("Rina menyapu kamar setiap pagi.");
+  assert.equal(r?.answer_result, "incorrect");
+  assert.equal(r?.misconception_tag, "detail_as_main_idea");
+  assert.notEqual(r?.evidence_quality, "adequate");
 });
 
 test("main idea open response: a character trait guess is incorrect, not partial", () => {
-  assert.deepEqual(evaluateMainIdeaOpenResponse("Siti rajin."), {
-    answer_result: "incorrect",
-    misconception_tag: "trait_guess_instead_of_main_idea",
-  });
+  const r = evaluateMainIdeaOpenResponse("Siti rajin.");
+  assert.equal(r?.answer_result, "incorrect");
+  assert.equal(r?.misconception_tag, "trait_guess_instead_of_main_idea");
+  assert.notEqual(r?.evidence_quality, "adequate");
 });
 
 test("main idea open response: a whole-paragraph idea is not flagged as a detail", () => {
-  assert.equal(evaluateMainIdeaOpenResponse("Ide pokoknya adalah kebiasaan Rina merapikan kamar."), null);
+  const r = evaluateMainIdeaOpenResponse("Ide pokoknya adalah kebiasaan Rina merapikan kamar.");
+  assert.notEqual(r?.answer_result, "incorrect");
+  assert.notEqual(r?.misconception_tag, "detail_as_main_idea");
+  // LQ-02: correct main idea is recognized; adequacy depends on basis.
+  assert.equal(r?.answer_result, "correct");
 });
 
 
@@ -570,13 +575,14 @@ test("retry count falls back to prior failed evidence when transition marker is 
   assert.equal(countActivityRetryReplies(turns, 2), 2);
 });
 
-test("retry count uses the greater of transcript and persisted failed-attempt evidence", () => {
+test("retry count ignores cross-activity evidence fallback when transition marker is present (B-02)", () => {
   const turns = [
     { role: "kira", content: "Aktivitas berikutnya sudah tampil di bawah." },
     { role: "child", content: "Pilihan A." },
     { role: "kira", content: "Petunjuk pertama." },
   ];
-  assert.equal(countActivityRetryReplies(turns, 2), 2);
+  // Transcript marker scopes to active activity; stale cross-activity evidence must not leak.
+  assert.equal(countActivityRetryReplies(turns, 2), 1);
 });
 
 test("Bahasa Indonesia competency IDs are authoritative when prompt wording omits rubric keywords", () => {
@@ -589,7 +595,8 @@ test("Bahasa Indonesia competency IDs are authoritative when prompt wording omit
     activityPrompt: "Apa yang terjadi setelah adonan dituangkan?",
   }, 1);
   assert.match(mainIdea, /baca semua kalimat/i);
-  assert.match(sequence, /kata yang menunjukkan waktu/i);
+  // B-01: sequence escalation remains prompt-aware (asks "setelah") rather than generic time-word hint.
+  assert.match(sequence, /tepat setelah peristiwa|setelah peristiwa yang disebutkan/i);
 });
 
 test("Bahasa Indonesia retry escalation handles main-idea and sequence competencies", () => {
@@ -602,5 +609,6 @@ test("Bahasa Indonesia retry escalation handles main-idea and sequence competenc
     activityPrompt: "Apa yang terjadi setelah adonan dituangkan?",
   }, 1);
   assert.match(mainIdea, /baca semua kalimat/i);
-  assert.match(sequence, /kata yang menunjukkan waktu/i);
+  // B-01: prompt-aware sequence escalation (after-event) instead of generic fallback.
+  assert.match(sequence, /tepat setelah peristiwa|setelah peristiwa yang disebutkan/i);
 });

@@ -443,14 +443,71 @@
             "id": "guided",
             "type": "guided_question",
             "prompt": "Jika pizza dibagi menjadi 4 bagian sama besar dan kamu mengambil 1 bagian, bagaimana kamu menuliskan bagian yang kamu ambil?",
-            "expected": "1/4"
+            "expected": "1/4",
+            "guided_rubric": {
+              "kind": "fraction_unit_part",
+              "competency_id": "math_sd4_fractions_meaning_compare",
+              "correct_answers": [
+                "1/4"
+              ],
+              "correct_patterns": [
+                "1/4",
+                "1 / 4",
+                "satu per empat",
+                "seperempat",
+                "satu bagian dari empat",
+                "satu dari 4 bagian",
+                "1 dari 4",
+                "1 bagian dari 4",
+                "1 per 4",
+                "satu per 4",
+                "1 dari empat"
+              ],
+              "partial_patterns": [
+                "satu bagian",
+                "1 bagian",
+                "satu potong",
+                "1 potong"
+              ],
+              "misconceptions": [
+                {
+                  "tag": "fraction_numerator_denominator_inverted",
+                  "patterns": [
+                    "4/1",
+                    "4 / 1",
+                    "empat per satu",
+                    "4 per 1"
+                  ]
+                },
+                {
+                  "tag": "fraction_wrong_part_count",
+                  "patterns": [
+                    "1/2",
+                    "1/3",
+                    "1/6",
+                    "1/8",
+                    "setengah",
+                    "satu per dua",
+                    "satu per tiga"
+                  ]
+                },
+                {
+                  "tag": "fraction_count_not_unit_part",
+                  "patterns": [
+                    "4",
+                    "empat"
+                  ]
+                }
+              ]
+            },
+            "indicator_id": "I1"
           },
           {
             "id": "check",
             "type": "check_understanding",
             "activity": {
               "type": "multiple_choice_reason",
-              "prompt": "Mana yang lebih besar?",
+              "prompt": "Mana yang lebih besar, 1/2 atau 1/4?",
               "options": [
                 {
                   "id": "A",
@@ -685,7 +742,30 @@
               },
               "indicator_id": "I3",
               "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
-              "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+              "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)",
+              "reason_rubric": [
+                [
+                  "bukti",
+                  "mendukung",
+                  "menunjukkan",
+                  "menjelaskan",
+                  "sesuai",
+                  "menggambarkan",
+                  "menandakan"
+                ],
+                [
+                  "semua kalimat",
+                  "seluruh kalimat",
+                  "kalimat kalimat",
+                  "kegiatan",
+                  "merapikan",
+                  "merawat",
+                  "kebiasaan",
+                  "rapi",
+                  "tanaman",
+                  "kamar"
+                ]
+              ]
             }
           }
         ],
@@ -719,7 +799,42 @@
           },
           "indicator_id": "I1",
           "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
-          "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+          "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)",
+          "reason_rubric": [
+            [
+              "semua kalimat",
+              "seluruh kalimat",
+              "seluruh paragraf",
+              "seluruh bacaan",
+              "inti paragraf",
+              "inti bacaan",
+              "gagasan utama",
+              "ide pokok",
+              "pokok paragraf",
+              "paling utama",
+              "dibahas di semua",
+              "dari awal sampai akhir",
+              "keseluruhan paragraf",
+              "merangkum",
+              "rangkuman",
+              "kalimat lain juga",
+              "kalimat lainnya juga",
+              "bukan hanya satu kalimat"
+            ],
+            [
+              "merapikan",
+              "merawat",
+              "kebiasaan",
+              "kegiatan",
+              "menunjukkan",
+              "menceritakan",
+              "menjelaskan",
+              "tentang rina",
+              "tentang siti",
+              "kamar",
+              "tanaman"
+            ]
+          ]
         }
       },
       "focus_rules": [
@@ -766,7 +881,42 @@
             },
             "indicator_id": "I1",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
-            "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+            "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)",
+            "reason_rubric": [
+              [
+                "semua kalimat",
+                "seluruh kalimat",
+                "seluruh paragraf",
+                "seluruh bacaan",
+                "inti paragraf",
+                "inti bacaan",
+                "gagasan utama",
+                "ide pokok",
+                "pokok paragraf",
+                "paling utama",
+                "dibahas di semua",
+                "dari awal sampai akhir",
+                "keseluruhan paragraf",
+                "merangkum",
+                "rangkuman",
+                "kalimat lain juga",
+                "kalimat lainnya juga",
+                "bukan hanya satu kalimat"
+              ],
+              [
+                "merapikan",
+                "merawat",
+                "kebiasaan",
+                "kegiatan",
+                "menunjukkan",
+                "menceritakan",
+                "menjelaskan",
+                "tentang rina",
+                "tentang siti",
+                "kamar",
+                "tanaman"
+              ]
+            ]
           },
           "rubric": {
             "correct": "B",
@@ -915,7 +1065,30 @@
             },
             "indicator_id": "I3",
             "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
-            "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+            "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)",
+            "reason_rubric": [
+              [
+                "bukti",
+                "mendukung",
+                "menunjukkan",
+                "menjelaskan",
+                "sesuai",
+                "menggambarkan",
+                "menandakan"
+              ],
+              [
+                "semua kalimat",
+                "seluruh kalimat",
+                "kalimat kalimat",
+                "kegiatan",
+                "merapikan",
+                "merawat",
+                "kebiasaan",
+                "rapi",
+                "tanaman",
+                "kamar"
+              ]
+            ]
           },
           "rubric": {
             "correct": "C",
@@ -1010,7 +1183,13 @@
           {
             "id": "guided",
             "type": "guided_question",
-            "prompt": "Kalau semua kalimat bercerita tentang kebiasaan Rina merapikan kamar, ide pokoknya tentang apa?"
+            "prompt": "Kalau semua kalimat bercerita tentang kebiasaan Rina merapikan kamar, ide pokoknya tentang apa?",
+            "guided_rubric": {
+              "kind": "main_idea_open",
+              "competency_id": "bi_sd4_main_idea",
+              "context": "rina_merapikan_kamar"
+            },
+            "indicator_id": "I1"
           },
           {
             "id": "check",
@@ -1041,7 +1220,42 @@
               },
               "indicator_id": "I1",
               "cp_ref": "Kurikulum Merdeka SD Fase B - Bahasa Indonesia (Membaca & Memirsa)",
-              "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)"
+              "source_ref": "CP & tujuan pembelajaran ide pokok SD kelas 4 (kurasi internal)",
+              "reason_rubric": [
+                [
+                  "semua kalimat",
+                  "seluruh kalimat",
+                  "seluruh paragraf",
+                  "seluruh bacaan",
+                  "inti paragraf",
+                  "inti bacaan",
+                  "gagasan utama",
+                  "ide pokok",
+                  "pokok paragraf",
+                  "paling utama",
+                  "dibahas di semua",
+                  "dari awal sampai akhir",
+                  "keseluruhan paragraf",
+                  "merangkum",
+                  "rangkuman",
+                  "kalimat lain juga",
+                  "kalimat lainnya juga",
+                  "bukan hanya satu kalimat"
+                ],
+                [
+                  "merapikan",
+                  "merawat",
+                  "kebiasaan",
+                  "kegiatan",
+                  "menunjukkan",
+                  "menceritakan",
+                  "menjelaskan",
+                  "tentang rina",
+                  "tentang siti",
+                  "kamar",
+                  "tanaman"
+                ]
+              ]
             }
           }
         ]
@@ -1418,7 +1632,28 @@
               "C": "place_value_comparison_missed"
             },
             "indicator_id": "I3",
-            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah."
+            "cp_ref": "CP Fase B Matematika — Elemen Bilangan; ATP kelas IV disesuaikan sekolah.",
+            "reason_rubric": [
+              [
+                "nilai tempat",
+                "puluhan",
+                "ratusan",
+                "ribuan",
+                "satuan",
+                "digit"
+              ],
+              [
+                "lebih besar",
+                "lebih banyak",
+                "lebih kecil",
+                "80",
+                "delapan puluh",
+                "480",
+                "408",
+                "beda",
+                "berbeda"
+              ]
+            ]
           },
           "rubric": {
             "correct": "B",
@@ -1508,8 +1743,24 @@
                 "review_status": "approved",
                 "title": "Jumlah buku pada setiap rak",
                 "alt": "Tabel simulasi jumlah buku pada tiga rak. Rak A 1.200 buku, Rak B 950 buku, Rak C 1.332 buku.",
-                "columns": ["Rak", "Jumlah buku"],
-                "rows": [["Rak A", "1.200"], ["Rak B", "950"], ["Rak C", "1.332"]],
+                "columns": [
+                  "Rak",
+                  "Jumlah buku"
+                ],
+                "rows": [
+                  [
+                    "Rak A",
+                    "1.200"
+                  ],
+                  [
+                    "Rak B",
+                    "950"
+                  ],
+                  [
+                    "Rak C",
+                    "1.332"
+                  ]
+                ],
                 "caption": "Amati nilai pada setiap rak dan bandingkan jumlahnya.",
                 "data_note": "Data simulasi untuk latihan. Jumlah seluruh rak adalah 3.482 buku."
               },
@@ -1519,7 +1770,20 @@
                 "review_status": "approved",
                 "title": "Perbandingan jumlah buku per rak",
                 "alt": "Grafik batang simulasi: Rak A 1.200 buku, Rak B 950 buku, Rak C 1.332 buku.",
-                "data": [{"label": "Rak A", "value": 1200}, {"label": "Rak B", "value": 950}, {"label": "Rak C", "value": 1332}],
+                "data": [
+                  {
+                    "label": "Rak A",
+                    "value": 1200
+                  },
+                  {
+                    "label": "Rak B",
+                    "value": 950
+                  },
+                  {
+                    "label": "Rak C",
+                    "value": 1332
+                  }
+                ],
                 "unit": "buku",
                 "caption": "Rak dengan batang paling panjang memiliki jumlah buku terbanyak.",
                 "data_note": "Data simulasi; bukan hasil pendataan perpustakaan nyata."
@@ -1534,8 +1798,50 @@
           {
             "id": "guided",
             "type": "guided_question",
-            "prompt": "Berdasarkan tabel dan grafik jumlah buku pada setiap rak, rak mana yang memiliki buku terbanyak? Sebutkan jumlahnya sebagai bukti.",
-            "expected": "Rak C; 1.332 buku"
+            "prompt": "Pada bilangan 3.482, berapa nilai angka 8? Jelaskan alasanmu dengan singkat.",
+            "expected": "80; karena angka 8 menempati tempat puluhan",
+            "indicator_id": "I2",
+            "guided_rubric": {
+              "kind": "place_value_reason",
+              "target_digit": "8",
+              "target_value": "80",
+              "target_place": "puluhan",
+              "correct_value_patterns": [
+                "80",
+                "delapan puluh"
+              ],
+              "correct_place_patterns": [
+                "puluhan",
+                "tempat puluhan",
+                "di puluhan",
+                "nilai puluhan"
+              ],
+              "partial_value_only": true,
+              "misconceptions": [
+                {
+                  "tag": "digit_value_equals_digit",
+                  "patterns": [
+                    "nilainya 8",
+                    "bernilai 8",
+                    "nilainya delapan",
+                    "bernilai delapan",
+                    "8 saja",
+                    "tetap 8"
+                  ]
+                },
+                {
+                  "tag": "place_value_confusion",
+                  "patterns": [
+                    "800",
+                    "delapan ratus",
+                    "ratusan",
+                    "8.000",
+                    "8000",
+                    "ribuan"
+                  ]
+                }
+              ]
+            }
           },
           {
             "id": "check",
@@ -2173,7 +2479,44 @@
             "id": "guided",
             "type": "guided_question",
             "prompt": "Dalam cerita Nisa, kegiatan apa yang tertulis setelah adonan dituangkan ke cetakan?",
-            "expected": "Kue dipanggang oleh orang dewasa."
+            "expected": "Kue dipanggang oleh orang dewasa.",
+            "indicator_id": "I1",
+            "guided_rubric": {
+              "kind": "sequence_next_event",
+              "correct_patterns": [
+                "dipanggang",
+                "panggang",
+                "kue dipanggang"
+              ],
+              "required_context_any": [
+                "kue",
+                "dipanggang",
+                "panggang",
+                "oven"
+              ],
+              "partial_patterns": [
+                "dituang",
+                "menuang adonan",
+                "menyiapkan adonan"
+              ],
+              "misconceptions": [
+                {
+                  "tag": "sequence_reversal",
+                  "patterns": [
+                    "menyiapkan adonan",
+                    "siapkan adonan"
+                  ]
+                },
+                {
+                  "tag": "skip_to_end",
+                  "patterns": [
+                    "disajikan",
+                    "siap disajikan",
+                    "sore hari"
+                  ]
+                }
+              ]
+            }
           },
           {
             "id": "check",

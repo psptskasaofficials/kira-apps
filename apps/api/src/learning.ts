@@ -1,5 +1,5 @@
-import sliceConfig from "./config/sd4_slice.json";
-import { buildCompetencyNextStep } from "./next-step";
+import sliceConfig from "./config/sd4_slice.json" with { type: "json" };
+import { buildCompetencyNextStep } from "./next-step.ts";
 
 export type Stage = "diagnose" | "focus" | "learn" | "practice" | "progress";
 export type Subject = "math" | "bahasa_indonesia";
@@ -198,7 +198,8 @@ type Level = "belum_cukup_bukti"|"pengenalan"|"berkembang"|"cakap"|"mahir";
 const LEVELS: Level[] = ["belum_cukup_bukti","pengenalan","berkembang","cakap","mahir"];
 
 export function levelForIndicator(evidences: any[]): {level:Level; confidence:"low"|"medium"|"high"; mean:number; n:number} {
-  const meaningful = evidences.filter((e) => e && e.answer_result !== "no_answer");
+  // unknown/no_answer are not mastery-valid evidence (unknown must not lower mastery as fake zero).
+  const meaningful = evidences.filter((e) => e && e.answer_result !== "no_answer" && e.answer_result !== "unknown");
   const n = meaningful.length;
   if (n === 0) return {level:"belum_cukup_bukti", confidence:"low", mean:0, n:0};
   const scored = meaningful.map((e) => ({ e, s: scoreEvidence(e) }));
@@ -223,7 +224,8 @@ export function levelForIndicator(evidences: any[]): {level:Level; confidence:"l
 function medianLevel(levels: Level[]): Level {
   if (!levels.length) return "belum_cukup_bukti";
   const idx = levels.map((l)=>LEVELS.indexOf(l)).filter((i)=>i>=0).sort((a,b)=>a-b);
-  return LEVELS[Math.floor((idx.length-1)/2)];
+  const mid = Math.floor((idx.length - 1) / 2);
+  return LEVELS[idx[mid]] ?? "belum_cukup_bukti";
 }
 
 export function aggregateMastery(child_id: string, competency_id: string, competency: Competency, evidenceByIndicator: Record<string, any[]>) {
@@ -288,7 +290,7 @@ export function buildSessionStartReply(competency: Competency) {
       check_activity: check?.activity || diag?.activity || null,
     };
     current_activity = guided
-      ? { type:'guided_prompt', activity_id: guided.id || "learn_guided", prompt: guided.prompt, expected: guided.expected || null, indicator_id: (guided as any).indicator_id || "I1", ask_reason:false }
+      ? { type:'guided_prompt', activity_id: guided.id || "learn_guided", prompt: guided.prompt, expected: guided.expected || null, indicator_id: (guided as any).indicator_id || null, ask_reason:false, guided_rubric: (guided as any).guided_rubric || null }
       : (diag?.activity ? { ...diag.activity, activity_id: diag.activity.activity_id || "learn_diagnosis" } : null);
   }
   return { status: 201 as const, body: {
@@ -374,9 +376,23 @@ export async function getEvidenceBySession(db: D1Database, session_id: string) {
   const r = await db.prepare(`SELECT * FROM learning_evidence WHERE session_id=?1 ORDER BY created_at ASC`).bind(session_id).all<any>();
   return r.results || [];
 }
-export async function getEvidenceByChildCompetency(db: D1Database, child_id: string, session_id: string) {
-  // MVP: use session evidence; can be expanded to cross-session
-  return getEvidenceBySession(db, session_id);
+
+/**
+ * Cross-session evidence for mastery aggregation (read-side).
+ * Includes evidence from completed sessions for the same child+competency,
+ * plus the target session (so completion/re-completion is idempotent even if
+ * the session row is not yet marked completed). Other active sessions are excluded.
+ * Ordered chronologically for deterministic aggregation.
+ */
+export async function getEvidenceByChildCompetency(db: D1Database, child_id: string, competency_id: string, includeSessionId?: string) {
+  const r = await db.prepare(
+    `SELECT e.* FROM learning_evidence e
+     JOIN learning_sessions s ON s.id = e.session_id
+     WHERE e.child_id=?1 AND s.child_id=?1 AND s.competency_id=?2
+       AND (s.status='completed' OR (?3 IS NOT NULL AND s.id=?3))
+     ORDER BY e.created_at ASC, e.id ASC`
+  ).bind(child_id, competency_id, includeSessionId ?? null).all<any>();
+  return r.results || [];
 }
 
 export async function saveMastery(db: D1Database, child_id: string, competency_id: string, agg: any) {
